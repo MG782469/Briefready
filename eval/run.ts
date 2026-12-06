@@ -93,7 +93,7 @@ export function markdown(r: Awaited<ReturnType<typeof buildReport>>): string {
       (r.recordedWindow ? ` (${r.recordedWindow.from.slice(0, 16)} to ${r.recordedWindow.to!.slice(0, 16)} UTC)` : "") +
       `. Models answering: ${Object.entries(r.models).map(([m, n]) => `${m} (${n} calls)`).join(", ") || "none"}.`,
     "",
-    `Labels reviewed by a human: ${r.dataset.reviewed} of ${r.dataset.cases}. Inputs and labels were drafted with AI help; treat the numbers as provisional until the second-pass review.`,
+    `Labels reviewed by a human: ${r.dataset.reviewed} of ${r.dataset.cases}. Inputs and first-pass labels were drafted with AI help; reviewed cases were re-checked by one person (the author) against the client's text (docs/review/).${r.dataset.reviewed < r.dataset.cases ? " Treat the rest as provisional." : " A single reviewer is still a limit: a second, independent reviewer would make the labels stronger."}`,
     "",
     "Definitions (plan 14.2): **Precision** = correct Confirmed outputs / all Confirmed outputs (invented extras count against it; n/a when nothing is confirmed). **Recall** = gold claims confirmed correctly / all gold claims. **Abstention** = gold claims withheld (Unclear) or not analysed / all gold claims. **Missing recall** = unmentioned decisions reported Missing / all unmentioned decisions. **Unsupported** = Confirmed outputs whose quote is not in the client's text.",
     "",

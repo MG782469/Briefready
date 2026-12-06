@@ -798,12 +798,23 @@ export const LABEL_CHANGES = [
   { id: "va-07", change: "design.style removed from missing", why: "same for 'simple donation page'" },
 ];
 
+/**
+ * Cases a human has re-checked against the client's text (plan 14.1 second pass).
+ * Add an id here only after reading its review sheet in docs/review/; the report counts them.
+ */
+export const REVIEWED_IDS: string[] = [
+  // held-out split, reviewed by Manas Girdhar on 6 Dec 2026 (docs/review/HELDOUT_REVIEW.md)
+  "en-03", "en-06", "en-09", "va-03", "va-06", "va-09", "hi-03", "hi-06", "hi-09", "ng-03", "ng-06", "op-03", "op-06", "pe-03", "pe-06", "cf-03", "ad-03", "ad-06",
+  // tuning split, reviewed by Manas Girdhar on 6 Dec 2026 (docs/review/TUNE_REVIEW.md)
+  "en-01", "en-02", "en-04", "en-05", "en-07", "en-08", "en-10", "va-01", "va-02", "va-04", "va-05", "va-07", "va-08", "va-10", "hi-01", "hi-02", "hi-04", "hi-05", "hi-07", "hi-08", "hi-10", "ng-01", "ng-02", "ng-04", "ng-05", "ng-07", "ng-08", "op-01", "op-02", "op-04", "op-05", "pe-01", "pe-02", "pe-04", "pe-05", "cf-01", "cf-02", "cf-04", "ad-01", "ad-02", "ad-04", "ad-05",
+];
+
 /** Every third case of each category is held out (never used for tuning). */
 export const GOLDEN: GoldCase[] = (() => {
   const seen = new Map<string, number>();
   return DRAFTS.map((d) => {
     const i = seen.get(d.category) ?? 0;
     seen.set(d.category, i + 1);
-    return { ...d, split: i % 3 === 2 ? "heldout" : "tune", reviewed: false };
+    return { ...d, split: i % 3 === 2 ? "heldout" : "tune", reviewed: REVIEWED_IDS.includes(d.id) };
   });
 })();

@@ -60,7 +60,7 @@ Optional, if there is time: load the **Negation + old budget trap** sample and u
 
 Switch to the **/diagnostics** tab.
 - "60 labelled briefs, the same recorded model output for every system. Plain extraction has 82.5% precision on what it calls Confirmed. With the Evidence Gate it's 98.5%, and recall stays at 92%."
-- **Be straight:** "On 18 held-out briefs we never tuned on, it's 94%. And the labels are not yet human-reviewed. So this is a strong test, not a guarantee."
+- **Be straight:** "On 18 held-out briefs we never tuned on, it's 94%. I checked all 60 labels by hand, but I'm one reviewer and I built the tool. So this is a strong test, not a guarantee."
 - Show one error from the error list: *"about 50 products"* filed as a **feature** instead of catalogue size. "The quote is exact, but the meaning is wrong. That's the hard part we're working on."
 
 ### 2:30 · Close (10 s)

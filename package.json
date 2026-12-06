@@ -12,7 +12,7 @@
     "test:e2e": "playwright test",
     "eval": "tsx eval/run.ts",
     "eval:record": "tsx eval/record.ts",
-    "review:sheet": "tsx eval/review-sheet.ts && tsx eval/review-sheet.ts --all"
+    "review:sheet": "tsx eval/review-sheet.ts && tsx eval/review-sheet.ts --tune && tsx eval/review-sheet.ts --all"
   },
   "dependencies": {
     "next": "15.5.29",

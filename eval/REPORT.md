@@ -1,10 +1,10 @@
 # BriefReady benchmark report
 
-Generated 2026-12-06 08:50 UTC · website-1.0 · extract-v2 · gate-2.0-r2
+Generated 2026-12-06 09:50 UTC · website-1.0 · extract-v2 · gate-2.0-r2
 
 Dataset: 60 briefs, 194 gold-eligible claims, 18 held out. Recorded live: 60 briefs (2026-12-06T05:18 to 2026-12-06T05:31 UTC). Models answering: gemini-3.1-flash-lite (112 calls).
 
-Labels reviewed by a human: 0 of 60. Inputs and labels were drafted with AI help; treat the numbers as provisional until the second-pass review.
+Labels reviewed by a human: 60 of 60. Inputs and first-pass labels were drafted with AI help; reviewed cases were re-checked by one person (the author) against the client's text (docs/review/). A single reviewer is still a limit: a second, independent reviewer would make the labels stronger.
 
 Definitions (plan 14.2): **Precision** = correct Confirmed outputs / all Confirmed outputs (invented extras count against it; n/a when nothing is confirmed). **Recall** = gold claims confirmed correctly / all gold claims. **Abstention** = gold claims withheld (Unclear) or not analysed / all gold claims. **Missing recall** = unmentioned decisions reported Missing / all unmentioned decisions. **Unsupported** = Confirmed outputs whose quote is not in the client's text.
 

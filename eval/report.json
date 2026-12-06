@@ -1,5 +1,5 @@
 {
- "generatedAt": "2026-12-06T08:50:30.871Z",
+ "generatedAt": "2026-12-06T09:50:41.080Z",
  "versions": {
   "schema": "website-1.0",
   "prompt": "extract-v2",
@@ -10,7 +10,7 @@
   "recorded": 60,
   "heldout": 18,
   "claims": 194,
-  "reviewed": 0
+  "reviewed": 60
  },
  "recordedWindow": {
   "from": "2026-12-06T05:18:02.976Z",
@@ -962,7 +962,7 @@
      "missed": 0
     },
     "p50ms": 1,
-    "p95ms": 2,
+    "p95ms": 3,
     "callsPerReview": 0,
     "tokensPerReview": 0,
     "incomplete": 42
@@ -1005,7 +1005,7 @@
       "missed": 0
      },
      "p50ms": 1,
-     "p95ms": 2,
+     "p95ms": 3,
      "callsPerReview": 0,
      "tokensPerReview": 0,
      "incomplete": 10
@@ -1025,8 +1025,8 @@
       "not_analysed": 0,
       "missed": 0
      },
-     "p50ms": 0,
-     "p95ms": 2,
+     "p50ms": 1,
+     "p95ms": 1,
      "callsPerReview": 0,
      "tokensPerReview": 0,
      "incomplete": 10
@@ -1046,7 +1046,7 @@
       "not_analysed": 20,
       "missed": 0
      },
-     "p50ms": 0,
+     "p50ms": 1,
      "p95ms": 1,
      "callsPerReview": 0,
      "tokensPerReview": 0,
@@ -1175,7 +1175,7 @@
       "missed": 0
      },
      "p50ms": 1,
-     "p95ms": 2,
+     "p95ms": 3,
      "callsPerReview": 0,
      "tokensPerReview": 0,
      "incomplete": 41
@@ -1216,8 +1216,8 @@
       "not_analysed": 4,
       "missed": 0
      },
-     "p50ms": 0,
-     "p95ms": 0,
+     "p50ms": 1,
+     "p95ms": 1,
      "callsPerReview": 0,
      "tokensPerReview": 0,
      "incomplete": 1

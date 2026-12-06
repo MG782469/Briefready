@@ -66,7 +66,7 @@ You then get a **readiness verdict**, an **editable brief** and **at most 7 rank
 
 - The Gate cuts wrong "Confirmed" items from **17.5% to 1.5%**, and recall drops by only 0.5 points.
 - **Latency:** p50 4.1 s, p95 6.6 s. **AI calls per review:** 1.9 (hard cap 3). **Fallback rate:** 1.6%.
-- **Honest gaps:** on the 18 held-out briefs, never used for tuning, precision is 94.0% and recall 83.0%, so the 98% target is not met there. Example of an error the Gate cannot catch: *"about 50 products"* filed as a feature instead of catalogue size. The quote is exact, but the meaning is wrong. All 60 labels were drafted with AI help and are not yet human-reviewed. Every remaining error is listed at `/diagnostics`.
+- **Honest gaps:** on the 18 held-out briefs, never used for tuning, precision is 94.0% and recall 83.0%, so the 98% target is not met there. Example of an error the Gate cannot catch: *"about 50 products"* filed as a feature instead of catalogue size. The quote is exact, but the meaning is wrong. All 60 labels were drafted with AI help, then each case was checked by hand against the client's text (60 of 60, no label changed). There was one reviewer, the author. Every remaining error is listed at `/diagnostics`.
 
 ## How it works
 
@@ -191,6 +191,6 @@ e2e/                   Playwright flow tests
 - **Starter template:** `create-next-app`. No UI kit; the icons are hand-written SVG paths in Lucide style.
 - **Libraries (licence):** next, react, react-dom, zod, server-only, tailwindcss, eslint (MIT); typescript, @playwright/test (Apache-2.0); vitest, fast-check, msw, tsx (MIT).
 - **Research sources:** the vagueness and optionality lexicons partly follow indicator categories from QuARS and Smella (requirements-quality research), extended with Hinglish and Devanagari terms by the author.
-- **Not done yet:** the 3-user usability test (kit in [`docs/USER_TEST.md`](docs/USER_TEST.md)) and the human review of golden labels.
+- **Not done yet:** the 3-user usability test (kit in [`docs/USER_TEST.md`](docs/USER_TEST.md)) and a second, independent review of the golden labels.
 
 </details>
