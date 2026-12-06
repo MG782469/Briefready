@@ -3,7 +3,7 @@
 Team InnoVerse · Manas Girdhar (solo)
 
 - **Working link:** https://briefready-theta-rosy.vercel.app (diagnostics: https://briefready-theta-rosy.vercel.app/diagnostics)
-- **Repository:** _add the GitHub URL here_
+- **Repository:** https://github.com/MG782469/Briefready
 
 ---
 
