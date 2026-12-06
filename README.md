@@ -2,6 +2,8 @@
 
 Paste a vague client message (WhatsApp, email, Hinglish) and get a draft project brief. Every item in it is either **quoted from the client**, **marked Unclear**, or **listed as Missing**. Nothing is presented as a fact unless the client's own words back it.
 
+**Live:** https://briefready-theta-rosy.vercel.app · **Benchmark:** https://briefready-theta-rosy.vercel.app/diagnostics
+
 Built for CodeAstra India 2026, Round 2, by team InnoVerse (Manas Girdhar).
 
 ## The workflow

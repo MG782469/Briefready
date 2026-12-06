@@ -2,7 +2,7 @@
 
 Team InnoVerse · Manas Girdhar (solo)
 
-- **Working link:** _add the Vercel URL here_
+- **Working link:** https://briefready-theta-rosy.vercel.app (diagnostics: https://briefready-theta-rosy.vercel.app/diagnostics)
 - **Repository:** _add the GitHub URL here_
 
 ---
@@ -104,7 +104,7 @@ What the first benchmark run found and fixed (all regression-tested):
 | React state / Zustand | React state only | The state is one page; a store added nothing |
 | OpenTelemetry spans "if time allows" | Structured JSON logs + `/diagnostics` | The plan's stated fallback |
 | Live-model smoke test (10 cases) in CI | Not in CI | Needs a provider key as a CI secret; run locally with `npm run eval:record` |
-| Vercel preview per PR | Pending | The deployment is the author's step |
+| Vercel preview per PR | Production deployed via Vercel CLI; per-PR previews start once the GitHub repo is connected to the Vercel project | GitHub repo is created after the build |
 | Usability test, 3 users | Kit ready (`docs/USER_TEST.md`); sessions not run yet | Results will be reported as observed, never estimated |
 | k6 load test, mutation testing (stretch) | Not done | Stretch items, cut first per the plan's cut list |
 | Conflicts across any records | Conflicts only between unconditional records | "If budget allows, add a blog" plus "no blog for now" is not a contradiction |
