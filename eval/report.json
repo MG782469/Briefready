@@ -1,5 +1,5 @@
 {
- "generatedAt": "2026-12-06T08:44:16.789Z",
+ "generatedAt": "2026-12-06T08:50:30.871Z",
  "versions": {
   "schema": "website-1.0",
   "prompt": "extract-v2",
@@ -1026,7 +1026,7 @@
       "missed": 0
      },
      "p50ms": 0,
-     "p95ms": 1,
+     "p95ms": 2,
      "callsPerReview": 0,
      "tokensPerReview": 0,
      "incomplete": 10
@@ -1151,7 +1151,7 @@
       "not_analysed": 1,
       "missed": 0
      },
-     "p50ms": 2,
+     "p50ms": 1,
      "p95ms": 3,
      "callsPerReview": 0,
      "tokensPerReview": 0,
@@ -1216,8 +1216,8 @@
       "not_analysed": 4,
       "missed": 0
      },
-     "p50ms": 1,
-     "p95ms": 1,
+     "p50ms": 0,
+     "p95ms": 0,
      "callsPerReview": 0,
      "tokensPerReview": 0,
      "incomplete": 1

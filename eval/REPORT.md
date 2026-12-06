@@ -1,6 +1,6 @@
 # BriefReady benchmark report
 
-Generated 2026-12-06 08:44 UTC · website-1.0 · extract-v2 · gate-2.0-r2
+Generated 2026-12-06 08:50 UTC · website-1.0 · extract-v2 · gate-2.0-r2
 
 Dataset: 60 briefs, 194 gold-eligible claims, 18 held out. Recorded live: 60 briefs (2026-12-06T05:18 to 2026-12-06T05:31 UTC). Models answering: gemini-3.1-flash-lite (112 calls).
 

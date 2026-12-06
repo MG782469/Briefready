@@ -237,7 +237,8 @@ function applyPolarity(r: Requirement, text: string, span: Span) {
     r.fastPath = undefined;
     r.needsVerify = false;
     downgrade(r, r.decisionKey === "deadline" ? "vague_time" : r.decisionKey === "budget" ? "vague_budget" : "needs_check");
-    if (r.decisionKey === "deadline" || r.decisionKey === "budget") r.vagueTerm = r.vagueTerm ?? span.text;
+    // "zyada mahine mat khinchna" is a vague timeline worth quoting back; "budget abhi fix nahi kiya" is simply no budget
+    if (r.decisionKey === "deadline") r.vagueTerm = r.vagueTerm ?? span.text;
     r.checks.push({ name: "V4 Polarity", result: "fail", detail: `${r.decisionKey === "deadline" ? "A deadline" : r.decisionKey === "budget" ? "A budget" : "This"} cannot be excluded${neg ? `; "${neg}" here means it is not settled yet` : ""}, so it stays open.` });
     return;
   }
