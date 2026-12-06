@@ -1,0 +1,40 @@
+{
+ "id": "ng-08",
+ "recordedAt": "2026-12-06T05:26:54.477Z",
+ "provider": "gemini",
+ "calls": [
+  {
+   "purpose": "extract",
+   "ok": true,
+   "ms": 2270,
+   "model": "gemini-3.1-flash-lite",
+   "tokensIn": 813,
+   "tokensOut": 554,
+   "user": "HINTS (found by rules; make sure each is represented if it is a requirement, exclusion or past context):\n- page in m1: \"gallery\"\n- page in m1: \"contact\"\n- owner in m1: \"I will give all the photos\"\n\n<message id=\"m1\">\nWithout e-commerce for now. Just a gallery and a contact page. I will give all the photos.\n</message>",
+   "response": "{\n  \"requirements\": [\n    {\n      \"decisionKey\": \"transactions\",\n      \"subject\": \"e-commerce\",\n      \"value\": \"e-commerce\",\n      \"unit\": null,\n      \"owner\": null,\n      \"modality\": \"required\",\n      \"polarity\": \"exclude\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"Without e-commerce for now\"\n        }\n      ]\n    },\n    {\n      \"decisionKey\": \"pages.list\",\n      \"subject\": \"gallery\",\n      \"value\": \"gallery\",\n      \"unit\": null,\n      \"owner\": null,\n      \"modality\": \"required\",\n      \"polarity\": \"include\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"Just a gallery\"\n        }\n      ]\n    },\n    {\n      \"decisionKey\": \"pages.list\",\n      \"subject\": \"contact\",\n      \"value\": \"contact\",\n      \"unit\": null,\n      \"owner\": null,\n      \"modality\": \"required\",\n      \"polarity\": \"include\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"a contact page\"\n        }\n      ]\n    },\n    {\n      \"decisionKey\": \"content.images.owner\",\n      \"subject\": \"photos\",\n      \"value\": \"client\",\n      \"unit\": null,\n      \"owner\": \"client\",\n      \"modality\": \"required\",\n      \"polarity\": \"include\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"I will give all the photos\"\n        }\n      ]\n    }\n  ]\n}"
+  },
+  {
+   "purpose": "verify",
+   "ok": true,
+   "ms": 2118,
+   "model": "gemini-3.1-flash-lite",
+   "tokensIn": 386,
+   "tokensOut": 297,
+   "user": "ID: r1\nCLAIM: The client requires: No e-commerce (this is an EXCLUSION: the client does NOT want it). This is about the current project.\nQUOTE: \"Without e-commerce for now\"\n<context>Without e-commerce for now. Just a gallery and a contact page.</context>\n\nID: r2\nCLAIM: The client requires: Gallery page. This is about the current project.\nQUOTE: \"Just a gallery\"\n<context>Without e-commerce for now. Just a gallery and a contact page. I will give all the photos.</context>\n\nID: r3\nCLAIM: The client requires: Contact page. This is about the current project.\nQUOTE: \"a contact page\"\n<context>Without e-commerce for now. Just a gallery and a contact page. I will give all the photos.</context>\n\nID: r4\nCLAIM: The client requires: Client provides the images. This is about the current project.\nQUOTE: \"I will give all the photos\"\n<context>Just a gallery and a contact page. I will give all the photos.</context>",
+   "response": "{\n  \"results\": [\n    {\n      \"id\": \"r1\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The text explicitly states 'Without e-commerce' for the current project.\"\n    },\n    {\n      \"id\": \"r2\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The text explicitly lists 'a gallery' as part of the project scope.\"\n    },\n    {\n      \"id\": \"r3\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The text explicitly lists 'a contact page' as part of the project scope.\"\n    },\n    {\n      \"id\": \"r4\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The client explicitly states 'I will give all the photos'.\"\n    }\n  ]\n}"
+  }
+ ],
+ "live": {
+  "mode": "ai",
+  "complete": true,
+  "totalMs": 4392,
+  "calls": 2,
+  "rejections": []
+ },
+ "attempts": [
+  {
+   "at": "2026-12-06T05:26:54.477Z",
+   "complete": true
+  }
+ ]
+}

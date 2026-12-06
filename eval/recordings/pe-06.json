@@ -1,0 +1,40 @@
+{
+ "id": "pe-06",
+ "recordedAt": "2026-12-06T05:29:17.944Z",
+ "provider": "gemini",
+ "calls": [
+  {
+   "purpose": "extract",
+   "ok": true,
+   "ms": 1815,
+   "model": "gemini-3.1-flash-lite",
+   "tokensIn": 801,
+   "tokensOut": 575,
+   "user": "HINTS (found by rules; make sure each is represented if it is a requirement, exclusion or past context):\n- money in m1: \"Rs 22,000\"\n\n<message id=\"m1\">\nMy previous designer charged per revision. I want unlimited revisions within 1 month after launch. Budget Rs 22,000.\n</message>",
+   "response": "{\n  \"requirements\": [\n    {\n      \"decisionKey\": \"revisions\",\n      \"subject\": \"revisions\",\n      \"value\": \"unlimited\",\n      \"unit\": null,\n      \"owner\": \"freelancer\",\n      \"modality\": \"required\",\n      \"polarity\": \"include\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"I want unlimited revisions\"\n        }\n      ]\n    },\n    {\n      \"decisionKey\": \"revisions\",\n      \"subject\": \"revisions duration\",\n      \"value\": \"1 month after launch\",\n      \"unit\": null,\n      \"owner\": \"freelancer\",\n      \"modality\": \"required\",\n      \"polarity\": \"include\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"within 1 month after launch\"\n        }\n      ]\n    },\n    {\n      \"decisionKey\": \"budget\",\n      \"subject\": \"budget\",\n      \"value\": \"Rs 22,000\",\n      \"unit\": null,\n      \"owner\": \"client\",\n      \"modality\": \"required\",\n      \"polarity\": \"include\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"Budget Rs 22,000\"\n        }\n      ]\n    },\n    {\n      \"decisionKey\": \"revisions\",\n      \"subject\": \"previous designer charging model\",\n      \"value\": \"per revision\",\n      \"unit\": null,\n      \"owner\": \"freelancer\",\n      \"modality\": \"unknown\",\n      \"polarity\": \"include\",\n      \"context\": \"past\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"My previous designer charged per revision\"\n        }\n      ]\n    }\n  ]\n}"
+  },
+  {
+   "purpose": "verify",
+   "ok": true,
+   "ms": 1246,
+   "model": "gemini-3.1-flash-lite",
+   "tokensIn": 214,
+   "tokensOut": 207,
+   "user": "ID: r3\nCLAIM: The client requires: Budget: ₹22,000. This is about the current project.\nQUOTE: \"Budget Rs 22,000\"\n<context>I want unlimited revisions within 1 month after launch. Budget Rs 22,000.</context>",
+   "response": "{\n  \"results\": [\n    {\n      \"id\": \"r3\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The context explicitly states 'Budget Rs 22,000' in the context of the current project requirements.\"\n    }\n  ]\n}"
+  }
+ ],
+ "live": {
+  "mode": "ai",
+  "complete": true,
+  "totalMs": 3091,
+  "calls": 2,
+  "rejections": []
+ },
+ "attempts": [
+  {
+   "at": "2026-12-06T05:29:17.944Z",
+   "complete": true
+  }
+ ]
+}

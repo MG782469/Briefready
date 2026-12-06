@@ -1,0 +1,40 @@
+{
+ "id": "en-10",
+ "recordedAt": "2026-12-06T05:20:48.892Z",
+ "provider": "gemini",
+ "calls": [
+  {
+   "purpose": "extract",
+   "ok": true,
+   "ms": 3590,
+   "model": "gemini-3.1-flash-lite",
+   "tokensIn": 877,
+   "tokensOut": 1094,
+   "user": "HINTS (found by rules; make sure each is represented if it is a requirement, exclusion or past context):\n- date in m1: \"5 February\"\n- money in m1: \"Rs 45,000\"\n- page in m1: \"Home\"\n- page in m1: \"Menu\"\n- page in m1: \"Contact\"\n- transaction in m1: \"Reservations\"\n- transaction in m1: \"reservations\"\n\n<message id=\"m1\">\nRestaurant website needed. Pages: Home, Menu, Reservations, Contact. Table reservations online. Monthly maintenance after launch is required. Final deadline 5 February, budget Rs 45,000.\n</message>",
+   "response": "{\n  \"requirements\": [\n    {\n      \"decisionKey\": \"project.type\",\n      \"subject\": \"project type\",\n      \"value\": \"website\",\n      \"unit\": null,\n      \"owner\": null,\n      \"modality\": \"required\",\n      \"polarity\": \"include\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"Restaurant website needed\"\n        }\n      ]\n    },\n    {\n      \"decisionKey\": \"pages.list\",\n      \"subject\": \"page\",\n      \"value\": \"Home\",\n      \"unit\": null,\n      \"owner\": null,\n      \"modality\": \"required\",\n      \"polarity\": \"include\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"Home\"\n        }\n      ]\n    },\n    {\n      \"decisionKey\": \"pages.list\",\n      \"subject\": \"page\",\n      \"value\": \"Menu\",\n      \"unit\": null,\n      \"owner\": null,\n      \"modality\": \"required\",\n      \"polarity\": \"include\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"Menu\"\n        }\n      ]\n    },\n    {\n      \"decisionKey\": \"pages.list\",\n      \"subject\": \"page\",\n      \"value\": \"Reservations\",\n      \"unit\": null,\n      \"owner\": null,\n      \"modality\": \"required\",\n      \"polarity\": \"include\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"Reservations\"\n        }\n      ]\n    },\n    {\n      \"decisionKey\": \"pages.list\",\n      \"subject\": \"page\",\n      \"value\": \"Contact\",\n      \"unit\": null,\n      \"owner\": null,\n      \"modality\": \"required\",\n      \"polarity\": \"include\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"Contact\"\n        }\n      ]\n    },\n    {\n      \"decisionKey\": \"transactions\",\n      \"subject\": \"table reservations\",\n      \"value\": \"booking\",\n      \"unit\": null,\n      \"owner\": null,\n      \"modality\": \"required\",\n      \"polarity\": \"include\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"Table reservations online\"\n        }\n      ]\n    },\n    {\n      \"decisionKey\": \"maintenance\",\n      \"subject\": \"maintenance\",\n      \"value\": \"Monthly\",\n      \"unit\": null,\n      \"owner\": null,\n      \"modality\": \"required\",\n      \"polarity\": \"include\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"Monthly maintenance after launch is required\"\n        }\n      ]\n    },\n    {\n      \"decisionKey\": \"deadline\",\n      \"subject\": \"deadline\",\n      \"value\": \"5 February\",\n      \"unit\": null,\n      \"owner\": null,\n      \"modality\": \"required\",\n      \"polarity\": \"include\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"5 February\"\n        }\n      ]\n    },\n    {\n      \"decisionKey\": \"budget\",\n      \"subject\": \"budget\",\n      \"value\": \"Rs 45,000\",\n      \"unit\": null,\n      \"owner\": null,\n      \"modality\": \"required\",\n      \"polarity\": \"include\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"Rs 45,000\"\n        }\n      ]\n    }\n  ]\n}"
+  },
+  {
+   "purpose": "verify",
+   "ok": true,
+   "ms": 1280,
+   "model": "gemini-3.1-flash-lite",
+   "tokensIn": 402,
+   "tokensOut": 297,
+   "user": "ID: r6\nCLAIM: The client requires: Online bookings. This is about the current project.\nQUOTE: \"Table reservations online\"\n<context>Pages: Home, Menu, Reservations, Contact. Table reservations online. Monthly maintenance after launch is required.</context>\n\nID: r7\nCLAIM: The client requires: Maintenance after launch: Monthly. This is about the current project.\nQUOTE: \"Monthly maintenance after launch is required\"\n<context>Table reservations online. Monthly maintenance after launch is required. Final deadline 5 February, budget Rs 45,000.</context>\n\nID: r8\nCLAIM: The client requires: Timing: 5 February. This is about the current project.\nQUOTE: \"5 February\"\n<context>Monthly maintenance after launch is required. Final deadline 5 February, budget Rs 45,000.</context>\n\nID: r9\nCLAIM: The client requires: Budget: ₹45,000. This is about the current project.\nQUOTE: \"Rs 45,000\"\n<context>Monthly maintenance after launch is required. Final deadline 5 February, budget Rs 45,000.</context>",
+   "response": "{\n  \"results\": [\n    {\n      \"id\": \"r6\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The text explicitly lists 'Table reservations online' as a feature for the project.\"\n    },\n    {\n      \"id\": \"r7\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The text explicitly states 'Monthly maintenance after launch is required'.\"\n    },\n    {\n      \"id\": \"r8\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The text explicitly states 'Final deadline 5 February'.\"\n    },\n    {\n      \"id\": \"r9\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The text explicitly states 'budget Rs 45,000'.\"\n    }\n  ]\n}"
+  }
+ ],
+ "live": {
+  "mode": "ai",
+  "complete": true,
+  "totalMs": 4935,
+  "calls": 2,
+  "rejections": []
+ },
+ "attempts": [
+  {
+   "at": "2026-12-06T05:20:48.892Z",
+   "complete": true
+  }
+ ]
+}

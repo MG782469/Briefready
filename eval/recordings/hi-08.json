@@ -1,0 +1,40 @@
+{
+ "id": "hi-08",
+ "recordedAt": "2026-12-06T05:25:07.606Z",
+ "provider": "gemini",
+ "calls": [
+  {
+   "purpose": "extract",
+   "ok": true,
+   "ms": 2535,
+   "model": "gemini-3.1-flash-lite",
+   "tokensIn": 821,
+   "tokensOut": 668,
+   "user": "HINTS (found by rules; make sure each is represented if it is a requirement, exclusion or past context):\n- money in m1: \" 25 hazaa\"\n- page in m1: \"menu\"\n- transaction in m1: \"book\"\n\n<message id=\"m1\">\nMujhe apne restaurant ke liye website chahiye jisme menu ho aur log online table book kar sakein. Budget 25 hazaar hai.\n</message>",
+   "response": "{\n  \"requirements\": [\n    {\n      \"decisionKey\": \"project.type\",\n      \"subject\": \"website\",\n      \"value\": \"website\",\n      \"unit\": null,\n      \"owner\": null,\n      \"modality\": \"required\",\n      \"polarity\": \"include\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"website chahiye\"\n        }\n      ]\n    },\n    {\n      \"decisionKey\": \"business\",\n      \"subject\": \"restaurant\",\n      \"value\": \"restaurant\",\n      \"unit\": null,\n      \"owner\": null,\n      \"modality\": \"required\",\n      \"polarity\": \"include\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"apne restaurant ke liye\"\n        }\n      ]\n    },\n    {\n      \"decisionKey\": \"pages.list\",\n      \"subject\": \"menu\",\n      \"value\": \"menu\",\n      \"unit\": null,\n      \"owner\": null,\n      \"modality\": \"required\",\n      \"polarity\": \"include\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"menu ho\"\n        }\n      ]\n    },\n    {\n      \"decisionKey\": \"transactions\",\n      \"subject\": \"table booking\",\n      \"value\": \"booking\",\n      \"unit\": null,\n      \"owner\": null,\n      \"modality\": \"required\",\n      \"polarity\": \"include\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"log online table book kar sakein\"\n        }\n      ]\n    },\n    {\n      \"decisionKey\": \"budget\",\n      \"subject\": \"budget\",\n      \"value\": \"25 hazaar\",\n      \"unit\": null,\n      \"owner\": null,\n      \"modality\": \"required\",\n      \"polarity\": \"include\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"Budget 25 hazaar hai\"\n        }\n      ]\n    }\n  ]\n}"
+  },
+  {
+   "purpose": "verify",
+   "ok": true,
+   "ms": 1738,
+   "model": "gemini-3.1-flash-lite",
+   "tokensIn": 296,
+   "tokensOut": 227,
+   "user": "ID: r4\nCLAIM: The client requires: Online bookings. This is about the current project.\nQUOTE: \"log online table book kar sakein\"\n<context>Mujhe apne restaurant ke liye website chahiye jisme menu ho aur log online table book kar sakein. Budget 25 hazaar hai.</context>\n\nID: r5\nCLAIM: The client requires: Budget: 25,000 (currency not stated). This is about the current project.\nQUOTE: \"Budget 25 hazaar hai\"\n<context>Mujhe apne restaurant ke liye website chahiye jisme menu ho aur log online table book kar sakein. Budget 25 hazaar hai.</context>",
+   "response": "{\n  \"results\": [\n    {\n      \"id\": \"r4\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The client explicitly states they want a website where people can book tables online for their restaurant.\"\n    },\n    {\n      \"id\": \"r5\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The client explicitly states their budget is 25,000 for the current project.\"\n    }\n  ]\n}"
+  }
+ ],
+ "live": {
+  "mode": "ai",
+  "complete": true,
+  "totalMs": 4281,
+  "calls": 2,
+  "rejections": []
+ },
+ "attempts": [
+  {
+   "at": "2026-12-06T05:25:07.606Z",
+   "complete": true
+  }
+ ]
+}

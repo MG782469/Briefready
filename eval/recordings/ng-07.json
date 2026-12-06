@@ -1,0 +1,40 @@
+{
+ "id": "ng-07",
+ "recordedAt": "2026-12-06T05:26:44.063Z",
+ "provider": "gemini",
+ "calls": [
+  {
+   "purpose": "extract",
+   "ok": true,
+   "ms": 2809,
+   "model": "gemini-3.1-flash-lite",
+   "tokensIn": 816,
+   "tokensOut": 673,
+   "user": "HINTS (found by rules; make sure each is represented if it is a requirement, exclusion or past context):\n- date in m1: \"12 January.\"\n- money in m1: \"Rs 10,000,\"\n\n<message id=\"m1\">\nThe site should not have any animations or music. Keep it fast loading. Budget Rs 10,000, deadline 12 January.\n</message>",
+   "response": "{\n  \"requirements\": [\n    {\n      \"decisionKey\": \"features\",\n      \"subject\": \"animations\",\n      \"value\": \"animations\",\n      \"unit\": null,\n      \"owner\": null,\n      \"modality\": \"required\",\n      \"polarity\": \"exclude\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"The site should not have any animations\"\n        }\n      ]\n    },\n    {\n      \"decisionKey\": \"features\",\n      \"subject\": \"music\",\n      \"value\": \"music\",\n      \"unit\": null,\n      \"owner\": null,\n      \"modality\": \"required\",\n      \"polarity\": \"exclude\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"or music\"\n        }\n      ]\n    },\n    {\n      \"decisionKey\": \"design.style\",\n      \"subject\": \"loading speed\",\n      \"value\": \"fast loading\",\n      \"unit\": null,\n      \"owner\": null,\n      \"modality\": \"required\",\n      \"polarity\": \"include\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"Keep it fast loading\"\n        }\n      ]\n    },\n    {\n      \"decisionKey\": \"budget\",\n      \"subject\": \"budget\",\n      \"value\": \"Rs 10,000\",\n      \"unit\": null,\n      \"owner\": null,\n      \"modality\": \"required\",\n      \"polarity\": \"include\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"Budget Rs 10,000\"\n        }\n      ]\n    },\n    {\n      \"decisionKey\": \"deadline\",\n      \"subject\": \"deadline\",\n      \"value\": \"12 January\",\n      \"unit\": null,\n      \"owner\": null,\n      \"modality\": \"required\",\n      \"polarity\": \"include\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"deadline 12 January\"\n        }\n      ]\n    }\n  ]\n}"
+  },
+  {
+   "purpose": "verify",
+   "ok": true,
+   "ms": 1709,
+   "model": "gemini-3.1-flash-lite",
+   "tokensIn": 481,
+   "tokensOut": 332,
+   "user": "ID: r1\nCLAIM: The client requires: No animations (this is an EXCLUSION: the client does NOT want it). This is about the current project.\nQUOTE: \"The site should not have any animations\"\n<context>The site should not have any animations or music. Keep it fast loading.</context>\n\nID: r2\nCLAIM: The client requires: No music (this is an EXCLUSION: the client does NOT want it). This is about the current project.\nQUOTE: \"or music\"\n<context>The site should not have any animations or music. Keep it fast loading.</context>\n\nID: r3\nCLAIM: The client requires: Design style: fast loading. This is about the current project.\nQUOTE: \"Keep it fast loading\"\n<context>The site should not have any animations or music. Keep it fast loading. Budget Rs 10,000, deadline 12 January.</context>\n\nID: r4\nCLAIM: The client requires: Budget: ₹10,000. This is about the current project.\nQUOTE: \"Budget Rs 10,000\"\n<context>Keep it fast loading. Budget Rs 10,000, deadline 12 January.</context>\n\nID: r5\nCLAIM: The client requires: Timing: 12 January. This is about the current project.\nQUOTE: \"deadline 12 January\"\n<context>Keep it fast loading. Budget Rs 10,000, deadline 12 January.</context>",
+   "response": "{\n  \"results\": [\n    {\n      \"id\": \"r1\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The text explicitly states the site should not have any animations.\"\n    },\n    {\n      \"id\": \"r2\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The text explicitly states the site should not have any music.\"\n    },\n    {\n      \"id\": \"r3\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The text explicitly requests the site to be fast loading.\"\n    },\n    {\n      \"id\": \"r4\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The text explicitly states the budget is Rs 10,000.\"\n    },\n    {\n      \"id\": \"r5\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The text explicitly states the deadline is 12 January.\"\n    }\n  ]\n}"
+  }
+ ],
+ "live": {
+  "mode": "ai",
+  "complete": true,
+  "totalMs": 4522,
+  "calls": 2,
+  "rejections": []
+ },
+ "attempts": [
+  {
+   "at": "2026-12-06T05:26:44.063Z",
+   "complete": true
+  }
+ ]
+}

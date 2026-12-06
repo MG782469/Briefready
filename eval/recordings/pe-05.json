@@ -1,0 +1,40 @@
+{
+ "id": "pe-05",
+ "recordedAt": "2026-12-06T05:29:08.825Z",
+ "provider": "gemini",
+ "calls": [
+  {
+   "purpose": "extract",
+   "ok": true,
+   "ms": 2277,
+   "model": "gemini-3.1-flash-lite",
+   "tokensIn": 779,
+   "tokensOut": 453,
+   "user": "HINTS (found by rules; make sure each is represented if it is a requirement, exclusion or past context):\n- none\n\n<message id=\"m1\">\nFor example, sites like Nykaa have filters. We need product filters too, and a wishlist.\n</message>",
+   "response": "{\n  \"requirements\": [\n    {\n      \"decisionKey\": \"design.style\",\n      \"subject\": \"design style reference\",\n      \"value\": \"Nykaa\",\n      \"unit\": null,\n      \"owner\": null,\n      \"modality\": \"preferred\",\n      \"polarity\": \"include\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"sites like Nykaa\"\n        }\n      ]\n    },\n    {\n      \"decisionKey\": \"features\",\n      \"subject\": \"product filters\",\n      \"value\": \"product filters\",\n      \"unit\": null,\n      \"owner\": null,\n      \"modality\": \"required\",\n      \"polarity\": \"include\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"We need product filters too\"\n        }\n      ]\n    },\n    {\n      \"decisionKey\": \"features\",\n      \"subject\": \"wishlist\",\n      \"value\": \"wishlist\",\n      \"unit\": null,\n      \"owner\": null,\n      \"modality\": \"required\",\n      \"polarity\": \"include\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"and a wishlist\"\n        }\n      ]\n    }\n  ]\n}"
+  },
+  {
+   "purpose": "verify",
+   "ok": true,
+   "ms": 1286,
+   "model": "gemini-3.1-flash-lite",
+   "tokensIn": 258,
+   "tokensOut": 218,
+   "user": "ID: r2\nCLAIM: The client requires: Product filters. This is about the current project.\nQUOTE: \"We need product filters too\"\n<context>For example, sites like Nykaa have filters. We need product filters too, and a wishlist.</context>\n\nID: r3\nCLAIM: The client requires: Wishlist. This is about the current project.\nQUOTE: \"and a wishlist\"\n<context>For example, sites like Nykaa have filters. We need product filters too, and a wishlist.</context>",
+   "response": "{\n  \"results\": [\n    {\n      \"id\": \"r2\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The client explicitly states 'We need product filters too' in the context of the current project requirements.\"\n    },\n    {\n      \"id\": \"r3\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The client explicitly includes 'a wishlist' in the list of requirements for the current project.\"\n    }\n  ]\n}"
+  }
+ ],
+ "live": {
+  "mode": "ai",
+  "complete": true,
+  "totalMs": 3572,
+  "calls": 2,
+  "rejections": []
+ },
+ "attempts": [
+  {
+   "at": "2026-12-06T05:29:08.825Z",
+   "complete": true
+  }
+ ]
+}

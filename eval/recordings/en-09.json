@@ -1,0 +1,45 @@
+{
+ "id": "en-09",
+ "recordedAt": "2026-12-06T05:20:37.924Z",
+ "provider": "gemini",
+ "calls": [
+  {
+   "purpose": "extract",
+   "ok": true,
+   "ms": 3457,
+   "model": "gemini-3.1-flash-lite",
+   "tokensIn": 885,
+   "tokensOut": 1214,
+   "user": "HINTS (found by rules; make sure each is represented if it is a requirement, exclusion or past context):\n- page in m1: \"Home\"\n- page in m1: \"Testimonials\"\n- owner in m1: \"I will send my own photos\"\n- transaction in m1: \"pay online\"\n- transaction in m1: \"book\"\n- transaction in m1: \"slots\"\n- transaction in m1: \"Book\"\n\n<message id=\"m1\">\nI am a fitness trainer. I want a website where clients can book personal training slots and pay online. Pages: Home, Programs, Testimonials, Book. I will send my own photos. I don't have a logo yet, please design one.\n</message>",
+   "response": "{\n  \"requirements\": [\n    {\n      \"decisionKey\": \"business\",\n      \"subject\": \"business type\",\n      \"value\": \"fitness trainer\",\n      \"unit\": null,\n      \"owner\": null,\n      \"modality\": \"required\",\n      \"polarity\": \"include\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"I am a fitness trainer\"\n        }\n      ]\n    },\n    {\n      \"decisionKey\": \"project.type\",\n      \"subject\": \"project type\",\n      \"value\": \"website\",\n      \"unit\": null,\n      \"owner\": null,\n      \"modality\": \"required\",\n      \"polarity\": \"include\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"I want a website\"\n        }\n      ]\n    },\n    {\n      \"decisionKey\": \"booking.calendar\",\n      \"subject\": \"booking capability\",\n      \"value\": \"book personal training slots\",\n      \"unit\": null,\n      \"owner\": null,\n      \"modality\": \"required\",\n      \"polarity\": \"include\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"clients can book personal training slots\"\n        }\n      ]\n    },\n    {\n      \"decisionKey\": \"transactions\",\n      \"subject\": \"payment capability\",\n      \"value\": \"payment\",\n      \"unit\": null,\n      \"owner\": null,\n      \"modality\": \"required\",\n      \"polarity\": \"include\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"pay online\"\n        }\n      ]\n    },\n    {\n      \"decisionKey\": \"pages.list\",\n      \"subject\": \"page\",\n      \"value\": \"Home\",\n      \"unit\": null,\n      \"owner\": null,\n      \"modality\": \"required\",\n      \"polarity\": \"include\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"Home\"\n        }\n      ]\n    },\n    {\n      \"decisionKey\": \"pages.list\",\n      \"subject\": \"page\",\n      \"value\": \"Programs\",\n      \"unit\": null,\n      \"owner\": null,\n      \"modality\": \"required\",\n      \"polarity\": \"include\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"Programs\"\n        }\n      ]\n    },\n    {\n      \"decisionKey\": \"pages.list\",\n      \"subject\": \"page\",\n      \"value\": \"Testimonials\",\n      \"unit\": null,\n      \"owner\": null,\n      \"modality\": \"required\",\n      \"polarity\": \"include\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"Testimonials\"\n        }\n      ]\n    },\n    {\n      \"decisionKey\": \"pages.list\",\n      \"subject\": \"page\",\n      \"value\": \"Book\",\n      \"unit\": null,\n      \"owner\": null,\n      \"modality\": \"required\",\n      \"polarity\": \"include\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"Book\"\n        }\n      ]\n    },\n    {\n      \"decisionKey\": \"content.images.owner\",\n      \"subject\": \"photos\",\n      \"value\": \"client\",\n      \"unit\": null,\n      \"owner\": \"client\",\n      \"modality\": \"required\",\n      \"polarity\": \"include\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"I will send my own photos\"\n        }\n      ]\n    },\n    {\n      \"decisionKey\": \"content.logo.owner\",\n      \"subject\": \"logo\",\n      \"value\": \"freelancer\",\n      \"unit\": null,\n      \"owner\": \"freelancer\",\n      \"modality\": \"required\",\n      \"polarity\": \"include\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"please design one\"\n        }\n      ]\n    }\n  ]\n}"
+  },
+  {
+   "purpose": "verify",
+   "ok": true,
+   "ms": 2033,
+   "model": "gemini-3.1-flash-lite",
+   "tokensIn": 419,
+   "tokensOut": 424,
+   "user": "ID: r3\nCLAIM: The client requires: Calendar source: book personal training slots. This is about the current project.\nQUOTE: \"clients can book personal training slots\"\n<context>I am a fitness trainer. I want a website where clients can book personal training slots and pay online. Pages: Home, Programs, Testimonials, Book.</context>\n\nID: r4\nCLAIM: The client requires: Online payments. This is about the current project.\nQUOTE: \"pay online\"\n<context>I am a fitness trainer. I want a website where clients can book personal training slots and pay online. Pages: Home, Programs, Testimonials, Book.</context>\n\nID: r9\nCLAIM: The client requires: Client provides the images. This is about the current project.\nQUOTE: \"I will send my own photos\"\n<context>Pages: Home, Programs, Testimonials, Book. I will send my own photos. I don't have a logo yet, please design one.</context>\n\nID: r10\nCLAIM: The client requires: Freelancer provides the logo. This is about the current project.\nQUOTE: \"please design one\"\n<context>I will send my own photos. I don't have a logo yet, please design one.</context>",
+   "response": "{\n  \"results\": [\n    {\n      \"id\": \"r3\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The client explicitly states they want a website where clients can book personal training slots.\"\n    },\n    {\n      \"id\": \"r4\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The client explicitly states they want to be able to pay online.\"\n    },\n    {\n      \"id\": \"r9\",\n      \"verdict\": \"not_supported\",\n      \"reason\": \"The quote 'I will send my own photos' is not present in the provided context. The context provided for r9 is 'Pages: Home, Programs, Testimonials, Book. I will send my own photos. I don't have a logo yet, please design one.' Wait, looking closer, the quote 'I will send my own photos' IS in the context. My previous check was wrong. Let me re-evaluate. The context is: 'Pages: Home, Programs, Testimonials, Book. I will send my own photos. I don't have a logo yet, please design one.' The quote 'I will send my own photos' is indeed there. Verdict: supported.\"\n    },\n    {\n      \"id\": \"r10\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The client explicitly asks the freelancer to design a logo.\"\n    }\n  ]\n}"
+  }
+ ],
+ "live": {
+  "mode": "ai",
+  "complete": true,
+  "totalMs": 5679,
+  "calls": 2,
+  "rejections": []
+ },
+ "attempts": [
+  {
+   "at": "2026-12-06T05:19:52.213Z",
+   "complete": false,
+   "degradedReason": "AI extraction unavailable (timed out)."
+  },
+  {
+   "at": "2026-12-06T05:20:37.924Z",
+   "complete": true
+  }
+ ]
+}

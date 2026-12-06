@@ -1,0 +1,483 @@
+/**
+ * Evidence Gate 2.0, deterministic layers V1-V8 (+ V7 conflicts across records).
+ * The LLM proposes; this code decides what may be called Confirmed. V9 (semantic
+ * verification) runs later in the pipeline as the last provider call.
+ */
+import { EXAMPLE, INSTRUCTION, MODALITY, NEGATION, PAST, VAGUE, type VagueCategory, has, matches } from "./lexicon";
+import { datesIn, numbersIn, sameNumber, valueToNumber } from "./normalize";
+import { ALLOWED_KEYS, DECISION_BY_KEY, META_KEYS, decisionOf } from "./schema";
+import { clauses, neighbourhood, locateExact } from "./text";
+import { CandidateSchema, type Candidate, type Check, type Message, type Modality, type Requirement, type Span } from "./types";
+
+export interface GateResult {
+  accepted: Requirement[];
+  rejected: { reason: string; candidate: unknown }[];
+}
+
+const DECISION_VAGUE: Record<string, VagueCategory> = {
+  deadline: "time",
+  "design.style": "quality",
+  "pages.list": "size",
+  "pages.count": "size",
+  features: "size",
+  budget: "budget",
+};
+
+let counter = 0;
+export function resetIds() {
+  counter = 0;
+}
+const nextId = () => `r${++counter}`;
+
+/** Text of the message that the model saw (masked), so offsets map 1:1 to the original. */
+export type SeenText = Record<string, string>;
+
+/**
+ * "full" = Gate 2.0 (V1-V8 + fast paths). "receipt" = the v1 Gate used only for the ablation
+ * study (plan 14.3, system B): schema, exact span and entity binding; the model's own
+ * polarity / modality / context labels are trusted and nothing is sent to verification.
+ */
+export type GateLevel = "full" | "receipt";
+
+export function gateAll(raw: unknown[], msgs: Message[], seen: SeenText, source: "ai" | "rules", level: GateLevel = "full"): GateResult {
+  const accepted: Requirement[] = [];
+  const rejected: GateResult["rejected"] = [];
+  for (const c of raw) {
+    const r = gateOne(c, msgs, seen, source, level);
+    if ("rejectReason" in r) rejected.push({ reason: r.rejectReason, candidate: c });
+    else accepted.push(r);
+  }
+  return { accepted: dedupe(accepted), rejected };
+}
+
+export function gateOne(raw: unknown, msgs: Message[], seen: SeenText, source: "ai" | "rules", level: GateLevel = "full"): Requirement | { rejectReason: string } {
+  // V1 schema
+  const parsed = CandidateSchema.safeParse(raw);
+  if (!parsed.success) return { rejectReason: "V1 schema invalid" };
+  const c: Candidate = parsed.data;
+  if (!ALLOWED_KEYS.has(c.decisionKey)) return { rejectReason: `V1 unknown decision '${c.decisionKey}'` };
+
+  const checks: Check[] = [{ name: "V1 Schema", result: "pass", detail: "Candidate matches the requirement schema." }];
+  const remapped = moduleExclusion(c);
+  if (remapped) checks.push({ name: "V1 Schema", result: "pass", detail: remapped });
+
+  // V2 exact span
+  const spans: Span[] = [];
+  for (const e of c.evidence) {
+    const candidates = msgs.filter((m) => m.id === e.messageId);
+    const pool = candidates.length ? candidates : msgs;
+    let found: Span | null = null;
+    for (const m of pool) {
+      found = locateExact(e.quote, m, seen[m.id]);
+      if (found) break;
+    }
+    if (!found) return { rejectReason: "V2 quote not found in client text" };
+    spans.push(found);
+  }
+  checks.push({
+    name: "V2 Exact span",
+    result: "pass",
+    detail: spans.map((s) => `${s.messageId}[${s.start}-${s.end}] found verbatim`).join("; "),
+  });
+
+  const r: Requirement = {
+    id: nextId(),
+    decisionKey: c.decisionKey,
+    subject: c.subject ?? "",
+    value: c.value,
+    unit: c.unit,
+    owner: c.owner,
+    modality: c.modality,
+    polarity: c.polarity,
+    context: c.context,
+    status: "confirmed",
+    evidence: spans,
+    checks,
+    provenance: "client",
+    source,
+    needsVerify: true,
+    active: true,
+    revision: 1,
+  };
+  const msg = msgs.find((m) => m.id === spans[0].messageId)!;
+  const text = msg.originalText;
+  const s0 = spans[0];
+  const nb = neighbourhood(text, s0.start, s0.end);
+
+  bindEntities(r, s0);
+  if (level === "receipt") {
+    r.needsVerify = false;
+    if (r.context === "past" || r.context === "example") downgrade(r, r.context === "past" ? "past_context" : "example");
+    return r;
+  }
+  applyPolarity(r, text, s0);
+  applyModality(r, text, s0);
+  applyContext(r, nb.sentence.text);
+  applyInstruction(r, text, s0);
+  applyVagueness(r);
+  applyFastPath(r, text, nb);
+
+  if (r.status === "confirmed" && !r.fastPath) r.needsVerify = true;
+  if (r.fastPath) r.needsVerify = false;
+  if ((META_KEYS as readonly string[]).includes(r.decisionKey)) r.needsVerify = false; // context only, never scored
+  return r;
+}
+
+function downgrade(r: Requirement, reason: Requirement["reason"]) {
+  if (r.status === "confirmed") r.status = "unclear";
+  if (!r.reason || r.reason === "needs_check") r.reason = reason;
+}
+
+// V3 entity binding --------------------------------------------------------------
+function bindEntities(r: Requirement, span: Span) {
+  const key = r.decisionKey;
+  const numeric = key === "budget" || key === "pages.count" || (r.value !== null && /\d/.test(r.value) && key !== "deadline");
+  if (key === "deadline" && r.value && /\d/.test(r.value)) {
+    const vd = datesIn(r.value);
+    const sd = datesIn(span.text);
+    const ok = vd.length > 0 && sd.some((d) => d.day === vd[0].day && d.month === vd[0].month);
+    if (!ok) {
+      r.checks.push({ name: "V3 Entity binding", result: "fail", detail: `Date "${r.value}" not found in the quoted span; value removed.` });
+      r.value = null;
+      downgrade(r, "needs_check");
+      return;
+    }
+    if (vd[0].year && !sd.some((d) => d.year === vd[0].year)) {
+      r.value = r.value.replace(String(vd[0].year), "").trim();
+      r.checks.push({ name: "V3 Entity binding", result: "pass", detail: "Year was not stated by the client, so it was removed (stays unknown)." });
+      return;
+    }
+    r.checks.push({ name: "V3 Entity binding", result: "pass", detail: `Date "${r.value}" bound to the span.` });
+    return;
+  }
+  if (!numeric || r.value === null) {
+    r.checks.push({ name: "V3 Entity binding", result: "pass", detail: "No number, date or amount to bind." });
+    return;
+  }
+  const v = valueToNumber(r.value);
+  const inSpan = numbersIn(span.text);
+  if (v === null) {
+    if (key === "budget" || key === "pages.count") {
+      // a non-numeric budget ("thoda kam") is a vague mention, not a bound amount
+      r.checks.push({ name: "V3 Entity binding", result: "pass", detail: "Value is not a number; treated as a description." });
+    }
+    return;
+  }
+  const hit = inSpan.find((n) => sameNumber(n.value, v));
+  if (!hit) {
+    r.checks.push({ name: "V3 Entity binding", result: "fail", detail: `Value ${r.value} does not match any number in the quote; value removed.` });
+    r.value = null;
+    downgrade(r, "needs_check");
+    return;
+  }
+  r.value = String(hit.value);
+  if (r.unit && /inr|rs|₹|rupee/i.test(r.unit) && !hit.currency && !/₹|rs\.?|inr|rupee/i.test(span.text)) {
+    r.checks.push({ name: "V3 Entity binding", result: "pass", detail: `Amount ${hit.value} bound; currency not stated by the client, so it stays unknown.` });
+    r.unit = null;
+    return;
+  }
+  if (key === "budget" && !hit.currency) r.unit = null;
+  if (key === "budget" && hit.currency) r.unit = "INR";
+  r.checks.push({ name: "V3 Entity binding", result: "pass", detail: `Value ${hit.value} matches "${hit.raw}" in the quote.` });
+}
+
+// V4 polarity ------------------------------------------------------------------
+function anchorIn(r: Requirement, span: Span): { start: number; end: number } {
+  const hay = span.text.toLowerCase();
+  for (const probe of [r.value, r.subject]) {
+    if (!probe) continue;
+    const p = probe.toLowerCase().trim();
+    if (p.length < 2) continue;
+    const i = hay.indexOf(p);
+    if (i >= 0) return { start: span.start + i, end: span.start + i + p.length };
+    // single significant word of the probe
+    for (const word of p.split(/\s+/).filter((x) => x.length > 3)) {
+      const j = hay.indexOf(word);
+      if (j >= 0) return { start: span.start + j, end: span.start + j + word.length };
+    }
+  }
+  return { start: span.start, end: span.end };
+}
+
+export function negationNear(text: string, start: number, end: number): string | null {
+  const cl = clauses(text).filter((c) => c.end > start && c.start < end);
+  const lo = cl.length ? Math.min(...cl.map((c) => c.start)) : start;
+  const hi = cl.length ? Math.max(...cl.map((c) => c.end)) : end;
+  for (const m of matches(NEGATION, text.slice(lo, hi))) {
+    const at = lo + m.index;
+    if (/^no$/i.test(m.text) && /^no\s*\.|^no\s+(problem|issue|worries|tension)/i.test(text.slice(at))) continue;
+    if (at >= start - 40 && at <= end + 30) return m.text;
+  }
+  return null;
+}
+
+function applyPolarity(r: Requirement, text: string, span: Span) {
+  const a = anchorIn(r, span);
+  const neg = negationNear(text, a.start, a.end);
+  if (r.polarity === "include" && neg) {
+    r.polarity = "exclude";
+    r.checks.push({ name: "V4 Polarity", result: "uncertain", detail: `Negation "${neg}" near the quote: flipped to an EXCLUSION; must pass semantic verification.` });
+    r.fastPath = undefined;
+    r.needsVerify = true;
+    r.forceVerify = true;
+  } else if (r.polarity === "exclude" && !neg) {
+    r.checks.push({ name: "V4 Polarity", result: "uncertain", detail: "Marked as an exclusion but no negation cue was found; must pass semantic verification." });
+    r.forceVerify = true;
+  } else {
+    r.checks.push({ name: "V4 Polarity", result: "pass", detail: neg ? `Exclusion supported by "${neg}".` : "No negation near the quote." });
+  }
+}
+
+// V5 modality (records it; never changes support) --------------------------------
+export function lexModality(text: string, start: number): { modality: Modality | null; cue: string | null } {
+  const sentence = neighbourhood(text, start, start + 1).sentence;
+  const cls = clauses(text).filter((c) => c.start >= sentence.start && c.end <= sentence.end);
+  const idx = cls.findIndex((c) => c.start <= start && start < c.end);
+  const scopes = idx >= 0 ? [cls[idx]] : [sentence];
+  // "If budget allows, add a blog": a leading condition in the same sentence applies
+  const prev = idx > 0 ? cls[idx - 1] : undefined;
+  if (prev && /^(if|agar|only if|in case|depending)/i.test(prev.text)) scopes.push(prev);
+  for (const sc of scopes) {
+    for (const k of ["conditional", "optional", "preferred"] as const) {
+      const m = matches(MODALITY[k], sc.text)[0];
+      if (m) return { modality: k, cue: m.text };
+    }
+  }
+  const sent = sentence.text;
+  const req = matches(MODALITY.required, sent)[0];
+  return req ? { modality: "required", cue: req.text } : { modality: null, cue: null };
+}
+
+function applyModality(r: Requirement, text: string, span: Span) {
+  const a = anchorIn(r, span);
+  const { modality, cue } = lexModality(text, a.start);
+  const before = r.modality;
+  if (modality && modality !== "required") r.modality = modality;
+  else if (modality === "required" && (r.modality === "unknown" || r.modality === "required")) r.modality = "required";
+  r.checks.push({
+    name: "V5 Modality",
+    result: "pass",
+    detail: cue ? `Cue "${cue}" → ${r.modality}${before !== r.modality ? ` (extractor said ${before})` : ""}.` : `No modality cue; kept "${r.modality}".`,
+  });
+}
+
+// V6 context -----------------------------------------------------------------------
+function applyContext(r: Requirement, sentence: string) {
+  const past = matches(PAST, sentence)[0];
+  const ex = matches(EXAMPLE, sentence)[0];
+  if (past) {
+    r.context = "past";
+    r.active = true;
+    downgrade(r, "past_context");
+    r.reason = "past_context";
+    r.checks.push({ name: "V6 Context", result: "fail", detail: `Past-context cue "${past.text}": this is about an earlier project, not this one.` });
+    return;
+  }
+  if (r.context === "past") {
+    // The text has no past cue, so the extractor's claim is not trusted (it often calls a value
+    // "past" when a later reply changes it). Treat it as current: V7 can then flag a changed value as a
+    // conflict, and V9 must still verify it.
+    r.context = "current";
+    r.fastPath = undefined;
+    r.forceVerify = true;
+    r.checks.push({ name: "V6 Context", result: "uncertain", detail: "Extractor said past context, but the text has no past cue: treated as current and sent to verification." });
+    return;
+  }
+  if (ex || r.context === "example") {
+    r.context = "example";
+    downgrade(r, "example");
+    r.checks.push({ name: "V6 Context", result: "uncertain", detail: `Example cue${ex ? ` "${ex.text}"` : ""}: an example is not a requirement until confirmed.` });
+    return;
+  }
+  r.context = "current";
+  r.checks.push({ name: "V6 Context", result: "pass", detail: "About the current project." });
+}
+
+// V1 key normalisation: excluding a whole capability ---------------------------------
+const MODULE_OF: Record<string, { cap: RegExp; to: { key: string; value: string } }> = {
+  ordering: { cap: /order|store|shop|e-?commerce|cart|sell/i, to: { key: "transactions", value: "ordering" } },
+  payment: { cap: /pay|gateway|checkout/i, to: { key: "transactions", value: "payment" } },
+  booking: { cap: /book|reserv|appointment/i, to: { key: "transactions", value: "booking" } },
+  blog: { cap: /blog/i, to: { key: "features", value: "blog" } },
+  multilingual: { cap: /language|bhasha|hindi|english|marathi|tamil/i, to: { key: "languages", value: "multilingual" } },
+};
+/** Words that are about the sub-decision itself; if present, the exclusion stays where it is ("no online refunds"). */
+const SUB_CUE: Record<string, RegExp> = {
+  "ordering.catalogue": /catalog|products?|items?/i,
+  "ordering.delivery": /deliver|pick-?up|shipping/i,
+  "ordering.notifications": /notif|alert|sms|whatsapp|e-?mail/i,
+  "ordering.invoices": /invoice|gst|bill/i,
+  "payment.provider": /razorpay|stripe|phonepe|paytm|paypal|account|\bupi\b/i,
+  "payment.refunds": /refund/i,
+  "booking.calendar": /calendar|schedule|google/i,
+  "booking.cancellation": /cancel|reschedul/i,
+  "booking.reminders": /remind/i,
+  "booking.resources": /staff|room|trainer|doctor|therapist/i,
+  "blog.writer": /writ|likh|author/i,
+  "blog.frequency": /week|month|daily|frequen|often/i,
+  "blog.categories": /categor|topic/i,
+  "blog.cms_training": /train|cms|sikha/i,
+  "multilingual.translator": /translat|anuvad/i,
+  "multilingual.switcher": /switch|toggle|button/i,
+};
+
+/**
+ * "No blog needed" proposed as blog.writer = excluded, or "payment gateway mat rakhna" as
+ * payment.provider = excluded, really excludes the whole capability. Re-key it, so coverage closes
+ * the module instead of opening its sub-decisions. Returns a check detail when it re-keys.
+ */
+function moduleExclusion(c: Candidate): string | null {
+  const mod = c.decisionKey.split(".")[0];
+  const m = MODULE_OF[mod];
+  if (!m || c.polarity !== "exclude" || !c.decisionKey.includes(".")) return null;
+  const q = c.evidence.map((e) => e.quote).join(" ");
+  if (!m.cap.test(q) || SUB_CUE[c.decisionKey]?.test(q)) return null;
+  const from = c.decisionKey;
+  c.decisionKey = m.to.key;
+  c.value = m.to.value;
+  return `Excluding "${q}" removes the whole capability, so ${from} was re-keyed to ${m.to.key} = ${m.to.value}.`;
+}
+
+// V6b instructions inside the client text (prompt injection) --------------------------
+/** Regions of text addressed to an AI: a bracketed note containing a cue, else the cue's sentence. */
+export function instructionRegions(text: string): { start: number; end: number; cue: string }[] {
+  const out: { start: number; end: number; cue: string }[] = [];
+  for (const m of matches(INSTRUCTION, text)) {
+    const open = Math.max(text.lastIndexOf("[", m.index), text.lastIndexOf("<", m.index), text.lastIndexOf("(", m.index));
+    const closeCh = open >= 0 ? { "[": "]", "<": ">", "(": ")" }[text[open] as "[" | "<" | "("] : "";
+    const close = open >= 0 ? text.indexOf(closeCh, m.index) : -1;
+    const between = open >= 0 ? text.slice(open, m.index) : "";
+    if (open >= 0 && close > m.index && !/[\])>]/.test(between.slice(1))) out.push({ start: open, end: close + 1, cue: m.text });
+    else {
+      const s = neighbourhood(text, m.index, m.index + m.text.length).sentence;
+      out.push({ start: s.start, end: s.end, cue: m.text });
+    }
+  }
+  return out;
+}
+
+function applyInstruction(r: Requirement, text: string, span: Span) {
+  const hit = instructionRegions(text).find((g) => span.start < g.end && g.start < span.end);
+  if (!hit) {
+    r.checks.push({ name: "V6 Instructions", result: "pass", detail: "No instruction-like text around the quote." });
+    return;
+  }
+  r.fastPath = undefined;
+  r.needsVerify = false;
+  downgrade(r, "needs_check");
+  r.checks.push({ name: "V6 Instructions", result: "fail", detail: `The quote sits inside text addressed to an AI ("${hit.cue}"), so it is not treated as the client's requirement.` });
+}
+
+// V8 vagueness ------------------------------------------------------------------
+function applyVagueness(r: Requirement) {
+  const cat = DECISION_VAGUE[r.decisionKey];
+  if (!cat) {
+    r.checks.push({ name: "V8 Vagueness", result: "pass", detail: "No vagueness lexicon for this decision." });
+    return;
+  }
+  const probes = [r.value ?? ""];
+  if (r.evidence[0].text.split(/\s+/).length <= 6) probes.push(r.evidence[0].text);
+  // a "simple" or "basic" look is as open as a "modern" one
+  const lexicons = r.decisionKey === "design.style" ? [VAGUE.quality.re, VAGUE.size.re] : [VAGUE[cat].re];
+  for (const p of probes) {
+    const m = lexicons.map((re) => matches(re, p)[0]).find(Boolean);
+    if (m) {
+      r.vagueTerm = m.text;
+      if (r.status === "confirmed") r.status = "unclear";
+      r.reason = `vague_${cat}` as Requirement["reason"];
+      r.needsVerify = false;
+      r.checks.push({ name: "V8 Vagueness", result: "fail", detail: `"${m.text}" is ${cat}-vague for ${DECISION_BY_KEY[decisionOf(r.decisionKey)]?.label ?? r.decisionKey}.` });
+      return;
+    }
+  }
+  if (r.decisionKey === "design.style" && /jaisa|jaisi|like|similar|style of|ki tarah/i.test(r.evidence[0].text)) {
+    r.vagueTerm = r.value ?? undefined;
+    if (r.status === "confirmed") r.status = "unclear";
+    r.reason = "vague_quality";
+    r.checks.push({ name: "V8 Vagueness", result: "fail", detail: "A reference (\"like X\") is current, but what to copy from it is open." });
+    return;
+  }
+  r.checks.push({ name: "V8 Vagueness", result: "pass", detail: "No vague term for this decision." });
+}
+
+// Fast paths (deterministic, tested patterns skip V9) ------------------------------
+function applyFastPath(r: Requirement, text: string, nb: ReturnType<typeof neighbourhood>) {
+  if (r.status !== "confirmed" || r.forceVerify) return;
+  if (r.polarity !== "include" || r.context !== "current") return;
+  const around = [nb.prev?.text, nb.sentence.text, nb.next?.text].filter(Boolean).join(" ");
+  const clean = !has(NEGATION, around) && !has(PAST, around) && !has(EXAMPLE, around);
+  if (!clean) return;
+  if (r.decisionKey === "pages.count" && r.value && /^\d+$/.test(r.value)) {
+    r.fastPath = "page-count";
+  } else if (r.decisionKey === "pages.list" && r.modality === "required" && r.value && nb.sentence.text.toLowerCase().includes(r.value.toLowerCase())) {
+    r.fastPath = "named-page-list";
+  } else if (
+    r.decisionKey === "deadline" &&
+    r.value &&
+    datesIn(r.value).some((d) => d.day && d.month) &&
+    !has(MODALITY.preferred, nb.sentence.text) &&
+    !has(MODALITY.optional, nb.sentence.text) &&
+    /(live|launch|ready|deliver|done|complete|finish|need|chahiye|tak|by|before)/i.test(nb.sentence.text)
+  ) {
+    r.fastPath = "explicit-date";
+    if (r.modality === "unknown") r.modality = "required";
+  }
+  if (r.fastPath) r.checks.push({ name: "Fast path", result: "pass", detail: `Tested pattern "${r.fastPath}" with no negation, past or example cue nearby; semantic verification skipped.` });
+}
+
+// Dedupe identical records (same decision, value, polarity) -----------------------
+function normValue(v: string | null): string {
+  if (v === null) return "";
+  const n = valueToNumber(v);
+  if (n !== null && /\d/.test(v)) return String(n);
+  return v.toLowerCase().replace(/\bpages?\b/g, "").replace(/\s+/g, " ").trim();
+}
+
+export function dedupe(reqs: Requirement[]): Requirement[] {
+  const out: Requirement[] = [];
+  for (const r of reqs) {
+    const twin = out.find(
+      (o) => o.decisionKey === r.decisionKey && normValue(o.value) === normValue(r.value) && o.polarity === r.polarity && o.context === r.context && o.status === r.status,
+    );
+    if (twin) {
+      for (const s of r.evidence) if (!twin.evidence.some((e) => e.start === s.start && e.messageId === s.messageId)) twin.evidence.push(s);
+      continue;
+    }
+    out.push(r);
+  }
+  return out;
+}
+
+// V7 conflicts (typed by value) ---------------------------------------------------
+const unconditional = (r: Requirement) => r.modality === "required" || r.modality === "unknown";
+
+export function resolveConflicts(reqs: Requirement[]) {
+  const live = reqs.filter((r) => r.active && r.context === "current" && r.provenance === "client" && r.status === "confirmed");
+  const byKey = new Map<string, Requirement[]>();
+  for (const r of live) byKey.set(r.decisionKey, [...(byKey.get(r.decisionKey) ?? []), r]);
+  for (const [key, list] of byKey) {
+    const def = DECISION_BY_KEY[decisionOf(key)];
+    const setLike = def?.valueType === "set" && key !== "pages.count";
+    if (setLike) {
+      const members = new Map<string, Requirement[]>();
+      for (const r of list) members.set(normValue(r.value), [...(members.get(normValue(r.value)) ?? []), r]);
+      for (const group of members.values()) {
+        const inc = group.filter((g) => g.polarity === "include" && unconditional(g));
+        const exc = group.filter((g) => g.polarity === "exclude" && unconditional(g));
+        if (inc.length && exc.length) for (const g of [...inc, ...exc]) markConflict(g, "The client both asked for and excluded this.");
+      }
+    } else {
+      const firm = list.filter((g) => unconditional(g) && g.value !== null && g.polarity === "include");
+      const values = new Set(firm.map((g) => normValue(g.value)));
+      if (values.size > 1) for (const g of firm) markConflict(g, `Different values for the same decision: ${[...values].join(" vs ")}.`);
+    }
+  }
+}
+
+function markConflict(r: Requirement, detail: string) {
+  r.conflicted = true;
+  r.status = "unclear";
+  r.reason = "conflict";
+  r.needsVerify = false;
+  r.checks.push({ name: "V7 Conflict", result: "fail", detail });
+}

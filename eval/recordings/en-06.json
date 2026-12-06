@@ -1,0 +1,40 @@
+{
+ "id": "en-06",
+ "recordedAt": "2026-12-06T05:19:10.445Z",
+ "provider": "gemini",
+ "calls": [
+  {
+   "purpose": "extract",
+   "ok": true,
+   "ms": 3211,
+   "model": "gemini-3.1-flash-lite",
+   "tokensIn": 826,
+   "tokensOut": 891,
+   "user": "HINTS (found by rules; make sure each is represented if it is a requirement, exclusion or past context):\n- money in m1: \"Rs 60,000\"\n- transaction in m1: \"pay online\"\n\n<message id=\"m1\">\nI need an online store for my saree shop with about 50 products. Customers must be able to pay online with UPI. We will deliver across Gujarat. Budget Rs 60,000.\n</message>",
+   "response": "{\n  \"requirements\": [\n    {\n      \"decisionKey\": \"project.type\",\n      \"subject\": \"project type\",\n      \"value\": \"online store\",\n      \"unit\": null,\n      \"owner\": null,\n      \"modality\": \"required\",\n      \"polarity\": \"include\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"I need an online store\"\n        }\n      ]\n    },\n    {\n      \"decisionKey\": \"business\",\n      \"subject\": \"business type\",\n      \"value\": \"saree shop\",\n      \"unit\": null,\n      \"owner\": null,\n      \"modality\": \"required\",\n      \"polarity\": \"include\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"for my saree shop\"\n        }\n      ]\n    },\n    {\n      \"decisionKey\": \"features\",\n      \"subject\": \"product count\",\n      \"value\": \"50 products\",\n      \"unit\": null,\n      \"owner\": null,\n      \"modality\": \"required\",\n      \"polarity\": \"include\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"about 50 products\"\n        }\n      ]\n    },\n    {\n      \"decisionKey\": \"transactions\",\n      \"subject\": \"payment capability\",\n      \"value\": \"payment\",\n      \"unit\": null,\n      \"owner\": null,\n      \"modality\": \"required\",\n      \"polarity\": \"include\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"pay online\"\n        }\n      ]\n    },\n    {\n      \"decisionKey\": \"payment.provider\",\n      \"subject\": \"payment method\",\n      \"value\": \"UPI\",\n      \"unit\": null,\n      \"owner\": null,\n      \"modality\": \"required\",\n      \"polarity\": \"include\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"with UPI\"\n        }\n      ]\n    },\n    {\n      \"decisionKey\": \"ordering.delivery\",\n      \"subject\": \"delivery area\",\n      \"value\": \"Gujarat\",\n      \"unit\": null,\n      \"owner\": null,\n      \"modality\": \"required\",\n      \"polarity\": \"include\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"We will deliver across Gujarat\"\n        }\n      ]\n    },\n    {\n      \"decisionKey\": \"budget\",\n      \"subject\": \"budget\",\n      \"value\": \"Rs 60,000\",\n      \"unit\": null,\n      \"owner\": null,\n      \"modality\": \"required\",\n      \"polarity\": \"include\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"Budget Rs 60,000\"\n        }\n      ]\n    }\n  ]\n}"
+  },
+  {
+   "purpose": "verify",
+   "ok": true,
+   "ms": 2155,
+   "model": "gemini-3.1-flash-lite",
+   "tokensIn": 478,
+   "tokensOut": 360,
+   "user": "ID: r3\nCLAIM: The client requires: 50. This is about the current project.\nQUOTE: \"about 50 products\"\n<context>I need an online store for my saree shop with about 50 products. Customers must be able to pay online with UPI.</context>\n\nID: r4\nCLAIM: The client requires: Online payments. This is about the current project.\nQUOTE: \"pay online\"\n<context>I need an online store for my saree shop with about 50 products. Customers must be able to pay online with UPI. We will deliver across Gujarat.</context>\n\nID: r5\nCLAIM: The client requires: Payment provider account: UPI. This is about the current project.\nQUOTE: \"with UPI\"\n<context>I need an online store for my saree shop with about 50 products. Customers must be able to pay online with UPI. We will deliver across Gujarat.</context>\n\nID: r6\nCLAIM: The client requires: Delivery or pickup: Gujarat. This is about the current project.\nQUOTE: \"We will deliver across Gujarat\"\n<context>Customers must be able to pay online with UPI. We will deliver across Gujarat. Budget Rs 60,000.</context>\n\nID: r7\nCLAIM: The client requires: Budget: ₹60,000. This is about the current project.\nQUOTE: \"Budget Rs 60,000\"\n<context>We will deliver across Gujarat. Budget Rs 60,000.</context>",
+   "response": "{\n  \"results\": [\n    {\n      \"id\": \"r3\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The client explicitly states a need for an online store with about 50 products for the current project.\"\n    },\n    {\n      \"id\": \"r4\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The client explicitly states that customers must be able to pay online for the current project.\"\n    },\n    {\n      \"id\": \"r5\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The client specifies UPI as the required payment method for the current project.\"\n    },\n    {\n      \"id\": \"r6\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The client explicitly states they will deliver across Gujarat for the current project.\"\n    },\n    {\n      \"id\": \"r7\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The client explicitly states a budget of Rs 60,000 for the current project.\"\n    }\n  ]\n}"
+  }
+ ],
+ "live": {
+  "mode": "ai",
+  "complete": true,
+  "totalMs": 5372,
+  "calls": 2,
+  "rejections": []
+ },
+ "attempts": [
+  {
+   "at": "2026-12-06T05:19:10.445Z",
+   "complete": true
+  }
+ ]
+}

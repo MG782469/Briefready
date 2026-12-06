@@ -1,0 +1,40 @@
+{
+ "id": "en-05",
+ "recordedAt": "2026-12-06T05:18:59.048Z",
+ "provider": "gemini",
+ "calls": [
+  {
+   "purpose": "extract",
+   "ok": true,
+   "ms": 4089,
+   "model": "gemini-3.1-flash-lite",
+   "tokensIn": 836,
+   "tokensOut": 993,
+   "user": "HINTS (found by rules; make sure each is represented if it is a requirement, exclusion or past context):\n- page in m1: \"Home\"\n- page in m1: \"Courses\"\n- page in m1: \"Contact\"\n\n<message id=\"m1\">\nWe are launching a coaching institute website for class 11 and 12 students. We need it in both English and Hindi. It should be built on WordPress so our staff can update it. Pages: Home, Courses, Results, Contact.\n</message>",
+   "response": "{\n  \"requirements\": [\n    {\n      \"decisionKey\": \"project.type\",\n      \"subject\": \"website\",\n      \"value\": \"coaching institute website\",\n      \"unit\": null,\n      \"owner\": null,\n      \"modality\": \"required\",\n      \"polarity\": \"include\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"coaching institute website\"\n        }\n      ]\n    },\n    {\n      \"decisionKey\": \"business\",\n      \"subject\": \"coaching institute\",\n      \"value\": \"class 11 and 12 students\",\n      \"unit\": null,\n      \"owner\": null,\n      \"modality\": \"required\",\n      \"polarity\": \"include\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"coaching institute website for class 11 and 12 students\"\n        }\n      ]\n    },\n    {\n      \"decisionKey\": \"languages\",\n      \"subject\": \"languages\",\n      \"value\": \"English and Hindi\",\n      \"unit\": null,\n      \"owner\": null,\n      \"modality\": \"required\",\n      \"polarity\": \"include\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"in both English and Hindi\"\n        }\n      ]\n    },\n    {\n      \"decisionKey\": \"platform\",\n      \"subject\": \"platform\",\n      \"value\": \"WordPress\",\n      \"unit\": null,\n      \"owner\": null,\n      \"modality\": \"required\",\n      \"polarity\": \"include\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"built on WordPress\"\n        }\n      ]\n    },\n    {\n      \"decisionKey\": \"pages.list\",\n      \"subject\": \"page\",\n      \"value\": \"Home\",\n      \"unit\": null,\n      \"owner\": null,\n      \"modality\": \"required\",\n      \"polarity\": \"include\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"Home\"\n        }\n      ]\n    },\n    {\n      \"decisionKey\": \"pages.list\",\n      \"subject\": \"page\",\n      \"value\": \"Courses\",\n      \"unit\": null,\n      \"owner\": null,\n      \"modality\": \"required\",\n      \"polarity\": \"include\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"Courses\"\n        }\n      ]\n    },\n    {\n      \"decisionKey\": \"pages.list\",\n      \"subject\": \"page\",\n      \"value\": \"Results\",\n      \"unit\": null,\n      \"owner\": null,\n      \"modality\": \"required\",\n      \"polarity\": \"include\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"Results\"\n        }\n      ]\n    },\n    {\n      \"decisionKey\": \"pages.list\",\n      \"subject\": \"page\",\n      \"value\": \"Contact\",\n      \"unit\": null,\n      \"owner\": null,\n      \"modality\": \"required\",\n      \"polarity\": \"include\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"Contact\"\n        }\n      ]\n    }\n  ]\n}"
+  },
+  {
+   "purpose": "verify",
+   "ok": true,
+   "ms": 1287,
+   "model": "gemini-3.1-flash-lite",
+   "tokensIn": 296,
+   "tokensOut": 221,
+   "user": "ID: r3\nCLAIM: The client requires: Languages: English and Hindi. This is about the current project.\nQUOTE: \"in both English and Hindi\"\n<context>We are launching a coaching institute website for class 11 and 12 students. We need it in both English and Hindi. It should be built on WordPress so our staff can update it.</context>\n\nID: r4\nCLAIM: The client requires: Platform / technology: WordPress. This is about the current project.\nQUOTE: \"built on WordPress\"\n<context>We need it in both English and Hindi. It should be built on WordPress so our staff can update it. Pages: Home, Courses, Results, Contact.</context>",
+   "response": "{\n  \"results\": [\n    {\n      \"id\": \"r3\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The text explicitly states the requirement for the website to be in both English and Hindi for the current project.\"\n    },\n    {\n      \"id\": \"r4\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The text explicitly states the requirement for the website to be built on WordPress for the current project.\"\n    }\n  ]\n}"
+  }
+ ],
+ "live": {
+  "mode": "ai",
+  "complete": true,
+  "totalMs": 5382,
+  "calls": 2,
+  "rejections": []
+ },
+ "attempts": [
+  {
+   "at": "2026-12-06T05:18:59.048Z",
+   "complete": true
+  }
+ ]
+}

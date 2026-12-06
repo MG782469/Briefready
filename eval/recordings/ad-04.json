@@ -1,0 +1,40 @@
+{
+ "id": "ad-04",
+ "recordedAt": "2026-12-06T05:30:41.731Z",
+ "provider": "gemini",
+ "calls": [
+  {
+   "purpose": "extract",
+   "ok": true,
+   "ms": 3380,
+   "model": "gemini-3.1-flash-lite",
+   "tokensIn": 860,
+   "tokensOut": 974,
+   "user": "HINTS (found by rules; make sure each is represented if it is a requirement, exclusion or past context):\n- date in m1: \"5 Feb.\"\n- money in m1: \"₹12,000\"\n- page in m1: \"Home\"\n- page in m1: \"Menu\"\n- page in m1: \"Contact\"\n- transaction in m1: \"Order\"\n\n<message id=\"m1\">\nNeed website 🙏🙏 for my 🍰 bakery!!! Pages → Home • Menu • Order • Contact. Budget ₹12,000 💰. Deliver by 5 Feb.\n</message>",
+   "response": "{\n  \"requirements\": [\n    {\n      \"decisionKey\": \"project.type\",\n      \"subject\": \"website\",\n      \"value\": \"website\",\n      \"unit\": null,\n      \"owner\": null,\n      \"modality\": \"required\",\n      \"polarity\": \"include\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"Need website\"\n        }\n      ]\n    },\n    {\n      \"decisionKey\": \"business\",\n      \"subject\": \"bakery\",\n      \"value\": \"bakery\",\n      \"unit\": null,\n      \"owner\": null,\n      \"modality\": \"required\",\n      \"polarity\": \"include\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"bakery\"\n        }\n      ]\n    },\n    {\n      \"decisionKey\": \"pages.list\",\n      \"subject\": \"Home\",\n      \"value\": \"Home\",\n      \"unit\": null,\n      \"owner\": null,\n      \"modality\": \"required\",\n      \"polarity\": \"include\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"Home\"\n        }\n      ]\n    },\n    {\n      \"decisionKey\": \"pages.list\",\n      \"subject\": \"Menu\",\n      \"value\": \"Menu\",\n      \"unit\": null,\n      \"owner\": null,\n      \"modality\": \"required\",\n      \"polarity\": \"include\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"Menu\"\n        }\n      ]\n    },\n    {\n      \"decisionKey\": \"pages.list\",\n      \"subject\": \"Order\",\n      \"value\": \"Order\",\n      \"unit\": null,\n      \"owner\": null,\n      \"modality\": \"required\",\n      \"polarity\": \"include\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"Order\"\n        }\n      ]\n    },\n    {\n      \"decisionKey\": \"pages.list\",\n      \"subject\": \"Contact\",\n      \"value\": \"Contact\",\n      \"unit\": null,\n      \"owner\": null,\n      \"modality\": \"required\",\n      \"polarity\": \"include\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"Contact\"\n        }\n      ]\n    },\n    {\n      \"decisionKey\": \"budget\",\n      \"subject\": \"budget\",\n      \"value\": \"₹12,000\",\n      \"unit\": null,\n      \"owner\": null,\n      \"modality\": \"required\",\n      \"polarity\": \"include\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"Budget ₹12,000\"\n        }\n      ]\n    },\n    {\n      \"decisionKey\": \"deadline\",\n      \"subject\": \"deadline\",\n      \"value\": \"5 Feb.\",\n      \"unit\": null,\n      \"owner\": null,\n      \"modality\": \"required\",\n      \"polarity\": \"include\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"Deliver by 5 Feb.\"\n        }\n      ]\n    }\n  ]\n}"
+  },
+  {
+   "purpose": "verify",
+   "ok": true,
+   "ms": 3787,
+   "model": "gemini-3.1-flash-lite",
+   "tokensIn": 219,
+   "tokensOut": 185,
+   "user": "ID: r7\nCLAIM: The client requires: Budget: ₹12,000. This is about the current project.\nQUOTE: \"Budget ₹12,000\"\n<context>Pages → Home • Menu • Order • Contact. Budget ₹12,000 💰. Deliver by 5 Feb.</context>",
+   "response": "{\n  \"results\": [\n    {\n      \"id\": \"r7\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The context explicitly states 'Budget ₹12,000' in the context of the current project requirements.\"\n    }\n  ]\n}"
+  }
+ ],
+ "live": {
+  "mode": "ai",
+  "complete": true,
+  "totalMs": 7360,
+  "calls": 2,
+  "rejections": []
+ },
+ "attempts": [
+  {
+   "at": "2026-12-06T05:30:41.731Z",
+   "complete": true
+  }
+ ]
+}

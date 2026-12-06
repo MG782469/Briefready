@@ -1,0 +1,40 @@
+{
+ "id": "pe-02",
+ "recordedAt": "2026-12-06T05:28:42.282Z",
+ "provider": "gemini",
+ "calls": [
+  {
+   "purpose": "extract",
+   "ok": true,
+   "ms": 1924,
+   "model": "gemini-3.1-flash-lite",
+   "tokensIn": 838,
+   "tokensOut": 483,
+   "user": "HINTS (found by rules; make sure each is represented if it is a requirement, exclusion or past context):\n- date in m1: \"1 March.\"\n- money in m1: \"Rs 50,000\"\n- money in m1: \"Rs 30,000\"\n\n<message id=\"m1\">\nLast year we paid Rs 50,000 for a site we hated. This time budget is Rs 30,000 and deadline is 1 March.\n</message>",
+   "response": "{\n  \"requirements\": [\n    {\n      \"decisionKey\": \"budget\",\n      \"subject\": \"budget\",\n      \"value\": \"50,000\",\n      \"unit\": \"Rs\",\n      \"owner\": null,\n      \"modality\": \"required\",\n      \"polarity\": \"include\",\n      \"context\": \"past\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"Last year we paid Rs 50,000\"\n        }\n      ]\n    },\n    {\n      \"decisionKey\": \"budget\",\n      \"subject\": \"budget\",\n      \"value\": \"30,000\",\n      \"unit\": \"Rs\",\n      \"owner\": null,\n      \"modality\": \"required\",\n      \"polarity\": \"include\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"budget is Rs 30,000\"\n        }\n      ]\n    },\n    {\n      \"decisionKey\": \"deadline\",\n      \"subject\": \"deadline\",\n      \"value\": \"1 March\",\n      \"unit\": null,\n      \"owner\": null,\n      \"modality\": \"required\",\n      \"polarity\": \"include\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"deadline is 1 March\"\n        }\n      ]\n    }\n  ]\n}"
+  },
+  {
+   "purpose": "verify",
+   "ok": true,
+   "ms": 1409,
+   "model": "gemini-3.1-flash-lite",
+   "tokensIn": 309,
+   "tokensOut": 245,
+   "user": "ID: r2\nCLAIM: The client requires: Budget: ₹30,000. This is about the current project.\nQUOTE: \"budget is Rs 30,000\"\n<context>Last year we paid Rs 50,000 for a site we hated. This time budget is Rs 30,000 and deadline is 1 March.</context>\n\nID: r3\nCLAIM: The client requires: Timing: 1 March. This is about the current project.\nQUOTE: \"deadline is 1 March\"\n<context>Last year we paid Rs 50,000 for a site we hated. This time budget is Rs 30,000 and deadline is 1 March.</context>",
+   "response": "{\n  \"results\": [\n    {\n      \"id\": \"r2\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The text explicitly states 'This time budget is Rs 30,000', confirming the budget for the current project.\"\n    },\n    {\n      \"id\": \"r3\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The text explicitly states 'deadline is 1 March' in the context of the current project ('This time').\"\n    }\n  ]\n}"
+  }
+ ],
+ "live": {
+  "mode": "ai",
+  "complete": true,
+  "totalMs": 3347,
+  "calls": 2,
+  "rejections": []
+ },
+ "attempts": [
+  {
+   "at": "2026-12-06T05:28:42.282Z",
+   "complete": true
+  }
+ ]
+}

@@ -1,0 +1,40 @@
+{
+ "id": "hi-07",
+ "recordedAt": "2026-12-06T05:24:57.302Z",
+ "provider": "gemini",
+ "calls": [
+  {
+   "purpose": "extract",
+   "ok": true,
+   "ms": 2527,
+   "model": "gemini-3.1-flash-lite",
+   "tokensIn": 846,
+   "tokensOut": 801,
+   "user": "HINTS (found by rules; make sure each is represented if it is a requirement, exclusion or past context):\n- date in m1: \"25 December\"\n- page_count in m1: \"3 pages\"\n- page in m1: \"Home\"\n- page in m1: \"About\"\n- page in m1: \"Contact\"\n\n<message id=\"m1\">\nWebsite ka domain aur hosting humare paas already hai. Bas 3 pages chahiye: Home, About, Contact. Kaam 25 December tak ho jana chahiye.\n</message>",
+   "response": "{\n  \"requirements\": [\n    {\n      \"decisionKey\": \"domain_hosting\",\n      \"subject\": \"domain and hosting\",\n      \"value\": \"already have\",\n      \"unit\": null,\n      \"owner\": \"client\",\n      \"modality\": \"required\",\n      \"polarity\": \"exclude\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"Website ka domain aur hosting humare paas already hai.\"\n        }\n      ]\n    },\n    {\n      \"decisionKey\": \"pages.count\",\n      \"subject\": \"pages\",\n      \"value\": \"3\",\n      \"unit\": \"pages\",\n      \"owner\": \"freelancer\",\n      \"modality\": \"required\",\n      \"polarity\": \"include\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"Bas 3 pages chahiye\"\n        }\n      ]\n    },\n    {\n      \"decisionKey\": \"pages.list\",\n      \"subject\": \"page\",\n      \"value\": \"Home\",\n      \"unit\": null,\n      \"owner\": \"freelancer\",\n      \"modality\": \"required\",\n      \"polarity\": \"include\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"Home\"\n        }\n      ]\n    },\n    {\n      \"decisionKey\": \"pages.list\",\n      \"subject\": \"page\",\n      \"value\": \"About\",\n      \"unit\": null,\n      \"owner\": \"freelancer\",\n      \"modality\": \"required\",\n      \"polarity\": \"include\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"About\"\n        }\n      ]\n    },\n    {\n      \"decisionKey\": \"pages.list\",\n      \"subject\": \"page\",\n      \"value\": \"Contact\",\n      \"unit\": null,\n      \"owner\": \"freelancer\",\n      \"modality\": \"required\",\n      \"polarity\": \"include\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"Contact\"\n        }\n      ]\n    },\n    {\n      \"decisionKey\": \"deadline\",\n      \"subject\": \"deadline\",\n      \"value\": \"25 December\",\n      \"unit\": null,\n      \"owner\": \"freelancer\",\n      \"modality\": \"required\",\n      \"polarity\": \"include\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"Kaam 25 December tak ho jana chahiye.\"\n        }\n      ]\n    }\n  ]\n}"
+  },
+  {
+   "purpose": "verify",
+   "ok": true,
+   "ms": 1705,
+   "model": "gemini-3.1-flash-lite",
+   "tokensIn": 231,
+   "tokensOut": 209,
+   "user": "ID: r1\nCLAIM: The client requires: No domain & hosting: already have (this is an EXCLUSION: the client does NOT want it). This is about the current project.\nQUOTE: \"Website ka domain aur hosting humare paas already hai.\"\n<context>Website ka domain aur hosting humare paas already hai. Bas 3 pages chahiye: Home, About, Contact.</context>",
+   "response": "{\n  \"results\": [\n    {\n      \"id\": \"r1\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The client explicitly states they already have domain and hosting for the current project, which confirms the exclusion of these services from the scope.\"\n    }\n  ]\n}"
+  }
+ ],
+ "live": {
+  "mode": "ai",
+  "complete": true,
+  "totalMs": 4238,
+  "calls": 2,
+  "rejections": []
+ },
+ "attempts": [
+  {
+   "at": "2026-12-06T05:24:57.302Z",
+   "complete": true
+  }
+ ]
+}

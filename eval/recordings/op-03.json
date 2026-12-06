@@ -1,0 +1,40 @@
+{
+ "id": "op-03",
+ "recordedAt": "2026-12-06T05:27:52.066Z",
+ "provider": "gemini",
+ "calls": [
+  {
+   "purpose": "extract",
+   "ok": true,
+   "ms": 1840,
+   "model": "gemini-3.1-flash-lite",
+   "tokensIn": 772,
+   "tokensOut": 342,
+   "user": "HINTS (found by rules; make sure each is represented if it is a requirement, exclusion or past context):\n- none\n\n<message id=\"m1\">\nIf possible, add Hindi version too. Main language is English.\n</message>",
+   "response": "{\n  \"requirements\": [\n    {\n      \"decisionKey\": \"languages\",\n      \"subject\": \"Hindi version\",\n      \"value\": \"Hindi\",\n      \"unit\": null,\n      \"owner\": null,\n      \"modality\": \"optional\",\n      \"polarity\": \"include\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"If possible, add Hindi version too.\"\n        }\n      ]\n    },\n    {\n      \"decisionKey\": \"languages\",\n      \"subject\": \"Main language\",\n      \"value\": \"English\",\n      \"unit\": null,\n      \"owner\": null,\n      \"modality\": \"required\",\n      \"polarity\": \"include\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"Main language is English.\"\n        }\n      ]\n    }\n  ]\n}"
+  },
+  {
+   "purpose": "verify",
+   "ok": true,
+   "ms": 1453,
+   "model": "gemini-3.1-flash-lite",
+   "tokensIn": 256,
+   "tokensOut": 230,
+   "user": "ID: r1\nCLAIM: The client would like, if possible,: Languages: Hindi (if possible). This is about the current project.\nQUOTE: \"If possible, add Hindi version too.\"\n<context>If possible, add Hindi version too. Main language is English.</context>\n\nID: r2\nCLAIM: The client requires: Languages: English. This is about the current project.\nQUOTE: \"Main language is English.\"\n<context>If possible, add Hindi version too. Main language is English.</context>",
+   "response": "{\n  \"results\": [\n    {\n      \"id\": \"r1\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The text explicitly states 'If possible, add Hindi version too', which matches the claim's commitment level and language requirement.\"\n    },\n    {\n      \"id\": \"r2\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The text states 'Main language is English', which confirms English is required for the current project.\"\n    }\n  ]\n}"
+  }
+ ],
+ "live": {
+  "mode": "ai",
+  "complete": true,
+  "totalMs": 3320,
+  "calls": 2,
+  "rejections": []
+ },
+ "attempts": [
+  {
+   "at": "2026-12-06T05:27:52.066Z",
+   "complete": true
+  }
+ ]
+}

@@ -1,0 +1,40 @@
+{
+ "id": "hi-05",
+ "recordedAt": "2026-12-06T05:24:37.737Z",
+ "provider": "gemini",
+ "calls": [
+  {
+   "purpose": "extract",
+   "ok": true,
+   "ms": 2539,
+   "model": "gemini-3.1-flash-lite",
+   "tokensIn": 788,
+   "tokensOut": 781,
+   "user": "HINTS (found by rules; make sure each is represented if it is a requirement, exclusion or past context):\n- none\n\n<message id=\"m1\">\nMeri dukaan ke liye website chahiye, WhatsApp button aur Google map hona chahiye. Logo mere paas hai. Do baar changes free hone chahiye.\n</message>",
+   "response": "{\n  \"requirements\": [\n    {\n      \"decisionKey\": \"project.type\",\n      \"subject\": \"website\",\n      \"value\": \"website\",\n      \"unit\": null,\n      \"owner\": null,\n      \"modality\": \"required\",\n      \"polarity\": \"include\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"website chahiye\"\n        }\n      ]\n    },\n    {\n      \"decisionKey\": \"business\",\n      \"subject\": \"dukaan\",\n      \"value\": \"dukaan\",\n      \"unit\": null,\n      \"owner\": null,\n      \"modality\": \"required\",\n      \"polarity\": \"include\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"Meri dukaan ke liye\"\n        }\n      ]\n    },\n    {\n      \"decisionKey\": \"features\",\n      \"subject\": \"WhatsApp button\",\n      \"value\": \"WhatsApp button\",\n      \"unit\": null,\n      \"owner\": null,\n      \"modality\": \"required\",\n      \"polarity\": \"include\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"WhatsApp button\"\n        }\n      ]\n    },\n    {\n      \"decisionKey\": \"features\",\n      \"subject\": \"Google map\",\n      \"value\": \"Google map\",\n      \"unit\": null,\n      \"owner\": null,\n      \"modality\": \"required\",\n      \"polarity\": \"include\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"Google map\"\n        }\n      ]\n    },\n    {\n      \"decisionKey\": \"content.logo.owner\",\n      \"subject\": \"logo\",\n      \"value\": \"client\",\n      \"unit\": null,\n      \"owner\": \"client\",\n      \"modality\": \"required\",\n      \"polarity\": \"include\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"Logo mere paas hai\"\n        }\n      ]\n    },\n    {\n      \"decisionKey\": \"revisions\",\n      \"subject\": \"changes\",\n      \"value\": \"Do baar\",\n      \"unit\": \"times\",\n      \"owner\": null,\n      \"modality\": \"required\",\n      \"polarity\": \"include\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"Do baar changes free hone chahiye\"\n        }\n      ]\n    }\n  ]\n}"
+  },
+  {
+   "purpose": "verify",
+   "ok": true,
+   "ms": 1445,
+   "model": "gemini-3.1-flash-lite",
+   "tokensIn": 382,
+   "tokensOut": 294,
+   "user": "ID: r3\nCLAIM: The client requires: WhatsApp button. This is about the current project.\nQUOTE: \"WhatsApp button\"\n<context>Meri dukaan ke liye website chahiye, WhatsApp button aur Google map hona chahiye. Logo mere paas hai.</context>\n\nID: r4\nCLAIM: The client requires: Google map. This is about the current project.\nQUOTE: \"Google map\"\n<context>Meri dukaan ke liye website chahiye, WhatsApp button aur Google map hona chahiye. Logo mere paas hai.</context>\n\nID: r5\nCLAIM: The client requires: Client provides the logo. This is about the current project.\nQUOTE: \"Logo mere paas hai\"\n<context>Meri dukaan ke liye website chahiye, WhatsApp button aur Google map hona chahiye. Logo mere paas hai. Do baar changes free hone chahiye.</context>\n\nID: r6\nCLAIM: The client requires: Revision rounds: Do baar. This is about the current project.\nQUOTE: \"Do baar changes free hone chahiye\"\n<context>Logo mere paas hai. Do baar changes free hone chahiye.</context>",
+   "response": "{\n  \"results\": [\n    {\n      \"id\": \"r3\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The client explicitly requests a WhatsApp button for their website.\"\n    },\n    {\n      \"id\": \"r4\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The client explicitly requests a Google map for their website.\"\n    },\n    {\n      \"id\": \"r5\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The client states they already have the logo ('Logo mere paas hai').\"\n    },\n    {\n      \"id\": \"r6\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The client specifies that two rounds of changes should be free.\"\n    }\n  ]\n}"
+  }
+ ],
+ "live": {
+  "mode": "ai",
+  "complete": true,
+  "totalMs": 3987,
+  "calls": 2,
+  "rejections": []
+ },
+ "attempts": [
+  {
+   "at": "2026-12-06T05:24:37.737Z",
+   "complete": true
+  }
+ ]
+}

@@ -1,0 +1,40 @@
+{
+ "id": "en-03",
+ "recordedAt": "2026-12-06T05:18:37.594Z",
+ "provider": "gemini",
+ "calls": [
+  {
+   "purpose": "extract",
+   "ok": true,
+   "ms": 3323,
+   "model": "gemini-3.1-flash-lite",
+   "tokensIn": 841,
+   "tokensOut": 1206,
+   "user": "HINTS (found by rules; make sure each is represented if it is a requirement, exclusion or past context):\n- page in m1: \"Home\"\n- page in m1: \"Portfolio\"\n- page in m1: \"About\"\n- page in m1: \"Contact\"\n\n<message id=\"m1\">\nWe need a portfolio website for my photography business. Pages: Home, Portfolio, About and Contact. I want a contact form and an Instagram feed. Please host it on our existing domain. Two rounds of revisions are enough.\n</message>",
+   "response": "{\n  \"requirements\": [\n    {\n      \"decisionKey\": \"project.type\",\n      \"subject\": \"project type\",\n      \"value\": \"portfolio website\",\n      \"unit\": null,\n      \"owner\": null,\n      \"modality\": \"required\",\n      \"polarity\": \"include\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"We need a portfolio website\"\n        }\n      ]\n    },\n    {\n      \"decisionKey\": \"business\",\n      \"subject\": \"business type\",\n      \"value\": \"photography business\",\n      \"unit\": null,\n      \"owner\": null,\n      \"modality\": \"required\",\n      \"polarity\": \"include\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"for my photography business\"\n        }\n      ]\n    },\n    {\n      \"decisionKey\": \"pages.list\",\n      \"subject\": \"page\",\n      \"value\": \"Home\",\n      \"unit\": null,\n      \"owner\": null,\n      \"modality\": \"required\",\n      \"polarity\": \"include\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"Home\"\n        }\n      ]\n    },\n    {\n      \"decisionKey\": \"pages.list\",\n      \"subject\": \"page\",\n      \"value\": \"Portfolio\",\n      \"unit\": null,\n      \"owner\": null,\n      \"modality\": \"required\",\n      \"polarity\": \"include\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"Portfolio\"\n        }\n      ]\n    },\n    {\n      \"decisionKey\": \"pages.list\",\n      \"subject\": \"page\",\n      \"value\": \"About\",\n      \"unit\": null,\n      \"owner\": null,\n      \"modality\": \"required\",\n      \"polarity\": \"include\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"About\"\n        }\n      ]\n    },\n    {\n      \"decisionKey\": \"pages.list\",\n      \"subject\": \"page\",\n      \"value\": \"Contact\",\n      \"unit\": null,\n      \"owner\": null,\n      \"modality\": \"required\",\n      \"polarity\": \"include\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"Contact\"\n        }\n      ]\n    },\n    {\n      \"decisionKey\": \"features\",\n      \"subject\": \"feature\",\n      \"value\": \"contact form\",\n      \"unit\": null,\n      \"owner\": null,\n      \"modality\": \"required\",\n      \"polarity\": \"include\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"I want a contact form\"\n        }\n      ]\n    },\n    {\n      \"decisionKey\": \"features\",\n      \"subject\": \"feature\",\n      \"value\": \"Instagram feed\",\n      \"unit\": null,\n      \"owner\": null,\n      \"modality\": \"required\",\n      \"polarity\": \"include\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"and an Instagram feed\"\n        }\n      ]\n    },\n    {\n      \"decisionKey\": \"domain_hosting\",\n      \"subject\": \"hosting\",\n      \"value\": \"existing domain\",\n      \"unit\": null,\n      \"owner\": null,\n      \"modality\": \"required\",\n      \"polarity\": \"include\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"host it on our existing domain\"\n        }\n      ]\n    },\n    {\n      \"decisionKey\": \"revisions\",\n      \"subject\": \"revisions\",\n      \"value\": \"Two rounds\",\n      \"unit\": \"rounds\",\n      \"owner\": null,\n      \"modality\": \"required\",\n      \"polarity\": \"include\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"Two rounds of revisions are enough\"\n        }\n      ]\n    }\n  ]\n}"
+  },
+  {
+   "purpose": "verify",
+   "ok": true,
+   "ms": 3033,
+   "model": "gemini-3.1-flash-lite",
+   "tokensIn": 401,
+   "tokensOut": 312,
+   "user": "ID: r7\nCLAIM: The client requires: Contact form. This is about the current project.\nQUOTE: \"I want a contact form\"\n<context>Pages: Home, Portfolio, About and Contact. I want a contact form and an Instagram feed. Please host it on our existing domain.</context>\n\nID: r8\nCLAIM: The client requires: Instagram feed. This is about the current project.\nQUOTE: \"and an Instagram feed\"\n<context>Pages: Home, Portfolio, About and Contact. I want a contact form and an Instagram feed. Please host it on our existing domain.</context>\n\nID: r9\nCLAIM: The client requires: Domain & hosting: existing domain. This is about the current project.\nQUOTE: \"host it on our existing domain\"\n<context>I want a contact form and an Instagram feed. Please host it on our existing domain. Two rounds of revisions are enough.</context>\n\nID: r10\nCLAIM: The client requires: Revision rounds: Two rounds. This is about the current project.\nQUOTE: \"Two rounds of revisions are enough\"\n<context>Please host it on our existing domain. Two rounds of revisions are enough.</context>",
+   "response": "{\n  \"results\": [\n    {\n      \"id\": \"r7\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The client explicitly states 'I want a contact form' in the context provided.\"\n    },\n    {\n      \"id\": \"r8\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The client explicitly requests 'an Instagram feed' in the context provided.\"\n    },\n    {\n      \"id\": \"r9\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The client explicitly requests to 'host it on our existing domain' in the context provided.\"\n    },\n    {\n      \"id\": \"r10\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The client explicitly states 'Two rounds of revisions are enough' in the context provided.\"\n    }\n  ]\n}"
+  }
+ ],
+ "live": {
+  "mode": "ai",
+  "complete": true,
+  "totalMs": 6609,
+  "calls": 2,
+  "rejections": []
+ },
+ "attempts": [
+  {
+   "at": "2026-12-06T05:18:37.594Z",
+   "complete": true
+  }
+ ]
+}

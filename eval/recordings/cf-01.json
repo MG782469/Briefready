@@ -1,0 +1,40 @@
+{
+ "id": "cf-01",
+ "recordedAt": "2026-12-06T05:29:28.452Z",
+ "provider": "gemini",
+ "calls": [
+  {
+   "purpose": "extract",
+   "ok": true,
+   "ms": 3064,
+   "model": "gemini-3.1-flash-lite",
+   "tokensIn": 875,
+   "tokensOut": 784,
+   "user": "HINTS (found by rules; make sure each is represented if it is a requirement, exclusion or past context):\n- money in m1: \"Rs 20,000\"\n- page_count in m1: \"5 pages\"\n- transaction in m1: \"online payments\"\n- page_count in m2: \"3 pages\"\n- page in m2: \"gallery\"\n\n<message id=\"m1\">\nI need a website with 5 pages. I do not want online payments. My previous website cost Rs 20,000.\n</message>\n<message id=\"m2\">\nActually make it 3 pages. Also add a gallery page.\n</message>",
+   "response": "{\n  \"requirements\": [\n    {\n      \"decisionKey\": \"project.type\",\n      \"subject\": \"project type\",\n      \"value\": \"website\",\n      \"unit\": null,\n      \"owner\": null,\n      \"modality\": \"required\",\n      \"polarity\": \"include\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"I need a website\"\n        }\n      ]\n    },\n    {\n      \"decisionKey\": \"pages.count\",\n      \"subject\": \"page count\",\n      \"value\": \"5\",\n      \"unit\": \"pages\",\n      \"owner\": null,\n      \"modality\": \"required\",\n      \"polarity\": \"include\",\n      \"context\": \"past\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"5 pages\"\n        }\n      ]\n    },\n    {\n      \"decisionKey\": \"transactions\",\n      \"subject\": \"online payments\",\n      \"value\": \"payment\",\n      \"unit\": null,\n      \"owner\": null,\n      \"modality\": \"required\",\n      \"polarity\": \"exclude\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"I do not want online payments\"\n        }\n      ]\n    },\n    {\n      \"decisionKey\": \"budget\",\n      \"subject\": \"previous website cost\",\n      \"value\": \"Rs 20,000\",\n      \"unit\": null,\n      \"owner\": null,\n      \"modality\": \"required\",\n      \"polarity\": \"include\",\n      \"context\": \"past\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"My previous website cost Rs 20,000\"\n        }\n      ]\n    },\n    {\n      \"decisionKey\": \"pages.count\",\n      \"subject\": \"page count\",\n      \"value\": \"3\",\n      \"unit\": \"pages\",\n      \"owner\": null,\n      \"modality\": \"required\",\n      \"polarity\": \"include\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m2\",\n          \"quote\": \"make it 3 pages\"\n        }\n      ]\n    },\n    {\n      \"decisionKey\": \"pages.list\",\n      \"subject\": \"page\",\n      \"value\": \"gallery\",\n      \"unit\": null,\n      \"owner\": null,\n      \"modality\": \"required\",\n      \"polarity\": \"include\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m2\",\n          \"quote\": \"add a gallery page\"\n        }\n      ]\n    }\n  ]\n}"
+  },
+  {
+   "purpose": "verify",
+   "ok": true,
+   "ms": 1386,
+   "model": "gemini-3.1-flash-lite",
+   "tokensIn": 227,
+   "tokensOut": 196,
+   "user": "ID: r3\nCLAIM: The client requires: No online payments (this is an EXCLUSION: the client does NOT want it). This is about the current project.\nQUOTE: \"I do not want online payments\"\n<context>I need a website with 5 pages. I do not want online payments. My previous website cost Rs 20,000.</context>",
+   "response": "{\n  \"results\": [\n    {\n      \"id\": \"r3\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The client explicitly states 'I do not want online payments' in the context of the current project requirements.\"\n    }\n  ]\n}"
+  }
+ ],
+ "live": {
+  "mode": "ai",
+  "complete": true,
+  "totalMs": 4476,
+  "calls": 2,
+  "rejections": []
+ },
+ "attempts": [
+  {
+   "at": "2026-12-06T05:29:28.451Z",
+   "complete": true
+  }
+ ]
+}

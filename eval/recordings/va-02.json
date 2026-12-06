@@ -1,0 +1,40 @@
+{
+ "id": "va-02",
+ "recordedAt": "2026-12-06T05:21:07.443Z",
+ "provider": "gemini",
+ "calls": [
+  {
+   "purpose": "extract",
+   "ok": true,
+   "ms": 3096,
+   "model": "gemini-3.1-flash-lite",
+   "tokensIn": 774,
+   "tokensOut": 546,
+   "user": "HINTS (found by rules; make sure each is represented if it is a requirement, exclusion or past context):\n- none\n\n<message id=\"m1\">\nNeed a professional website for my business, nothing fancy, should be affordable.\n</message>",
+   "response": "{\n  \"requirements\": [\n    {\n      \"decisionKey\": \"project.type\",\n      \"subject\": \"website\",\n      \"value\": \"website\",\n      \"unit\": null,\n      \"owner\": null,\n      \"modality\": \"required\",\n      \"polarity\": \"include\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"Need a professional website\"\n        }\n      ]\n    },\n    {\n      \"decisionKey\": \"design.style\",\n      \"subject\": \"design style\",\n      \"value\": \"professional\",\n      \"unit\": null,\n      \"owner\": null,\n      \"modality\": \"required\",\n      \"polarity\": \"include\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"professional website\"\n        }\n      ]\n    },\n    {\n      \"decisionKey\": \"design.style\",\n      \"subject\": \"design style\",\n      \"value\": \"nothing fancy\",\n      \"unit\": null,\n      \"owner\": null,\n      \"modality\": \"required\",\n      \"polarity\": \"include\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"nothing fancy\"\n        }\n      ]\n    },\n    {\n      \"decisionKey\": \"budget\",\n      \"subject\": \"budget\",\n      \"value\": \"affordable\",\n      \"unit\": null,\n      \"owner\": null,\n      \"modality\": \"required\",\n      \"polarity\": \"include\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"should be affordable\"\n        }\n      ]\n    }\n  ]\n}"
+  },
+  {
+   "purpose": "verify",
+   "ok": true,
+   "ms": 1330,
+   "model": "gemini-3.1-flash-lite",
+   "tokensIn": 197,
+   "tokensOut": 180,
+   "user": "ID: r3\nCLAIM: The client requires: Design style: nothing fancy. This is about the current project.\nQUOTE: \"nothing fancy\"\n<context>Need a professional website for my business, nothing fancy, should be affordable.</context>",
+   "response": "{\n  \"results\": [\n    {\n      \"id\": \"r3\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The client explicitly states 'nothing fancy' in the context of the current project request.\"\n    }\n  ]\n}"
+  }
+ ],
+ "live": {
+  "mode": "ai",
+  "complete": true,
+  "totalMs": 4567,
+  "calls": 2,
+  "rejections": []
+ },
+ "attempts": [
+  {
+   "at": "2026-12-06T05:21:07.443Z",
+   "complete": true
+  }
+ ]
+}

@@ -1,0 +1,40 @@
+{
+ "id": "en-04",
+ "recordedAt": "2026-12-06T05:18:47.632Z",
+ "provider": "gemini",
+ "calls": [
+  {
+   "purpose": "extract",
+   "ok": true,
+   "ms": 2738,
+   "model": "gemini-3.1-flash-lite",
+   "tokensIn": 850,
+   "tokensOut": 898,
+   "user": "HINTS (found by rules; make sure each is represented if it is a requirement, exclusion or past context):\n- date in m1: \"10 December.\"\n- money in m1: \"Rs 8,000\"\n- page_count in m1: \"one-page\"\n- page in m1: \"services\"\n\n<message id=\"m1\">\nHello, I am a CA. I need a one-page website that lists my services and has a WhatsApp button. Deadline is 10 December. My budget is Rs 8,000.\n</message>",
+   "response": "{\n  \"requirements\": [\n    {\n      \"decisionKey\": \"business\",\n      \"subject\": \"business type\",\n      \"value\": \"CA\",\n      \"unit\": null,\n      \"owner\": null,\n      \"modality\": \"required\",\n      \"polarity\": \"include\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"I am a CA\"\n        }\n      ]\n    },\n    {\n      \"decisionKey\": \"project.type\",\n      \"subject\": \"project type\",\n      \"value\": \"website\",\n      \"unit\": null,\n      \"owner\": null,\n      \"modality\": \"required\",\n      \"polarity\": \"include\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"one-page website\"\n        }\n      ]\n    },\n    {\n      \"decisionKey\": \"pages.count\",\n      \"subject\": \"page count\",\n      \"value\": \"one-page\",\n      \"unit\": null,\n      \"owner\": null,\n      \"modality\": \"required\",\n      \"polarity\": \"include\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"one-page\"\n        }\n      ]\n    },\n    {\n      \"decisionKey\": \"pages.list\",\n      \"subject\": \"page name\",\n      \"value\": \"services\",\n      \"unit\": null,\n      \"owner\": null,\n      \"modality\": \"required\",\n      \"polarity\": \"include\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"lists my services\"\n        }\n      ]\n    },\n    {\n      \"decisionKey\": \"features\",\n      \"subject\": \"feature\",\n      \"value\": \"WhatsApp button\",\n      \"unit\": null,\n      \"owner\": null,\n      \"modality\": \"required\",\n      \"polarity\": \"include\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"has a WhatsApp button\"\n        }\n      ]\n    },\n    {\n      \"decisionKey\": \"deadline\",\n      \"subject\": \"deadline\",\n      \"value\": \"10 December\",\n      \"unit\": null,\n      \"owner\": null,\n      \"modality\": \"required\",\n      \"polarity\": \"include\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"Deadline is 10 December\"\n        }\n      ]\n    },\n    {\n      \"decisionKey\": \"budget\",\n      \"subject\": \"budget\",\n      \"value\": \"Rs 8,000\",\n      \"unit\": null,\n      \"owner\": null,\n      \"modality\": \"required\",\n      \"polarity\": \"include\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"My budget is Rs 8,000\"\n        }\n      ]\n    }\n  ]\n}"
+  },
+  {
+   "purpose": "verify",
+   "ok": true,
+   "ms": 1213,
+   "model": "gemini-3.1-flash-lite",
+   "tokensIn": 357,
+   "tokensOut": 246,
+   "user": "ID: r5\nCLAIM: The client requires: WhatsApp button. This is about the current project.\nQUOTE: \"has a WhatsApp button\"\n<context>Hello, I am a CA. I need a one-page website that lists my services and has a WhatsApp button. Deadline is 10 December.</context>\n\nID: r6\nCLAIM: The client requires: Timing: 10 December. This is about the current project.\nQUOTE: \"Deadline is 10 December\"\n<context>I need a one-page website that lists my services and has a WhatsApp button. Deadline is 10 December. My budget is Rs 8,000.</context>\n\nID: r7\nCLAIM: The client requires: Budget: ₹8,000. This is about the current project.\nQUOTE: \"My budget is Rs 8,000\"\n<context>Deadline is 10 December. My budget is Rs 8,000.</context>",
+   "response": "{\n  \"results\": [\n    {\n      \"id\": \"r5\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The client explicitly states they need a website that has a WhatsApp button.\"\n    },\n    {\n      \"id\": \"r6\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The client explicitly states the deadline is 10 December.\"\n    },\n    {\n      \"id\": \"r7\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The client explicitly states their budget is Rs 8,000.\"\n    }\n  ]\n}"
+  }
+ ],
+ "live": {
+  "mode": "ai",
+  "complete": true,
+  "totalMs": 4002,
+  "calls": 2,
+  "rejections": []
+ },
+ "attempts": [
+  {
+   "at": "2026-12-06T05:18:47.632Z",
+   "complete": true
+  }
+ ]
+}

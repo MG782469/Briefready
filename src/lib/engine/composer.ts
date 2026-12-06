@@ -1,0 +1,237 @@
+/**
+ * Safe composer (plan V10). Takes only active, verified, conflict-free client records and
+ * routes them: preferred / optional / conditional / unknown commitment -> Decide with client;
+ * required inclusion -> Deliverables; unconditional exclusion -> Out of scope. Everything
+ * else that is applicable and unsettled is rendered "To be confirmed". Provenance is kept
+ * on every item, so user edits are never presented as the client's words.
+ */
+import { DECISION_BY_KEY, META_KEYS, decisionOf } from "./schema";
+import type { Analysis, DecisionView, Reason, Requirement } from "./types";
+
+export type Section = "deliverables" | "decide" | "out" | "tbc";
+
+export interface BriefItem {
+  id: string;
+  section: Section;
+  text: string;
+  provenance: "client" | "user_added" | "user_attested" | "open";
+  quote?: string;
+  messageId?: string;
+  reqId?: string;
+  decisionKey?: string;
+  edited?: boolean;
+  originalText?: string;
+  attestation?: { how: string; date: string; note: string };
+  done?: boolean;
+  /** open item that blocks quoting (critical decision group) */
+  critical?: boolean;
+}
+
+export interface BriefQuestion {
+  id: string;
+  text: string;
+  options: string[];
+  edited?: boolean;
+  added?: boolean;
+}
+
+export interface Brief {
+  title: string;
+  summary: string;
+  items: BriefItem[];
+  questions: BriefQuestion[];
+  notes: string;
+}
+
+export const SECTION_TITLE: Record<Section, string> = {
+  deliverables: "Deliverables (confirmed by the client)",
+  decide: "Decide with client (preferences & conditions)",
+  out: "Out of scope (client excluded)",
+  tbc: "To be confirmed",
+};
+
+const TRANSACTION_TEXT: Record<string, string> = {
+  ordering: "online ordering",
+  payment: "online payments",
+  booking: "online bookings",
+  info_only: "information-only website",
+};
+
+const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
+
+export function describe(r: Requirement): string {
+  const v = r.value ?? r.subject ?? "";
+  const neg = r.polarity === "exclude";
+  let base: string;
+  switch (r.decisionKey) {
+    case "pages.list":
+      base = `${cap(v.replace(/\s*pages?$/i, ""))} page`;
+      break;
+    case "pages.count":
+      base = `${v} pages in total`;
+      break;
+    case "features":
+      base = cap(v);
+      break;
+    case "transactions": {
+      const key = Object.keys(TRANSACTION_TEXT).find((k) => v.toLowerCase().includes(k.split("_")[0])) ?? "";
+      base = cap(TRANSACTION_TEXT[key] ?? v);
+      break;
+    }
+    case "deadline":
+      base = `Timing: ${v}`;
+      break;
+    case "budget":
+      base = `Budget: ${r.unit === "INR" ? "₹" : ""}${/^\d+$/.test(v) ? Number(v).toLocaleString("en-IN") : v}${r.unit ? "" : /^\d+$/.test(v) ? " (currency not stated)" : ""}`;
+      break;
+    case "content.text.owner":
+    case "content.images.owner":
+    case "content.logo.owner": {
+      const what = r.decisionKey.split(".")[1];
+      const who = (r.owner ?? v).toLowerCase();
+      base = /client|customer|me|i\b|we/.test(who) || who === "client" ? `Client provides the ${what}` : `Freelancer provides the ${what}`;
+      break;
+    }
+    default: {
+      const label = DECISION_BY_KEY[decisionOf(r.decisionKey)]?.label ?? r.decisionKey;
+      base = `${label}: ${v}`;
+    }
+  }
+  if (neg) base = `No ${base.charAt(0).toLowerCase()}${base.slice(1)}`;
+  if (r.modality === "preferred") return `${base} (preferred)`;
+  if (r.modality === "optional") return `${base} (if possible)`;
+  if (r.modality === "conditional") return `${base} (conditional)`;
+  return base;
+}
+
+export function reasonText(reason: Reason | undefined, term?: string, note?: string): string {
+  switch (reason) {
+    case "vague_time":
+      return `"${term ?? "?"}" is not a date`;
+    case "vague_quality":
+      return `"${term ?? "?"}" can be read many ways — ask for references`;
+    case "vague_size":
+      return `"${term ?? "?"}" does not say how much`;
+    case "vague_budget":
+      return `"${term ?? "?"}" is not an amount`;
+    case "preference":
+      return "stated as a preference, not a commitment";
+    case "conditional":
+      return "depends on a condition";
+    case "conflict":
+      return "the client gave different answers";
+    case "partial":
+      return note ?? "only partly stated";
+    case "past_context":
+      return "about an earlier project, not this one";
+    case "example":
+      return "given as an example only";
+    case "needs_check":
+      return "mentioned, but could not be verified";
+    case "not_mentioned":
+      return "not mentioned";
+    default:
+      return "not analysed";
+  }
+}
+
+export function composeBrief(a: Analysis): Brief {
+  const items: BriefItem[] = [];
+  const byId = new Map(a.requirements.map((r) => [r.id, r]));
+  const usable = a.requirements.filter(
+    (r) => r.provenance === "client" && r.status === "confirmed" && r.active && r.context === "current" && !r.conflicted && !META_KEYS.includes(r.decisionKey as (typeof META_KEYS)[number]),
+  );
+  for (const r of usable) {
+    let section: Section;
+    if (r.modality === "preferred" || r.modality === "optional" || r.modality === "conditional" || r.modality === "unknown") section = "decide";
+    else if (r.polarity === "include") section = "deliverables";
+    else section = "out";
+    items.push({
+      id: `b-${r.id}`,
+      section,
+      text: describe(r),
+      provenance: "client",
+      quote: r.evidence.map((e) => e.text).join(" … "),
+      messageId: r.evidence[0].messageId,
+      reqId: r.id,
+      decisionKey: decisionOf(r.decisionKey),
+    });
+  }
+  const open = a.decisions
+    .filter((d) => d.applicability === "applicable" && !d.settled)
+    .sort((x, y) => Number(!!y.group) - Number(!!x.group));
+  for (const d of open) {
+    const term = d.records.map((id) => byId.get(id)?.vagueTerm).find(Boolean);
+    items.push({
+      id: `t-${d.key}`,
+      section: "tbc",
+      text: `${d.label} — ${reasonText(d.reason, term, d.note)}`,
+      provenance: "open",
+      decisionKey: d.key,
+      critical: !!d.group,
+    });
+  }
+  const type = a.projectType ?? "Website";
+  const summary = [
+    `${cap(type)} project${a.business ? ` for ${a.business}` : ""}.`,
+    `Readiness: coverage ${a.readiness.coverage}%, clarity ${a.readiness.clarity}%, ${a.readiness.blockers}/${a.readiness.totalGroups} critical decisions open.`,
+  ].join(" ");
+  return {
+    title: `Project brief — ${cap(type)}${a.business ? ` for ${a.business}` : ""}`,
+    summary,
+    items,
+    questions: a.questions.map((q) => ({ id: q.id, text: q.text, options: q.options })),
+    notes: "",
+  };
+}
+
+export function provenanceTag(i: BriefItem): string {
+  if (i.provenance === "client") return i.edited ? `client said: "${i.quote}" — wording edited by you` : `client: "${i.quote}"`;
+  if (i.provenance === "user_added") return "added by you";
+  if (i.provenance === "user_attested") return `confirmed by you (${i.attestation?.how ?? "note"}, ${i.attestation?.date ?? ""}${i.attestation?.note ? `: ${i.attestation.note}` : ""}) — not in the client's messages`;
+  return "open";
+}
+
+export function briefToMarkdown(b: Brief, messages: { id: string; originalText: string }[]): string {
+  const out: string[] = [`# ${b.title}`, "", b.summary, ""];
+  out.push("## Original request (quoted)", "");
+  for (const m of messages) out.push(...m.originalText.split("\n").map((l) => `> ${l}`), "");
+  for (const s of ["deliverables", "decide", "out", "tbc"] as Section[]) {
+    const list = b.items.filter((i) => i.section === s);
+    if (!list.length && s !== "tbc") continue;
+    out.push(`## ${SECTION_TITLE[s]}`, "");
+    if (s === "deliverables") for (const i of list) out.push(`- [${i.done ? "x" : " "}] ${i.text} — _${provenanceTag(i)}_`);
+    else if (s === "tbc") {
+      const line = (i: BriefItem) => `- ${i.text}${i.provenance !== "open" ? ` — _${provenanceTag(i)}_` : ""}`;
+      const must = list.filter((i) => i.critical);
+      const rest = list.filter((i) => !i.critical);
+      if (must.length) out.push("**Must settle before quoting:**", "", ...must.map(line));
+      if (must.length && rest.length) out.push("", "**Also to confirm:**", "");
+      out.push(...rest.map(line));
+    } else for (const i of list) out.push(`- ${i.text} — _${provenanceTag(i)}_`);
+    if (!list.length) out.push("- Nothing open.");
+    out.push("");
+  }
+  if (b.questions.length) {
+    out.push("## Questions for the client", "");
+    b.questions.forEach((q, i) => out.push(`${i + 1}. ${q.text}${q.options.length ? ` (${q.options.join(" / ")})` : ""}`));
+    out.push("");
+  }
+  if (b.notes.trim()) out.push("## Notes (added by you)", "", b.notes.trim(), "");
+  out.push("---", "_Generated with BriefReady. Items marked client cite the client's own words; anything else is labelled as yours or open._");
+  return out.join("\n");
+}
+
+export function briefToPlain(b: Brief): string {
+  const out: string[] = [b.title, ""];
+  for (const s of ["deliverables", "decide", "out", "tbc"] as Section[]) {
+    const list = b.items.filter((i) => i.section === s);
+    if (!list.length) continue;
+    out.push(`${SECTION_TITLE[s]}:`);
+    for (const i of list) out.push(`- ${i.text}${i.provenance === "user_added" ? " (added by me)" : i.provenance === "user_attested" ? " (confirmed on call)" : ""}`);
+    out.push("");
+  }
+  return out.join("\n").trim();
+}
+
+export type { DecisionView };

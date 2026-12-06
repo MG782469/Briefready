@@ -1,0 +1,50 @@
+{
+ "id": "ng-05",
+ "recordedAt": "2026-12-06T05:26:23.297Z",
+ "provider": "gemini",
+ "calls": [
+  {
+   "purpose": "extract",
+   "ok": true,
+   "ms": 2161,
+   "model": "gemini-3.1-flash-lite",
+   "tokensIn": 818,
+   "tokensOut": 541,
+   "user": "HINTS (found by rules; make sure each is represented if it is a requirement, exclusion or past context):\n- page in m1: \"Home\"\n- page in m1: \"Contact\"\n- transaction in m1: \"booking\"\n- transaction in m1: \"book\"\n\n<message id=\"m1\">\nWe don't need online booking, customers will call to book. Pages: Home, Treatments, Contact.\n</message>",
+   "response": "{\n  \"requirements\": [\n    {\n      \"decisionKey\": \"transactions\",\n      \"subject\": \"online booking\",\n      \"value\": \"booking\",\n      \"unit\": null,\n      \"owner\": null,\n      \"modality\": \"required\",\n      \"polarity\": \"exclude\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"We don't need online booking\"\n        }\n      ]\n    },\n    {\n      \"decisionKey\": \"pages.list\",\n      \"subject\": \"page\",\n      \"value\": \"Home\",\n      \"unit\": null,\n      \"owner\": null,\n      \"modality\": \"required\",\n      \"polarity\": \"include\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"Home\"\n        }\n      ]\n    },\n    {\n      \"decisionKey\": \"pages.list\",\n      \"subject\": \"page\",\n      \"value\": \"Treatments\",\n      \"unit\": null,\n      \"owner\": null,\n      \"modality\": \"required\",\n      \"polarity\": \"include\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"Treatments\"\n        }\n      ]\n    },\n    {\n      \"decisionKey\": \"pages.list\",\n      \"subject\": \"page\",\n      \"value\": \"Contact\",\n      \"unit\": null,\n      \"owner\": null,\n      \"modality\": \"required\",\n      \"polarity\": \"include\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"Contact\"\n        }\n      ]\n    }\n  ]\n}"
+  },
+  {
+   "purpose": "recover",
+   "ok": true,
+   "ms": 2448,
+   "model": "gemini-3.1-flash-lite",
+   "tokensIn": 811,
+   "tokensOut": 571,
+   "user": "Your previous extraction did not cover these snippets. Extract records ONLY for what these snippets state (or mark them past/example/exclusion as appropriate). If a snippet states no requirement, return nothing for it.\nSNIPPETS:\n- transaction in m1: \"book\"\n\n<message id=\"m1\">\nWe don't need online booking, customers will call to book. Pages: Home, Treatments, Contact.\n</message>",
+   "response": "{\n  \"requirements\": [\n    {\n      \"decisionKey\": \"booking.calendar\",\n      \"subject\": \"online booking\",\n      \"value\": \"online booking\",\n      \"unit\": null,\n      \"owner\": null,\n      \"modality\": \"required\",\n      \"polarity\": \"exclude\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"We don't need online booking\"\n        }\n      ]\n    },\n    {\n      \"decisionKey\": \"pages.list\",\n      \"subject\": \"Home page\",\n      \"value\": \"Home\",\n      \"unit\": null,\n      \"owner\": null,\n      \"modality\": \"required\",\n      \"polarity\": \"include\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"Home\"\n        }\n      ]\n    },\n    {\n      \"decisionKey\": \"pages.list\",\n      \"subject\": \"Treatments page\",\n      \"value\": \"Treatments\",\n      \"unit\": null,\n      \"owner\": null,\n      \"modality\": \"required\",\n      \"polarity\": \"include\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"Treatments\"\n        }\n      ]\n    },\n    {\n      \"decisionKey\": \"pages.list\",\n      \"subject\": \"Contact page\",\n      \"value\": \"Contact\",\n      \"unit\": null,\n      \"owner\": null,\n      \"modality\": \"required\",\n      \"polarity\": \"include\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"Contact\"\n        }\n      ]\n    }\n  ]\n}"
+  },
+  {
+   "purpose": "verify",
+   "ok": true,
+   "ms": 1826,
+   "model": "gemini-3.1-flash-lite",
+   "tokensIn": 639,
+   "tokensOut": 474,
+   "user": "ID: r1\nCLAIM: The client requires: No online bookings (this is an EXCLUSION: the client does NOT want it). This is about the current project.\nQUOTE: \"We don't need online booking\"\n<context>We don't need online booking, customers will call to book. Pages: Home, Treatments, Contact.</context>\n\nID: r2\nCLAIM: The client requires: Home page. This is about the current project.\nQUOTE: \"Home\"\n<context>We don't need online booking, customers will call to book. Pages: Home, Treatments, Contact.</context>\n\nID: r3\nCLAIM: The client requires: Treatments page. This is about the current project.\nQUOTE: \"Treatments\"\n<context>We don't need online booking, customers will call to book. Pages: Home, Treatments, Contact.</context>\n\nID: r4\nCLAIM: The client requires: Contact page. This is about the current project.\nQUOTE: \"Contact\"\n<context>We don't need online booking, customers will call to book. Pages: Home, Treatments, Contact.</context>\n\nID: r5\nCLAIM: The client requires: No calendar source: online booking (this is an EXCLUSION: the client does NOT want it). This is about the current project.\nQUOTE: \"We don't need online booking\"\n<context>We don't need online booking, customers will call to book. Pages: Home, Treatments, Contact.</context>\n\nID: r6\nCLAIM: The client requires: Home page. This is about the current project.\nQUOTE: \"Home\"\n<context>We don't need online booking, customers will call to book. Pages: Home, Treatments, Contact.</context>\n\nID: r7\nCLAIM: The client requires: Treatments page. This is about the current project.\nQUOTE: \"Treatments\"\n<context>We don't need online booking, customers will call to book. Pages: Home, Treatments, Contact.</context>\n\nID: r8\nCLAIM: The client requires: Contact page. This is about the current project.\nQUOTE: \"Contact\"\n<context>We don't need online booking, customers will call to book. Pages: Home, Treatments, Contact.</context>",
+   "response": "{\n  \"results\": [\n    {\n      \"id\": \"r1\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The text explicitly states 'We don't need online booking', confirming the exclusion.\"\n    },\n    {\n      \"id\": \"r2\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The text lists 'Home' as one of the required pages.\"\n    },\n    {\n      \"id\": \"r3\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The text lists 'Treatments' as one of the required pages.\"\n    },\n    {\n      \"id\": \"r4\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The text lists 'Contact' as one of the required pages.\"\n    },\n    {\n      \"id\": \"r5\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The text explicitly states 'We don't need online booking', confirming the exclusion of online booking functionality.\"\n    },\n    {\n      \"id\": \"r6\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The text lists 'Home' as one of the required pages.\"\n    },\n    {\n      \"id\": \"r7\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The text lists 'Treatments' as one of the required pages.\"\n    },\n    {\n      \"id\": \"r8\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The text lists 'Contact' as one of the required pages.\"\n    }\n  ]\n}"
+  }
+ ],
+ "live": {
+  "mode": "ai",
+  "complete": true,
+  "totalMs": 6474,
+  "calls": 3,
+  "rejections": []
+ },
+ "attempts": [
+  {
+   "at": "2026-12-06T05:26:23.297Z",
+   "complete": true
+  }
+ ]
+}

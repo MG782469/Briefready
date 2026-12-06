@@ -1,0 +1,40 @@
+{
+ "id": "hi-06",
+ "recordedAt": "2026-12-06T05:24:47.027Z",
+ "provider": "gemini",
+ "calls": [
+  {
+   "purpose": "extract",
+   "ok": true,
+   "ms": 2065,
+   "model": "gemini-3.1-flash-lite",
+   "tokensIn": 809,
+   "tokensOut": 575,
+   "user": "HINTS (found by rules; make sure each is represented if it is a requirement, exclusion or past context):\n- date in m1: \"10 March\"\n- transaction in m1: \"booking\"\n\n<message id=\"m1\">\nHum ek yoga center chalate hain. Website pe class booking honi chahiye aur reminder WhatsApp pe jana chahiye. 10 March se pehle chahiye.\n</message>",
+   "response": "{\n  \"requirements\": [\n    {\n      \"decisionKey\": \"business\",\n      \"subject\": \"business type\",\n      \"value\": \"yoga center\",\n      \"unit\": null,\n      \"owner\": null,\n      \"modality\": \"required\",\n      \"polarity\": \"include\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"Hum ek yoga center chalate hain\"\n        }\n      ]\n    },\n    {\n      \"decisionKey\": \"transactions\",\n      \"subject\": \"class booking\",\n      \"value\": \"booking\",\n      \"unit\": null,\n      \"owner\": null,\n      \"modality\": \"required\",\n      \"polarity\": \"include\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"Website pe class booking honi chahiye\"\n        }\n      ]\n    },\n    {\n      \"decisionKey\": \"booking.reminders\",\n      \"subject\": \"WhatsApp reminders\",\n      \"value\": \"WhatsApp\",\n      \"unit\": null,\n      \"owner\": null,\n      \"modality\": \"required\",\n      \"polarity\": \"include\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"reminder WhatsApp pe jana chahiye\"\n        }\n      ]\n    },\n    {\n      \"decisionKey\": \"deadline\",\n      \"subject\": \"project deadline\",\n      \"value\": \"10 March\",\n      \"unit\": null,\n      \"owner\": null,\n      \"modality\": \"required\",\n      \"polarity\": \"include\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"10 March se pehle chahiye\"\n        }\n      ]\n    }\n  ]\n}"
+  },
+  {
+   "purpose": "verify",
+   "ok": true,
+   "ms": 1191,
+   "model": "gemini-3.1-flash-lite",
+   "tokensIn": 286,
+   "tokensOut": 210,
+   "user": "ID: r2\nCLAIM: The client requires: Online bookings. This is about the current project.\nQUOTE: \"Website pe class booking honi chahiye\"\n<context>Hum ek yoga center chalate hain. Website pe class booking honi chahiye aur reminder WhatsApp pe jana chahiye. 10 March se pehle chahiye.</context>\n\nID: r3\nCLAIM: The client requires: Booking reminders: WhatsApp. This is about the current project.\nQUOTE: \"reminder WhatsApp pe jana chahiye\"\n<context>Hum ek yoga center chalate hain. Website pe class booking honi chahiye aur reminder WhatsApp pe jana chahiye. 10 March se pehle chahiye.</context>",
+   "response": "{\n  \"results\": [\n    {\n      \"id\": \"r2\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The client explicitly states that class booking should be available on the website.\"\n    },\n    {\n      \"id\": \"r3\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The client explicitly requests that reminders should be sent via WhatsApp.\"\n    }\n  ]\n}"
+  }
+ ],
+ "live": {
+  "mode": "ai",
+  "complete": true,
+  "totalMs": 3260,
+  "calls": 2,
+  "rejections": []
+ },
+ "attempts": [
+  {
+   "at": "2026-12-06T05:24:47.027Z",
+   "complete": true
+  }
+ ]
+}

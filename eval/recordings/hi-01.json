@@ -1,0 +1,40 @@
+{
+ "id": "hi-01",
+ "recordedAt": "2026-12-06T05:23:54.494Z",
+ "provider": "gemini",
+ "calls": [
+  {
+   "purpose": "extract",
+   "ok": true,
+   "ms": 3726,
+   "model": "gemini-3.1-flash-lite",
+   "tokensIn": 850,
+   "tokensOut": 1013,
+   "user": "HINTS (found by rules; make sure each is represented if it is a requirement, exclusion or past context):\n- date in m1: \"Diwali\"\n- page in m1: \"Menu\"\n- page in m1: \"contact\"\n- owner in m1: \"Photos main bhej dunga\"\n\n<message id=\"m1\">\nHi bhai, mere cafe ke liye ek simple si website chahiye. Menu aur contact page hona chahiye, Instagram jaisa modern look. Diwali se pehle ho jaye toh best. Photos main bhej dunga. Budget thoda kam hai.\n</message>",
+   "response": "{\n  \"requirements\": [\n    {\n      \"decisionKey\": \"business\",\n      \"subject\": \"cafe\",\n      \"value\": \"cafe\",\n      \"unit\": null,\n      \"owner\": \"client\",\n      \"modality\": \"required\",\n      \"polarity\": \"include\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"mere cafe ke liye\"\n        }\n      ]\n    },\n    {\n      \"decisionKey\": \"project.type\",\n      \"subject\": \"website\",\n      \"value\": \"website\",\n      \"unit\": null,\n      \"owner\": \"freelancer\",\n      \"modality\": \"required\",\n      \"polarity\": \"include\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"ek simple si website chahiye\"\n        }\n      ]\n    },\n    {\n      \"decisionKey\": \"pages.list\",\n      \"subject\": \"Menu page\",\n      \"value\": \"Menu\",\n      \"unit\": null,\n      \"owner\": \"freelancer\",\n      \"modality\": \"required\",\n      \"polarity\": \"include\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"Menu\"\n        }\n      ]\n    },\n    {\n      \"decisionKey\": \"pages.list\",\n      \"subject\": \"contact page\",\n      \"value\": \"contact\",\n      \"unit\": null,\n      \"owner\": \"freelancer\",\n      \"modality\": \"required\",\n      \"polarity\": \"include\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"contact page\"\n        }\n      ]\n    },\n    {\n      \"decisionKey\": \"design.style\",\n      \"subject\": \"look\",\n      \"value\": \"Instagram jaisa modern look\",\n      \"unit\": null,\n      \"owner\": \"freelancer\",\n      \"modality\": \"required\",\n      \"polarity\": \"include\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"Instagram jaisa modern look\"\n        }\n      ]\n    },\n    {\n      \"decisionKey\": \"deadline\",\n      \"subject\": \"completion date\",\n      \"value\": \"Diwali se pehle\",\n      \"unit\": null,\n      \"owner\": \"freelancer\",\n      \"modality\": \"preferred\",\n      \"polarity\": \"include\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"Diwali se pehle ho jaye toh best\"\n        }\n      ]\n    },\n    {\n      \"decisionKey\": \"content.images.owner\",\n      \"subject\": \"photos\",\n      \"value\": \"client\",\n      \"unit\": null,\n      \"owner\": \"client\",\n      \"modality\": \"required\",\n      \"polarity\": \"include\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"Photos main bhej dunga\"\n        }\n      ]\n    },\n    {\n      \"decisionKey\": \"budget\",\n      \"subject\": \"budget\",\n      \"value\": \"thoda kam\",\n      \"unit\": null,\n      \"owner\": \"client\",\n      \"modality\": \"required\",\n      \"polarity\": \"include\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"Budget thoda kam hai\"\n        }\n      ]\n    }\n  ]\n}"
+  },
+  {
+   "purpose": "verify",
+   "ok": true,
+   "ms": 1049,
+   "model": "gemini-3.1-flash-lite",
+   "tokensIn": 291,
+   "tokensOut": 232,
+   "user": "ID: r6\nCLAIM: The client would prefer (not a firm requirement): Timing: Diwali se pehle (preferred). This is about the current project.\nQUOTE: \"Diwali se pehle ho jaye toh best\"\n<context>Menu aur contact page hona chahiye, Instagram jaisa modern look. Diwali se pehle ho jaye toh best. Photos main bhej dunga.</context>\n\nID: r7\nCLAIM: The client requires: Client provides the images. This is about the current project.\nQUOTE: \"Photos main bhej dunga\"\n<context>Diwali se pehle ho jaye toh best. Photos main bhej dunga. Budget thoda kam hai.</context>",
+   "response": "{\n  \"results\": [\n    {\n      \"id\": \"r6\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The client explicitly states 'Diwali se pehle ho jaye toh best', which indicates a preference for the timeline for the current project.\"\n    },\n    {\n      \"id\": \"r7\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The client states 'Photos main bhej dunga', confirming they will provide the images for the current project.\"\n    }\n  ]\n}"
+  }
+ ],
+ "live": {
+  "mode": "ai",
+  "complete": true,
+  "totalMs": 5271,
+  "calls": 2,
+  "rejections": []
+ },
+ "attempts": [
+  {
+   "at": "2026-12-06T05:23:54.493Z",
+   "complete": true
+  }
+ ]
+}

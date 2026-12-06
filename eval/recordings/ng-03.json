@@ -1,0 +1,40 @@
+{
+ "id": "ng-03",
+ "recordedAt": "2026-12-06T05:26:01.141Z",
+ "provider": "gemini",
+ "calls": [
+  {
+   "purpose": "extract",
+   "ok": true,
+   "ms": 1689,
+   "model": "gemini-3.1-flash-lite",
+   "tokensIn": 786,
+   "tokensOut": 458,
+   "user": "HINTS (found by rules; make sure each is represented if it is a requirement, exclusion or past context):\n- transaction in m1: \"Online payment\"\n\n<message id=\"m1\">\nOnline payment nahi chahiye, sirf enquiry form chahiye. Budget 12,000.\n</message>",
+   "response": "{\n  \"requirements\": [\n    {\n      \"decisionKey\": \"transactions\",\n      \"subject\": \"online payment\",\n      \"value\": \"payment\",\n      \"unit\": null,\n      \"owner\": null,\n      \"modality\": \"required\",\n      \"polarity\": \"exclude\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"Online payment nahi chahiye\"\n        }\n      ]\n    },\n    {\n      \"decisionKey\": \"features\",\n      \"subject\": \"enquiry form\",\n      \"value\": \"enquiry form\",\n      \"unit\": null,\n      \"owner\": null,\n      \"modality\": \"required\",\n      \"polarity\": \"include\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"sirf enquiry form chahiye\"\n        }\n      ]\n    },\n    {\n      \"decisionKey\": \"budget\",\n      \"subject\": \"budget\",\n      \"value\": \"12,000\",\n      \"unit\": null,\n      \"owner\": null,\n      \"modality\": \"required\",\n      \"polarity\": \"include\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"Budget 12,000\"\n        }\n      ]\n    }\n  ]\n}"
+  },
+  {
+   "purpose": "verify",
+   "ok": true,
+   "ms": 1706,
+   "model": "gemini-3.1-flash-lite",
+   "tokensIn": 343,
+   "tokensOut": 269,
+   "user": "ID: r1\nCLAIM: The client requires: No online payments (this is an EXCLUSION: the client does NOT want it). This is about the current project.\nQUOTE: \"Online payment nahi chahiye\"\n<context>Online payment nahi chahiye, sirf enquiry form chahiye. Budget 12,000.</context>\n\nID: r2\nCLAIM: The client requires: Enquiry form. This is about the current project.\nQUOTE: \"sirf enquiry form chahiye\"\n<context>Online payment nahi chahiye, sirf enquiry form chahiye. Budget 12,000.</context>\n\nID: r3\nCLAIM: The client requires: Budget: 12,000 (currency not stated). This is about the current project.\nQUOTE: \"Budget 12,000\"\n<context>Online payment nahi chahiye, sirf enquiry form chahiye. Budget 12,000.</context>",
+   "response": "{\n  \"results\": [\n    {\n      \"id\": \"r1\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The text explicitly states 'Online payment nahi chahiye', which confirms the exclusion of online payments.\"\n    },\n    {\n      \"id\": \"r2\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The text explicitly states 'sirf enquiry form chahiye', confirming the requirement for an enquiry form.\"\n    },\n    {\n      \"id\": \"r3\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The text explicitly states 'Budget 12,000', confirming the budget requirement.\"\n    }\n  ]\n}"
+  }
+ ],
+ "live": {
+  "mode": "ai",
+  "complete": true,
+  "totalMs": 3398,
+  "calls": 2,
+  "rejections": []
+ },
+ "attempts": [
+  {
+   "at": "2026-12-06T05:26:01.141Z",
+   "complete": true
+  }
+ ]
+}

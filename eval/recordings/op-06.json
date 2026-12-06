@@ -1,0 +1,40 @@
+{
+ "id": "op-06",
+ "recordedAt": "2026-12-06T05:28:22.056Z",
+ "provider": "gemini",
+ "calls": [
+  {
+   "purpose": "extract",
+   "ok": true,
+   "ms": 2154,
+   "model": "gemini-3.1-flash-lite",
+   "tokensIn": 825,
+   "tokensOut": 468,
+   "user": "HINTS (found by rules; make sure each is represented if it is a requirement, exclusion or past context):\n- money in m1: \"Rs 9,000\"\n- page_count in m1: \"3 page\"\n- transaction in m1: \"booking\"\n\n<message id=\"m1\">\nMaybe we will need online booking later, not now. For now we need a 3 page site, budget Rs 9,000.\n</message>",
+   "response": "{\n  \"requirements\": [\n    {\n      \"decisionKey\": \"transactions\",\n      \"subject\": \"online booking\",\n      \"value\": \"booking\",\n      \"unit\": null,\n      \"owner\": null,\n      \"modality\": \"optional\",\n      \"polarity\": \"exclude\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"Maybe we will need online booking later, not now.\"\n        }\n      ]\n    },\n    {\n      \"decisionKey\": \"pages.count\",\n      \"subject\": \"site\",\n      \"value\": \"3\",\n      \"unit\": \"page\",\n      \"owner\": null,\n      \"modality\": \"required\",\n      \"polarity\": \"include\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"For now we need a 3 page site\"\n        }\n      ]\n    },\n    {\n      \"decisionKey\": \"budget\",\n      \"subject\": \"site\",\n      \"value\": \"Rs 9,000\",\n      \"unit\": null,\n      \"owner\": null,\n      \"modality\": \"required\",\n      \"polarity\": \"include\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"budget Rs 9,000\"\n        }\n      ]\n    }\n  ]\n}"
+  },
+  {
+   "purpose": "verify",
+   "ok": true,
+   "ms": 2278,
+   "model": "gemini-3.1-flash-lite",
+   "tokensIn": 392,
+   "tokensOut": 263,
+   "user": "ID: r1\nCLAIM: The client would like, if possible,: No online bookings (if possible) (this is an EXCLUSION: the client does NOT want it). This is about the current project.\nQUOTE: \"Maybe we will need online booking later, not now.\"\n<context>Maybe we will need online booking later, not now. For now we need a 3 page site, budget Rs 9,000.</context>\n\nID: r2\nCLAIM: The client requires: 3 pages in total. This is about the current project.\nQUOTE: \"For now we need a 3 page site\"\n<context>Maybe we will need online booking later, not now. For now we need a 3 page site, budget Rs 9,000.</context>\n\nID: r3\nCLAIM: The client requires: Budget: ₹9,000. This is about the current project.\nQUOTE: \"budget Rs 9,000\"\n<context>Maybe we will need online booking later, not now. For now we need a 3 page site, budget Rs 9,000.</context>",
+   "response": "{\n  \"results\": [\n    {\n      \"id\": \"r1\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The client explicitly states they do not need online booking 'for now', which aligns with the exclusion for the current project.\"\n    },\n    {\n      \"id\": \"r2\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The client explicitly states 'we need a 3 page site' for the current project.\"\n    },\n    {\n      \"id\": \"r3\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The client explicitly states the budget is 'Rs 9,000' for the current project.\"\n    }\n  ]\n}"
+  }
+ ],
+ "live": {
+  "mode": "ai",
+  "complete": true,
+  "totalMs": 4666,
+  "calls": 2,
+  "rejections": []
+ },
+ "attempts": [
+  {
+   "at": "2026-12-06T05:28:22.056Z",
+   "complete": true
+  }
+ ]
+}

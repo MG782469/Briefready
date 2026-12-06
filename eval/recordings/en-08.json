@@ -1,0 +1,40 @@
+{
+ "id": "en-08",
+ "recordedAt": "2026-12-06T05:19:35.865Z",
+ "provider": "gemini",
+ "calls": [
+  {
+   "purpose": "extract",
+   "ok": true,
+   "ms": 3130,
+   "model": "gemini-3.1-flash-lite",
+   "tokensIn": 848,
+   "tokensOut": 1042,
+   "user": "HINTS (found by rules; make sure each is represented if it is a requirement, exclusion or past context):\n- money in m1: \"Rs 25,000\"\n- page in m1: \"pricing\"\n\n<message id=\"m1\">\nPlease build a landing page for our new app launch. It needs a hero section, three feature blocks, a pricing table and an email signup form. The site is done when it is live on launchapp.in and the signup form sends leads to our Google Sheet. Budget: Rs 25,000.\n</message>",
+   "response": "{\n  \"requirements\": [\n    {\n      \"decisionKey\": \"project.type\",\n      \"subject\": \"project type\",\n      \"value\": \"landing page\",\n      \"unit\": null,\n      \"owner\": null,\n      \"modality\": \"required\",\n      \"polarity\": \"include\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"build a landing page\"\n        }\n      ]\n    },\n    {\n      \"decisionKey\": \"features\",\n      \"subject\": \"hero section\",\n      \"value\": \"hero section\",\n      \"unit\": null,\n      \"owner\": null,\n      \"modality\": \"required\",\n      \"polarity\": \"include\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"a hero section\"\n        }\n      ]\n    },\n    {\n      \"decisionKey\": \"features\",\n      \"subject\": \"three feature blocks\",\n      \"value\": \"three feature blocks\",\n      \"unit\": null,\n      \"owner\": null,\n      \"modality\": \"required\",\n      \"polarity\": \"include\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"three feature blocks\"\n        }\n      ]\n    },\n    {\n      \"decisionKey\": \"pages.list\",\n      \"subject\": \"pricing table\",\n      \"value\": \"pricing\",\n      \"unit\": null,\n      \"owner\": null,\n      \"modality\": \"required\",\n      \"polarity\": \"include\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"a pricing table\"\n        }\n      ]\n    },\n    {\n      \"decisionKey\": \"features\",\n      \"subject\": \"email signup form\",\n      \"value\": \"email signup form\",\n      \"unit\": null,\n      \"owner\": null,\n      \"modality\": \"required\",\n      \"polarity\": \"include\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"an email signup form\"\n        }\n      ]\n    },\n    {\n      \"decisionKey\": \"definition_of_done\",\n      \"subject\": \"live on launchapp.in\",\n      \"value\": \"live on launchapp.in\",\n      \"unit\": null,\n      \"owner\": null,\n      \"modality\": \"required\",\n      \"polarity\": \"include\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"live on launchapp.in\"\n        }\n      ]\n    },\n    {\n      \"decisionKey\": \"definition_of_done\",\n      \"subject\": \"signup form sends leads to Google Sheet\",\n      \"value\": \"signup form sends leads to our Google Sheet\",\n      \"unit\": null,\n      \"owner\": null,\n      \"modality\": \"required\",\n      \"polarity\": \"include\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"the signup form sends leads to our Google Sheet\"\n        }\n      ]\n    },\n    {\n      \"decisionKey\": \"budget\",\n      \"subject\": \"budget\",\n      \"value\": \"Rs 25,000\",\n      \"unit\": null,\n      \"owner\": null,\n      \"modality\": \"required\",\n      \"polarity\": \"include\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"Budget: Rs 25,000\"\n        }\n      ]\n    }\n  ]\n}"
+  },
+  {
+   "purpose": "verify",
+   "ok": true,
+   "ms": 1686,
+   "model": "gemini-3.1-flash-lite",
+   "tokensIn": 454,
+   "tokensOut": 290,
+   "user": "ID: r2\nCLAIM: The client requires: Hero section. This is about the current project.\nQUOTE: \"a hero section\"\n<context>Please build a landing page for our new app launch. It needs a hero section, three feature blocks, a pricing table and an email signup form. The site is done when it is live on launchapp.</context>\n\nID: r3\nCLAIM: The client requires: Three feature blocks. This is about the current project.\nQUOTE: \"three feature blocks\"\n<context>Please build a landing page for our new app launch. It needs a hero section, three feature blocks, a pricing table and an email signup form. The site is done when it is live on launchapp.</context>\n\nID: r5\nCLAIM: The client requires: Email signup form. This is about the current project.\nQUOTE: \"an email signup form\"\n<context>Please build a landing page for our new app launch. It needs a hero section, three feature blocks, a pricing table and an email signup form. The site is done when it is live on launchapp.</context>\n\nID: r8\nCLAIM: The client requires: Budget: ₹25,000. This is about the current project.\nQUOTE: \"Budget: Rs 25,000\"\n<context>in and the signup form sends leads to our Google Sheet. Budget: Rs 25,000.</context>",
+   "response": "{\n  \"results\": [\n    {\n      \"id\": \"r2\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The text explicitly states the project needs a hero section.\"\n    },\n    {\n      \"id\": \"r3\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The text explicitly states the project needs three feature blocks.\"\n    },\n    {\n      \"id\": \"r5\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The text explicitly states the project needs an email signup form.\"\n    },\n    {\n      \"id\": \"r8\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The text explicitly states the budget is Rs 25,000.\"\n    }\n  ]\n}"
+  }
+ ],
+ "live": {
+  "mode": "ai",
+  "complete": true,
+  "totalMs": 5142,
+  "calls": 2,
+  "rejections": []
+ },
+ "attempts": [
+  {
+   "at": "2026-12-06T05:19:35.865Z",
+   "complete": true
+  }
+ ]
+}

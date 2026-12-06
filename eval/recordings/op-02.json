@@ -1,0 +1,40 @@
+{
+ "id": "op-02",
+ "recordedAt": "2026-12-06T05:27:42.726Z",
+ "provider": "gemini",
+ "calls": [
+  {
+   "purpose": "extract",
+   "ok": true,
+   "ms": 1977,
+   "model": "gemini-3.1-flash-lite",
+   "tokensIn": 802,
+   "tokensOut": 546,
+   "user": "HINTS (found by rules; make sure each is represented if it is a requirement, exclusion or past context):\n- page in m1: \"Home\"\n- page in m1: \"Events\"\n- page in m1: \"Contact\"\n\n<message id=\"m1\">\nA newsletter signup would be nice. We need Home, Events and Contact pages.\n</message>",
+   "response": "{\n  \"requirements\": [\n    {\n      \"decisionKey\": \"features\",\n      \"subject\": \"newsletter signup\",\n      \"value\": \"newsletter signup\",\n      \"unit\": null,\n      \"owner\": null,\n      \"modality\": \"preferred\",\n      \"polarity\": \"include\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"A newsletter signup would be nice.\"\n        }\n      ]\n    },\n    {\n      \"decisionKey\": \"pages.list\",\n      \"subject\": \"Home page\",\n      \"value\": \"Home\",\n      \"unit\": null,\n      \"owner\": null,\n      \"modality\": \"required\",\n      \"polarity\": \"include\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"We need Home\"\n        }\n      ]\n    },\n    {\n      \"decisionKey\": \"pages.list\",\n      \"subject\": \"Events page\",\n      \"value\": \"Events\",\n      \"unit\": null,\n      \"owner\": null,\n      \"modality\": \"required\",\n      \"polarity\": \"include\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"Events\"\n        }\n      ]\n    },\n    {\n      \"decisionKey\": \"pages.list\",\n      \"subject\": \"Contact page\",\n      \"value\": \"Contact\",\n      \"unit\": null,\n      \"owner\": null,\n      \"modality\": \"required\",\n      \"polarity\": \"include\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"Contact\"\n        }\n      ]\n    }\n  ]\n}"
+  },
+  {
+   "purpose": "verify",
+   "ok": true,
+   "ms": 1118,
+   "model": "gemini-3.1-flash-lite",
+   "tokensIn": 207,
+   "tokensOut": 189,
+   "user": "ID: r1\nCLAIM: The client would prefer (not a firm requirement): Newsletter signup (preferred). This is about the current project.\nQUOTE: \"A newsletter signup would be nice.\"\n<context>A newsletter signup would be nice. We need Home, Events and Contact pages.</context>",
+   "response": "{\n  \"results\": [\n    {\n      \"id\": \"r1\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The phrase 'would be nice' indicates a preference rather than a strict requirement, and the context confirms it is part of the current project requirements.\"\n    }\n  ]\n}"
+  }
+ ],
+ "live": {
+  "mode": "ai",
+  "complete": true,
+  "totalMs": 3233,
+  "calls": 2,
+  "rejections": []
+ },
+ "attempts": [
+  {
+   "at": "2026-12-06T05:27:42.725Z",
+   "complete": true
+  }
+ ]
+}

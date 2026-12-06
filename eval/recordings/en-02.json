@@ -1,0 +1,40 @@
+{
+ "id": "en-02",
+ "recordedAt": "2026-12-06T05:18:02.976Z",
+ "provider": "gemini",
+ "calls": [
+  {
+   "purpose": "extract",
+   "ok": true,
+   "ms": 3693,
+   "model": "gemini-3.1-flash-lite",
+   "tokensIn": 843,
+   "tokensOut": 799,
+   "user": "HINTS (found by rules; make sure each is represented if it is a requirement, exclusion or past context):\n- date in m1: \"1 November.\"\n- money in m1: \"Rs 18,000\"\n- page_count in m1: \"4 page\"\n\n<message id=\"m1\">\nI run a bakery. I need a 4 page website. Budget Rs 18,000. It must be live by 1 November. I already have a logo and I will write all the text myself.\n</message>",
+   "response": "{\n  \"requirements\": [\n    {\n      \"decisionKey\": \"business\",\n      \"subject\": \"business type\",\n      \"value\": \"bakery\",\n      \"unit\": null,\n      \"owner\": null,\n      \"modality\": \"required\",\n      \"polarity\": \"include\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"I run a bakery.\"\n        }\n      ]\n    },\n    {\n      \"decisionKey\": \"pages.count\",\n      \"subject\": \"number of pages\",\n      \"value\": \"4\",\n      \"unit\": \"page\",\n      \"owner\": null,\n      \"modality\": \"required\",\n      \"polarity\": \"include\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"4 page\"\n        }\n      ]\n    },\n    {\n      \"decisionKey\": \"budget\",\n      \"subject\": \"budget\",\n      \"value\": \"Rs 18,000\",\n      \"unit\": null,\n      \"owner\": null,\n      \"modality\": \"required\",\n      \"polarity\": \"include\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"Budget Rs 18,000.\"\n        }\n      ]\n    },\n    {\n      \"decisionKey\": \"deadline\",\n      \"subject\": \"deadline\",\n      \"value\": \"1 November\",\n      \"unit\": null,\n      \"owner\": null,\n      \"modality\": \"required\",\n      \"polarity\": \"include\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"1 November.\"\n        }\n      ]\n    },\n    {\n      \"decisionKey\": \"content.logo.owner\",\n      \"subject\": \"logo\",\n      \"value\": \"client\",\n      \"unit\": null,\n      \"owner\": \"client\",\n      \"modality\": \"required\",\n      \"polarity\": \"include\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"I already have a logo\"\n        }\n      ]\n    },\n    {\n      \"decisionKey\": \"content.text.owner\",\n      \"subject\": \"text content\",\n      \"value\": \"client\",\n      \"unit\": null,\n      \"owner\": \"client\",\n      \"modality\": \"required\",\n      \"polarity\": \"include\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"I will write all the text myself.\"\n        }\n      ]\n    }\n  ]\n}"
+  },
+  {
+   "purpose": "verify",
+   "ok": true,
+   "ms": 1701,
+   "model": "gemini-3.1-flash-lite",
+   "tokensIn": 348,
+   "tokensOut": 278,
+   "user": "ID: r3\nCLAIM: The client requires: Budget: ₹18,000. This is about the current project.\nQUOTE: \"Budget Rs 18,000.\"\n<context>I need a 4 page website. Budget Rs 18,000. It must be live by 1 November.</context>\n\nID: r5\nCLAIM: The client requires: Client provides the logo. This is about the current project.\nQUOTE: \"I already have a logo\"\n<context>It must be live by 1 November. I already have a logo and I will write all the text myself.</context>\n\nID: r6\nCLAIM: The client requires: Client provides the text. This is about the current project.\nQUOTE: \"I will write all the text myself.\"\n<context>It must be live by 1 November. I already have a logo and I will write all the text myself.</context>",
+   "response": "{\n  \"results\": [\n    {\n      \"id\": \"r3\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The text explicitly states the budget is Rs 18,000 for the current project.\"\n    },\n    {\n      \"id\": \"r5\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The text explicitly states the client already has a logo for the current project.\"\n    },\n    {\n      \"id\": \"r6\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The text explicitly states the client will write all the text themselves for the current project.\"\n    }\n  ]\n}"
+  }
+ ],
+ "live": {
+  "mode": "ai",
+  "complete": true,
+  "totalMs": 5623,
+  "calls": 2,
+  "rejections": []
+ },
+ "attempts": [
+  {
+   "at": "2026-12-06T05:18:02.973Z",
+   "complete": true
+  }
+ ]
+}

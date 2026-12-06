@@ -1,0 +1,40 @@
+{
+ "id": "ad-06",
+ "recordedAt": "2026-12-06T05:31:01.850Z",
+ "provider": "gemini",
+ "calls": [
+  {
+   "purpose": "extract",
+   "ok": true,
+   "ms": 2728,
+   "model": "gemini-3.1-flash-lite",
+   "tokensIn": 844,
+   "tokensOut": 766,
+   "user": "HINTS (found by rules; make sure each is represented if it is a requirement, exclusion or past context):\n- date in m1: \"15 FEB.\"\n- page in m1: \"HOME\"\n- page in m1: \"ABOUT\"\n- page in m1: \"CONTACT\"\n- transaction in m1: \"PAYMENT\"\n\n<message id=\"m1\">\nWE NEED   A WEBSITE.  PAGES:  HOME, ABOUT, CONTACT.   DEADLINE  15 FEB.   NO  ONLINE  PAYMENT.\n</message>",
+   "response": "{\n  \"requirements\": [\n    {\n      \"decisionKey\": \"project.type\",\n      \"subject\": \"website\",\n      \"value\": \"website\",\n      \"unit\": null,\n      \"owner\": null,\n      \"modality\": \"required\",\n      \"polarity\": \"include\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"WE NEED   A WEBSITE\"\n        }\n      ]\n    },\n    {\n      \"decisionKey\": \"pages.list\",\n      \"subject\": \"page\",\n      \"value\": \"HOME\",\n      \"unit\": null,\n      \"owner\": null,\n      \"modality\": \"required\",\n      \"polarity\": \"include\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"HOME\"\n        }\n      ]\n    },\n    {\n      \"decisionKey\": \"pages.list\",\n      \"subject\": \"page\",\n      \"value\": \"ABOUT\",\n      \"unit\": null,\n      \"owner\": null,\n      \"modality\": \"required\",\n      \"polarity\": \"include\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"ABOUT\"\n        }\n      ]\n    },\n    {\n      \"decisionKey\": \"pages.list\",\n      \"subject\": \"page\",\n      \"value\": \"CONTACT\",\n      \"unit\": null,\n      \"owner\": null,\n      \"modality\": \"required\",\n      \"polarity\": \"include\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"CONTACT\"\n        }\n      ]\n    },\n    {\n      \"decisionKey\": \"deadline\",\n      \"subject\": \"deadline\",\n      \"value\": \"15 FEB.\",\n      \"unit\": null,\n      \"owner\": null,\n      \"modality\": \"required\",\n      \"polarity\": \"include\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"DEADLINE  15 FEB.\"\n        }\n      ]\n    },\n    {\n      \"decisionKey\": \"transactions\",\n      \"subject\": \"online payment\",\n      \"value\": \"payment\",\n      \"unit\": null,\n      \"owner\": null,\n      \"modality\": \"required\",\n      \"polarity\": \"exclude\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"NO  ONLINE  PAYMENT\"\n        }\n      ]\n    }\n  ]\n}"
+  },
+  {
+   "purpose": "verify",
+   "ok": true,
+   "ms": 1471,
+   "model": "gemini-3.1-flash-lite",
+   "tokensIn": 283,
+   "tokensOut": 216,
+   "user": "ID: r5\nCLAIM: The client requires: Timing: 15 FEB.. This is about the current project.\nQUOTE: \"DEADLINE  15 FEB.\"\n<context>PAGES:  HOME, ABOUT, CONTACT. DEADLINE  15 FEB. NO  ONLINE  PAYMENT.</context>\n\nID: r6\nCLAIM: The client requires: No online payments (this is an EXCLUSION: the client does NOT want it). This is about the current project.\nQUOTE: \"NO  ONLINE  PAYMENT\"\n<context>DEADLINE  15 FEB. NO  ONLINE  PAYMENT.</context>",
+   "response": "{\n  \"results\": [\n    {\n      \"id\": \"r5\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The text explicitly states 'DEADLINE 15 FEB.' in the context of the current project requirements.\"\n    },\n    {\n      \"id\": \"r6\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The text explicitly states 'NO ONLINE PAYMENT' as a requirement for the current project.\"\n    }\n  ]\n}"
+  }
+ ],
+ "live": {
+  "mode": "ai",
+  "complete": true,
+  "totalMs": 4460,
+  "calls": 2,
+  "rejections": []
+ },
+ "attempts": [
+  {
+   "at": "2026-12-06T05:31:01.850Z",
+   "complete": true
+  }
+ ]
+}

@@ -1,0 +1,40 @@
+{
+ "id": "cf-02",
+ "recordedAt": "2026-12-06T05:29:39.828Z",
+ "provider": "gemini",
+ "calls": [
+  {
+   "purpose": "extract",
+   "ok": true,
+   "ms": 2413,
+   "model": "gemini-3.1-flash-lite",
+   "tokensIn": 850,
+   "tokensOut": 565,
+   "user": "HINTS (found by rules; make sure each is represented if it is a requirement, exclusion or past context):\n- money in m1: \"Rs 20,000\"\n- page_count in m1: \"5 page\"\n- money in m2: \"Rs 25,000\"\n\n<message id=\"m1\">\nWe need a 5 page website for our hotel, budget Rs 20,000.\n</message>\n<message id=\"m2\">\nSorry, budget is Rs 25,000.\n</message>",
+   "response": "[\n  {\n    \"decisionKey\": \"pages.count\",\n    \"subject\": \"website\",\n    \"value\": \"5\",\n    \"unit\": \"page\",\n    \"owner\": null,\n    \"modality\": \"required\",\n    \"polarity\": \"include\",\n    \"context\": \"current\",\n    \"evidence\": [\n      {\n        \"messageId\": \"m1\",\n        \"quote\": \"5 page website\"\n      }\n    ]\n  },\n  {\n    \"decisionKey\": \"business\",\n    \"subject\": \"website\",\n    \"value\": \"hotel\",\n    \"unit\": null,\n    \"owner\": null,\n    \"modality\": \"required\",\n    \"polarity\": \"include\",\n    \"context\": \"current\",\n    \"evidence\": [\n      {\n        \"messageId\": \"m1\",\n        \"quote\": \"website for our hotel\"\n      }\n    ]\n  },\n  {\n    \"decisionKey\": \"budget\",\n    \"subject\": \"website\",\n    \"value\": \"Rs 20,000\",\n    \"unit\": null,\n    \"owner\": null,\n    \"modality\": \"required\",\n    \"polarity\": \"include\",\n    \"context\": \"past\",\n    \"evidence\": [\n      {\n        \"messageId\": \"m1\",\n        \"quote\": \"budget Rs 20,000\"\n      }\n    ]\n  },\n  {\n    \"decisionKey\": \"budget\",\n    \"subject\": \"website\",\n    \"value\": \"Rs 25,000\",\n    \"unit\": null,\n    \"owner\": null,\n    \"modality\": \"required\",\n    \"polarity\": \"include\",\n    \"context\": \"current\",\n    \"evidence\": [\n      {\n        \"messageId\": \"m2\",\n        \"quote\": \"budget is Rs 25,000\"\n      }\n    ]\n  }\n]"
+  },
+  {
+   "purpose": "extract",
+   "ok": true,
+   "ms": 2034,
+   "model": "gemini-3.1-flash-lite",
+   "tokensIn": 865,
+   "tokensOut": 701,
+   "user": "HINTS (found by rules; make sure each is represented if it is a requirement, exclusion or past context):\n- money in m1: \"Rs 20,000\"\n- page_count in m1: \"5 page\"\n- money in m2: \"Rs 25,000\"\n\n<message id=\"m1\">\nWe need a 5 page website for our hotel, budget Rs 20,000.\n</message>\n<message id=\"m2\">\nSorry, budget is Rs 25,000.\n</message>\n\nYour previous answer was not valid JSON. Return ONLY the JSON object.",
+   "response": "{\n  \"requirements\": [\n    {\n      \"decisionKey\": \"pages.count\",\n      \"subject\": \"website\",\n      \"value\": \"5\",\n      \"unit\": \"page\",\n      \"owner\": null,\n      \"modality\": \"required\",\n      \"polarity\": \"include\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"5 page website\"\n        }\n      ]\n    },\n    {\n      \"decisionKey\": \"project.type\",\n      \"subject\": \"website\",\n      \"value\": \"website\",\n      \"unit\": null,\n      \"owner\": null,\n      \"modality\": \"required\",\n      \"polarity\": \"include\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"5 page website\"\n        }\n      ]\n    },\n    {\n      \"decisionKey\": \"business\",\n      \"subject\": \"business\",\n      \"value\": \"hotel\",\n      \"unit\": null,\n      \"owner\": null,\n      \"modality\": \"required\",\n      \"polarity\": \"include\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"for our hotel\"\n        }\n      ]\n    },\n    {\n      \"decisionKey\": \"budget\",\n      \"subject\": \"budget\",\n      \"value\": \"Rs 20,000\",\n      \"unit\": null,\n      \"owner\": null,\n      \"modality\": \"required\",\n      \"polarity\": \"include\",\n      \"context\": \"past\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"budget Rs 20,000\"\n        }\n      ]\n    },\n    {\n      \"decisionKey\": \"budget\",\n      \"subject\": \"budget\",\n      \"value\": \"Rs 25,000\",\n      \"unit\": null,\n      \"owner\": null,\n      \"modality\": \"required\",\n      \"polarity\": \"include\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m2\",\n          \"quote\": \"budget is Rs 25,000\"\n        }\n      ]\n    }\n  ]\n}"
+  }
+ ],
+ "live": {
+  "mode": "ai",
+  "complete": true,
+  "totalMs": 5320,
+  "calls": 2,
+  "rejections": []
+ },
+ "attempts": [
+  {
+   "at": "2026-12-06T05:29:39.828Z",
+   "complete": true
+  }
+ ]
+}

@@ -1,0 +1,40 @@
+{
+ "id": "hi-09",
+ "recordedAt": "2026-12-06T05:25:18.219Z",
+ "provider": "gemini",
+ "calls": [
+  {
+   "purpose": "extract",
+   "ok": true,
+   "ms": 2880,
+   "model": "gemini-3.1-flash-lite",
+   "tokensIn": 786,
+   "tokensOut": 457,
+   "user": "HINTS (found by rules; make sure each is represented if it is a requirement, exclusion or past context):\n- none\n\n<message id=\"m1\">\nBhaiya maintenance bhi aap hi karna har mahine. Website WordPress pe banana, taaki main khud blog likh saku.\n</message>",
+   "response": "{\n  \"requirements\": [\n    {\n      \"decisionKey\": \"maintenance\",\n      \"subject\": \"maintenance\",\n      \"value\": \"har mahine\",\n      \"unit\": null,\n      \"owner\": \"freelancer\",\n      \"modality\": \"required\",\n      \"polarity\": \"include\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"maintenance bhi aap hi karna har mahine\"\n        }\n      ]\n    },\n    {\n      \"decisionKey\": \"platform\",\n      \"subject\": \"platform\",\n      \"value\": \"WordPress\",\n      \"unit\": null,\n      \"owner\": null,\n      \"modality\": \"required\",\n      \"polarity\": \"include\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"Website WordPress pe banana\"\n        }\n      ]\n    },\n    {\n      \"decisionKey\": \"blog.writer\",\n      \"subject\": \"blog writer\",\n      \"value\": \"client\",\n      \"unit\": null,\n      \"owner\": \"client\",\n      \"modality\": \"required\",\n      \"polarity\": \"include\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"taaki main khud blog likh saku\"\n        }\n      ]\n    }\n  ]\n}"
+  },
+  {
+   "purpose": "verify",
+   "ok": true,
+   "ms": 1698,
+   "model": "gemini-3.1-flash-lite",
+   "tokensIn": 357,
+   "tokensOut": 247,
+   "user": "ID: r1\nCLAIM: The client requires: Maintenance after launch: har mahine. This is about the current project.\nQUOTE: \"maintenance bhi aap hi karna har mahine\"\n<context>Bhaiya maintenance bhi aap hi karna har mahine. Website WordPress pe banana, taaki main khud blog likh saku.</context>\n\nID: r2\nCLAIM: The client requires: Platform / technology: WordPress. This is about the current project.\nQUOTE: \"Website WordPress pe banana\"\n<context>Bhaiya maintenance bhi aap hi karna har mahine. Website WordPress pe banana, taaki main khud blog likh saku.</context>\n\nID: r3\nCLAIM: The client requires: Who writes blog posts: client. This is about the current project.\nQUOTE: \"taaki main khud blog likh saku\"\n<context>Bhaiya maintenance bhi aap hi karna har mahine. Website WordPress pe banana, taaki main khud blog likh saku.</context>",
+   "response": "{\n  \"results\": [\n    {\n      \"id\": \"r1\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The client explicitly requests maintenance every month.\"\n    },\n    {\n      \"id\": \"r2\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The client explicitly requests the website to be built on WordPress.\"\n    },\n    {\n      \"id\": \"r3\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The client states they want to write blog posts themselves, which is why they requested WordPress.\"\n    }\n  ]\n}"
+  }
+ ],
+ "live": {
+  "mode": "ai",
+  "complete": true,
+  "totalMs": 4582,
+  "calls": 2,
+  "rejections": []
+ },
+ "attempts": [
+  {
+   "at": "2026-12-06T05:25:18.219Z",
+   "complete": true
+  }
+ ]
+}

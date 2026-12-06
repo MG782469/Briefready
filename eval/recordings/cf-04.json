@@ -1,0 +1,30 @@
+{
+ "id": "cf-04",
+ "recordedAt": "2026-12-06T05:29:55.977Z",
+ "provider": "gemini",
+ "calls": [
+  {
+   "purpose": "extract",
+   "ok": true,
+   "ms": 1650,
+   "model": "gemini-3.1-flash-lite",
+   "tokensIn": 804,
+   "tokensOut": 331,
+   "user": "HINTS (found by rules; make sure each is represented if it is a requirement, exclusion or past context):\n- transaction in m1: \"booking\"\n- transaction in m2: \"booking\"\n\n<message id=\"m1\">\nMujhe online booking chahiye.\n</message>\n<message id=\"m2\">\nOnline booking nahi chahiye, sirf call button.\n</message>",
+   "response": "{\n  \"requirements\": [\n    {\n      \"decisionKey\": \"transactions\",\n      \"subject\": \"online booking\",\n      \"value\": \"booking\",\n      \"unit\": null,\n      \"owner\": null,\n      \"modality\": \"required\",\n      \"polarity\": \"include\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"Mujhe online booking chahiye.\"\n        }\n      ]\n    },\n    {\n      \"decisionKey\": \"transactions\",\n      \"subject\": \"online booking\",\n      \"value\": \"booking\",\n      \"unit\": null,\n      \"owner\": null,\n      \"modality\": \"required\",\n      \"polarity\": \"exclude\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m2\",\n          \"quote\": \"Online booking nahi chahiye\"\n        }\n      ]\n    }\n  ]\n}"
+  }
+ ],
+ "live": {
+  "mode": "ai",
+  "complete": true,
+  "totalMs": 1654,
+  "calls": 1,
+  "rejections": []
+ },
+ "attempts": [
+  {
+   "at": "2026-12-06T05:29:55.977Z",
+   "complete": true
+  }
+ ]
+}

@@ -1,0 +1,40 @@
+{
+ "id": "en-01",
+ "recordedAt": "2026-12-06T05:18:24.929Z",
+ "provider": "gemini",
+ "calls": [
+  {
+   "purpose": "extract",
+   "ok": true,
+   "ms": 3617,
+   "model": "gemini-3.1-flash-lite",
+   "tokensIn": 908,
+   "tokensOut": 1323,
+   "user": "HINTS (found by rules; make sure each is represented if it is a requirement, exclusion or past context):\n- date in m1: \"15 March.\"\n- money in m1: \"Rs 35,000\"\n- page in m1: \"Home\"\n- page in m1: \"Services\"\n- page in m1: \"Contact\"\n- owner in m1: \"We will provide the text and photos\"\n- transaction in m1: \"book\"\n- transaction in m1: \"appointments\"\n\n<message id=\"m1\">\nWe are a dental clinic in Indore. We need a website with Home, Services, Doctors and Contact pages. Patients should be able to book appointments online. Launch by 15 March. Budget is Rs 35,000. We will provide the text and photos.\n</message>",
+   "response": "{\n  \"requirements\": [\n    {\n      \"decisionKey\": \"business\",\n      \"subject\": \"business type\",\n      \"value\": \"dental clinic\",\n      \"unit\": null,\n      \"owner\": null,\n      \"modality\": \"required\",\n      \"polarity\": \"include\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"We are a dental clinic\"\n        }\n      ]\n    },\n    {\n      \"decisionKey\": \"project.type\",\n      \"subject\": \"project type\",\n      \"value\": \"website\",\n      \"unit\": null,\n      \"owner\": null,\n      \"modality\": \"required\",\n      \"polarity\": \"include\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"We need a website\"\n        }\n      ]\n    },\n    {\n      \"decisionKey\": \"pages.list\",\n      \"subject\": \"page\",\n      \"value\": \"Home\",\n      \"unit\": null,\n      \"owner\": null,\n      \"modality\": \"required\",\n      \"polarity\": \"include\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"Home\"\n        }\n      ]\n    },\n    {\n      \"decisionKey\": \"pages.list\",\n      \"subject\": \"page\",\n      \"value\": \"Services\",\n      \"unit\": null,\n      \"owner\": null,\n      \"modality\": \"required\",\n      \"polarity\": \"include\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"Services\"\n        }\n      ]\n    },\n    {\n      \"decisionKey\": \"pages.list\",\n      \"subject\": \"page\",\n      \"value\": \"Doctors\",\n      \"unit\": null,\n      \"owner\": null,\n      \"modality\": \"required\",\n      \"polarity\": \"include\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"Doctors\"\n        }\n      ]\n    },\n    {\n      \"decisionKey\": \"pages.list\",\n      \"subject\": \"page\",\n      \"value\": \"Contact\",\n      \"unit\": null,\n      \"owner\": null,\n      \"modality\": \"required\",\n      \"polarity\": \"include\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"Contact\"\n        }\n      ]\n    },\n    {\n      \"decisionKey\": \"transactions\",\n      \"subject\": \"booking\",\n      \"value\": \"booking\",\n      \"unit\": null,\n      \"owner\": null,\n      \"modality\": \"required\",\n      \"polarity\": \"include\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"book appointments online\"\n        }\n      ]\n    },\n    {\n      \"decisionKey\": \"deadline\",\n      \"subject\": \"launch date\",\n      \"value\": \"15 March\",\n      \"unit\": null,\n      \"owner\": null,\n      \"modality\": \"required\",\n      \"polarity\": \"include\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"Launch by 15 March\"\n        }\n      ]\n    },\n    {\n      \"decisionKey\": \"budget\",\n      \"subject\": \"budget\",\n      \"value\": \"Rs 35,000\",\n      \"unit\": null,\n      \"owner\": null,\n      \"modality\": \"required\",\n      \"polarity\": \"include\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"Budget is Rs 35,000\"\n        }\n      ]\n    },\n    {\n      \"decisionKey\": \"content.text.owner\",\n      \"subject\": \"text content\",\n      \"value\": \"client\",\n      \"unit\": null,\n      \"owner\": \"client\",\n      \"modality\": \"required\",\n      \"polarity\": \"include\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"We will provide the text\"\n        }\n      ]\n    },\n    {\n      \"decisionKey\": \"content.images.owner\",\n      \"subject\": \"photos\",\n      \"value\": \"client\",\n      \"unit\": null,\n      \"owner\": \"client\",\n      \"modality\": \"required\",\n      \"polarity\": \"include\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"and photos\"\n        }\n      ]\n    }\n  ]\n}"
+  },
+  {
+   "purpose": "verify",
+   "ok": true,
+   "ms": 1654,
+   "model": "gemini-3.1-flash-lite",
+   "tokensIn": 403,
+   "tokensOut": 293,
+   "user": "ID: r7\nCLAIM: The client requires: Online bookings. This is about the current project.\nQUOTE: \"book appointments online\"\n<context>We need a website with Home, Services, Doctors and Contact pages. Patients should be able to book appointments online. Launch by 15 March.</context>\n\nID: r9\nCLAIM: The client requires: Budget: ₹35,000. This is about the current project.\nQUOTE: \"Budget is Rs 35,000\"\n<context>Launch by 15 March. Budget is Rs 35,000. We will provide the text and photos.</context>\n\nID: r10\nCLAIM: The client requires: Client provides the text. This is about the current project.\nQUOTE: \"We will provide the text\"\n<context>Budget is Rs 35,000. We will provide the text and photos.</context>\n\nID: r11\nCLAIM: The client requires: Client provides the images. This is about the current project.\nQUOTE: \"and photos\"\n<context>Budget is Rs 35,000. We will provide the text and photos.</context>",
+   "response": "{\n  \"results\": [\n    {\n      \"id\": \"r7\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The text explicitly states that patients should be able to book appointments online.\"\n    },\n    {\n      \"id\": \"r9\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The text explicitly states the budget is Rs 35,000.\"\n    },\n    {\n      \"id\": \"r10\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The text explicitly states that the client will provide the text.\"\n    },\n    {\n      \"id\": \"r11\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The text explicitly states that the client will provide the photos.\"\n    }\n  ]\n}"
+  }
+ ],
+ "live": {
+  "mode": "ai",
+  "complete": true,
+  "totalMs": 5556,
+  "calls": 2,
+  "rejections": []
+ },
+ "attempts": [
+  {
+   "at": "2026-12-06T05:18:24.926Z",
+   "complete": true
+  }
+ ]
+}

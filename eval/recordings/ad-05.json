@@ -1,0 +1,40 @@
+{
+ "id": "ad-05",
+ "recordedAt": "2026-12-06T05:30:51.346Z",
+ "provider": "gemini",
+ "calls": [
+  {
+   "purpose": "extract",
+   "ok": true,
+   "ms": 2287,
+   "model": "gemini-3.1-flash-lite",
+   "tokensIn": 818,
+   "tokensOut": 585,
+   "user": "HINTS (found by rules; make sure each is represented if it is a requirement, exclusion or past context):\n- page_count in m1: \"2 page\"\n- page in m1: \"classes\"\n\n<message id=\"m1\">\nCall me on [PHONE]___ or mail [EMAIL]_______________ Need a 2 page site for my tuition classes, budget 7000, UPI [UPI]_______ for advance.\n</message>",
+   "response": "{\n  \"requirements\": [\n    {\n      \"decisionKey\": \"pages.count\",\n      \"subject\": \"site\",\n      \"value\": \"2\",\n      \"unit\": \"page\",\n      \"owner\": \"freelancer\",\n      \"modality\": \"required\",\n      \"polarity\": \"include\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"Need a 2 page site\"\n        }\n      ]\n    },\n    {\n      \"decisionKey\": \"business\",\n      \"subject\": \"site\",\n      \"value\": \"tuition classes\",\n      \"unit\": null,\n      \"owner\": \"client\",\n      \"modality\": \"required\",\n      \"polarity\": \"include\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"site for my tuition classes\"\n        }\n      ]\n    },\n    {\n      \"decisionKey\": \"budget\",\n      \"subject\": \"site\",\n      \"value\": \"7000\",\n      \"unit\": null,\n      \"owner\": \"freelancer\",\n      \"modality\": \"required\",\n      \"polarity\": \"include\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"budget 7000\"\n        }\n      ]\n    },\n    {\n      \"decisionKey\": \"payment.provider\",\n      \"subject\": \"advance\",\n      \"value\": \"UPI\",\n      \"unit\": null,\n      \"owner\": \"freelancer\",\n      \"modality\": \"required\",\n      \"polarity\": \"include\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"UPI [UPI]_______ for advance\"\n        }\n      ]\n    }\n  ]\n}"
+  },
+  {
+   "purpose": "verify",
+   "ok": true,
+   "ms": 1263,
+   "model": "gemini-3.1-flash-lite",
+   "tokensIn": 314,
+   "tokensOut": 222,
+   "user": "ID: r3\nCLAIM: The client requires: Budget: 7,000 (currency not stated). This is about the current project.\nQUOTE: \"budget 7000\"\n<context>Call me on [PHONE]___ or mail [EMAIL]_______________ Need a 2 page site for my tuition classes, budget 7000, UPI [UPI]_______ for advance.</context>\n\nID: r4\nCLAIM: The client requires: Payment provider account: UPI. This is about the current project.\nQUOTE: \"UPI testuser@upi for advance\"\n<context>Call me on [PHONE]___ or mail [EMAIL]_______________ Need a 2 page site for my tuition classes, budget 7000, UPI [UPI]_______ for advance.</context>",
+   "response": "{\n  \"results\": [\n    {\n      \"id\": \"r3\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The text explicitly states 'budget 7000' in the context of the current project.\"\n    },\n    {\n      \"id\": \"r4\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The text explicitly mentions 'UPI' in the context of providing an account for the advance payment.\"\n    }\n  ]\n}"
+  }
+ ],
+ "live": {
+  "mode": "ai",
+  "complete": true,
+  "totalMs": 3572,
+  "calls": 2,
+  "rejections": []
+ },
+ "attempts": [
+  {
+   "at": "2026-12-06T05:30:51.346Z",
+   "complete": true
+  }
+ ]
+}

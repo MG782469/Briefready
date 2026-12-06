@@ -1,0 +1,120 @@
+/**
+ * Question ranking (plan 9.7):
+ * priority = Impact * Blocker * ResolutionGain / AnswerEffort; merge per decision; at most 7.
+ * Gap cards (plan 7.2 B): vague phrases with possible readings, labelled NOT facts.
+ */
+import { VAGUE } from "./lexicon";
+import { vagueHits } from "./rules";
+import { DECISION_BY_KEY } from "./schema";
+import type { DecisionView, GapCard, Message, Question, Requirement } from "./types";
+
+const OWNER_KEYS = ["content.text.owner", "content.images.owner", "content.logo.owner"];
+
+function quoteOf(d: DecisionView, reqs: Requirement[]): string | null {
+  const r = reqs.find((x) => d.records.includes(x.id) && x.vagueTerm);
+  return r?.vagueTerm ?? null;
+}
+
+export function buildQuestions(decisions: DecisionView[], reqs: Requirement[]): Question[] {
+  const open = decisions.filter((d) => d.applicability === "applicable" && !d.settled);
+  const qs: Question[] = [];
+
+  const owners = open.filter((d) => OWNER_KEYS.includes(d.key));
+  for (const d of open) {
+    if (OWNER_KEYS.includes(d.key)) continue;
+    const def = DECISION_BY_KEY[d.key];
+    if (!def) continue;
+    const vague = quoteOf(d, reqs);
+    let text = def.question;
+    let options = def.options;
+    if (d.key === "deadline" && vague) text = `You mentioned "${vague}" — what date must it be live, and is that date fixed?`;
+    else if (d.key === "deadline" && d.reason === "preference") text = "Is that timing a fixed deadline, or a preference? What is the latest acceptable date?";
+    else if (d.key === "budget" && vague) text = `You mentioned the budget is "${vague}" — what range works for you?`;
+    else if (d.key === "design.style" && vague) text = `"${vague}" can mean many things — please share 2-3 websites or Instagram pages whose look you like.`;
+    else if (d.key === "features" && vague) text = `You said "${vague}" — which features are must-haves?`;
+    else if (d.key === "pages.list" && d.note) {
+      const named = d.note.match(/Named so far: (.*)\. Is/);
+      if (named) {
+        text = `Pages: only ${named[1].replace(/, ([^,]*)$/, " and $1")}, or also others?`;
+        const have = named[1].toLowerCase();
+        options = ["Only these", ...["Home", "About", "Gallery", "Contact"].filter((p) => !have.includes(p.toLowerCase())).slice(0, 3).map((p) => `Add ${p}`), "Other"];
+      } else text = `${d.note} Which pages exactly?`;
+    } else if (d.key === "transactions" && d.note) {
+      const stated = d.note.replace(/^Stated: /, "").replace(/\. The rest is open\.$/, "");
+      text = `You mentioned: ${stated}. Is that everything customers should do online, or also anything else (ordering / online payment / bookings)?`;
+      options = ["That's all", "Add online payment", "Add bookings", "Add ordering"];
+    }
+    if (d.reason === "conflict") text = `There are two different answers for ${def.label.toLowerCase()} — which one is final? ${def.question}`;
+    const impact = def.weight;
+    const blocker = def.group ? 1.5 : 1;
+    const gain = 1 + (def.dependents?.length ?? 0);
+    const effort = def.answerEffort;
+    qs.push({
+      id: `q-${d.key}`,
+      decisionKeys: [d.key],
+      text,
+      options,
+      priority: +((impact * blocker * gain) / effort).toFixed(2),
+      why: `${d.status === "missing" ? "Not mentioned" : d.status === "not_analysed" ? "Not analysed" : "Unclear"}; weight ${impact}${def.group ? ", critical" : ""}${gain > 1 ? `, settles ${gain - 1} follow-up decisions` : ""}.`,
+    });
+  }
+  if (owners.length) {
+    const what = owners.map((o) => (o.key.includes("text") ? "text" : o.key.includes("images") ? "photos" : "logo"));
+    qs.push({
+      id: "q-content",
+      decisionKeys: owners.map((o) => o.key),
+      text: `Who will provide the ${what.join(", ").replace(/, ([^,]*)$/, " and $1")}?`,
+      options: ["You", "Me (extra cost)", "Mix"],
+      priority: +((owners.reduce((s, o) => s + o.weight, 0) * 1.5) / 1).toFixed(2),
+      why: "Content ownership is a critical group; merged into one question.",
+    });
+  }
+  qs.sort((a, b) => b.priority - a.priority);
+  // at most seven; fewer when the rest add little
+  const top = qs.slice(0, 7).filter((q, i) => i < 3 || q.priority >= 2);
+  return top;
+}
+
+export function buildGaps(msgs: Message[]): GapCard[] {
+  const out: GapCard[] = [];
+  const seen = new Set<string>();
+  for (const m of msgs) {
+    for (const h of vagueHits(m)) {
+      const k = `${h.category}:${h.term.toLowerCase()}`;
+      if (seen.has(k)) continue;
+      seen.add(k);
+      if (h.category === "comparison") {
+        out.push({
+          term: h.term,
+          category: "comparison",
+          span: h.span,
+          readings: ["copy the look", "copy specific features", "copy the whole platform"],
+          question: `"${h.term}": the look, specific features, or both?`,
+        });
+      } else {
+        out.push({ term: h.term, category: h.category, span: h.span, readings: VAGUE[h.category].readings, question: VAGUE[h.category].question });
+      }
+    }
+  }
+  return out;
+}
+
+export function questionsAsText(qs: { text: string; options: string[] }[], style: "whatsapp" | "email"): string {
+  if (style === "whatsapp") {
+    // WhatsApp formatting: *bold* question, _italic_ options on their own line
+    const lines = qs.flatMap((q, i) => [`*${i + 1}.* ${q.text}`, ...(q.options.length ? [`    _${q.options.join(" / ")}_`] : []), ""]);
+    return ["Hi! Thanks for the details. A few quick questions before I share a quote:", "", ...lines, "Thanks!"].join("\n");
+  }
+  const lines = qs.flatMap((q, i) => [`${i + 1}. ${q.text}`, ...(q.options.length ? [`   Options: ${q.options.join(" / ")}`] : [])]);
+  return [
+    "Hi,",
+    "",
+    "Thank you for reaching out. Before I prepare a quote, could you help me with a few details?",
+    "",
+    ...lines,
+    "",
+    "Once I have these, I will send a clear scope and quote.",
+    "",
+    "Best regards,",
+  ].join("\n");
+}

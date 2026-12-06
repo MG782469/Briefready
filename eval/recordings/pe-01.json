@@ -1,0 +1,40 @@
+{
+ "id": "pe-01",
+ "recordedAt": "2026-12-06T05:28:32.618Z",
+ "provider": "gemini",
+ "calls": [
+  {
+   "purpose": "extract",
+   "ok": true,
+   "ms": 2748,
+   "model": "gemini-3.1-flash-lite",
+   "tokensIn": 853,
+   "tokensOut": 873,
+   "user": "HINTS (found by rules; make sure each is represented if it is a requirement, exclusion or past context):\n- page_count in m1: \"10 pages\"\n- page_count in m1: \"4 pages\"\n- page in m1: \"Home\"\n- page in m1: \"Menu\"\n- page in m1: \"Contact\"\n- transaction in m1: \"Order\"\n\n<message id=\"m1\">\nOur old website had 10 pages and was too slow. The new one needs only 4 pages: Home, Menu, Order, Contact.\n</message>",
+   "response": "{\n  \"requirements\": [\n    {\n      \"decisionKey\": \"pages.count\",\n      \"subject\": \"old website\",\n      \"value\": \"10\",\n      \"unit\": \"pages\",\n      \"owner\": null,\n      \"modality\": \"required\",\n      \"polarity\": \"include\",\n      \"context\": \"past\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"Our old website had 10 pages\"\n        }\n      ]\n    },\n    {\n      \"decisionKey\": \"pages.count\",\n      \"subject\": \"new website\",\n      \"value\": \"4\",\n      \"unit\": \"pages\",\n      \"owner\": null,\n      \"modality\": \"required\",\n      \"polarity\": \"include\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"The new one needs only 4 pages\"\n        }\n      ]\n    },\n    {\n      \"decisionKey\": \"pages.list\",\n      \"subject\": \"new website\",\n      \"value\": \"Home\",\n      \"unit\": null,\n      \"owner\": null,\n      \"modality\": \"required\",\n      \"polarity\": \"include\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"Home\"\n        }\n      ]\n    },\n    {\n      \"decisionKey\": \"pages.list\",\n      \"subject\": \"new website\",\n      \"value\": \"Menu\",\n      \"unit\": null,\n      \"owner\": null,\n      \"modality\": \"required\",\n      \"polarity\": \"include\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"Menu\"\n        }\n      ]\n    },\n    {\n      \"decisionKey\": \"pages.list\",\n      \"subject\": \"new website\",\n      \"value\": \"Order\",\n      \"unit\": null,\n      \"owner\": null,\n      \"modality\": \"required\",\n      \"polarity\": \"include\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"Order\"\n        }\n      ]\n    },\n    {\n      \"decisionKey\": \"pages.list\",\n      \"subject\": \"new website\",\n      \"value\": \"Contact\",\n      \"unit\": null,\n      \"owner\": null,\n      \"modality\": \"required\",\n      \"polarity\": \"include\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"Contact\"\n        }\n      ]\n    },\n    {\n      \"decisionKey\": \"transactions\",\n      \"subject\": \"new website\",\n      \"value\": \"ordering\",\n      \"unit\": null,\n      \"owner\": null,\n      \"modality\": \"required\",\n      \"polarity\": \"include\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"Order\"\n        }\n      ]\n    }\n  ]\n}"
+  },
+  {
+   "purpose": "verify",
+   "ok": true,
+   "ms": 1577,
+   "model": "gemini-3.1-flash-lite",
+   "tokensIn": 538,
+   "tokensOut": 417,
+   "user": "ID: r2\nCLAIM: The client requires: 4 pages in total. This is about the current project.\nQUOTE: \"The new one needs only 4 pages\"\n<context>Our old website had 10 pages and was too slow. The new one needs only 4 pages: Home, Menu, Order, Contact.</context>\n\nID: r3\nCLAIM: The client requires: Home page. This is about the current project.\nQUOTE: \"Home\"\n<context>Our old website had 10 pages and was too slow. The new one needs only 4 pages: Home, Menu, Order, Contact.</context>\n\nID: r4\nCLAIM: The client requires: Menu page. This is about the current project.\nQUOTE: \"Menu\"\n<context>Our old website had 10 pages and was too slow. The new one needs only 4 pages: Home, Menu, Order, Contact.</context>\n\nID: r5\nCLAIM: The client requires: Order page. This is about the current project.\nQUOTE: \"Order\"\n<context>Our old website had 10 pages and was too slow. The new one needs only 4 pages: Home, Menu, Order, Contact.</context>\n\nID: r6\nCLAIM: The client requires: Contact page. This is about the current project.\nQUOTE: \"Contact\"\n<context>Our old website had 10 pages and was too slow. The new one needs only 4 pages: Home, Menu, Order, Contact.</context>\n\nID: r7\nCLAIM: The client requires: Online ordering. This is about the current project.\nQUOTE: \"Order\"\n<context>Our old website had 10 pages and was too slow. The new one needs only 4 pages: Home, Menu, Order, Contact.</context>",
+   "response": "{\n  \"results\": [\n    {\n      \"id\": \"r2\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The text explicitly states the new website needs 4 pages.\"\n    },\n    {\n      \"id\": \"r3\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The text lists 'Home' as one of the 4 required pages for the new website.\"\n    },\n    {\n      \"id\": \"r4\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The text lists 'Menu' as one of the 4 required pages for the new website.\"\n    },\n    {\n      \"id\": \"r5\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The text lists 'Order' as one of the 4 required pages for the new website.\"\n    },\n    {\n      \"id\": \"r6\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The text lists 'Contact' as one of the 4 required pages for the new website.\"\n    },\n    {\n      \"id\": \"r7\",\n      \"verdict\": \"unclear\",\n      \"reason\": \"While 'Order' is listed as a page, it is unclear if this implies full online ordering functionality or just a page with that title.\"\n    }\n  ]\n}"
+  }
+ ],
+ "live": {
+  "mode": "ai",
+  "complete": true,
+  "totalMs": 4498,
+  "calls": 2,
+  "rejections": []
+ },
+ "attempts": [
+  {
+   "at": "2026-12-06T05:28:32.618Z",
+   "complete": true
+  }
+ ]
+}

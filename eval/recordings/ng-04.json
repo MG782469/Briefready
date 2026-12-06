@@ -1,0 +1,40 @@
+{
+ "id": "ng-04",
+ "recordedAt": "2026-12-06T05:26:10.790Z",
+ "provider": "gemini",
+ "calls": [
+  {
+   "purpose": "extract",
+   "ok": true,
+   "ms": 2134,
+   "model": "gemini-3.1-flash-lite",
+   "tokensIn": 793,
+   "tokensOut": 456,
+   "user": "HINTS (found by rules; make sure each is represented if it is a requirement, exclusion or past context):\n- date in m1: \"30 November.\"\n\n<message id=\"m1\">\nPlease don't add a login system. Visitors should just see our menu and call us. Deadline 30 November.\n</message>",
+   "response": "{\n  \"requirements\": [\n    {\n      \"decisionKey\": \"features\",\n      \"subject\": \"login system\",\n      \"value\": \"login system\",\n      \"unit\": null,\n      \"owner\": null,\n      \"modality\": \"required\",\n      \"polarity\": \"exclude\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"Please don't add a login system.\"\n        }\n      ]\n    },\n    {\n      \"decisionKey\": \"pages.list\",\n      \"subject\": \"menu page\",\n      \"value\": \"menu\",\n      \"unit\": null,\n      \"owner\": null,\n      \"modality\": \"required\",\n      \"polarity\": \"include\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"Visitors should just see our menu\"\n        }\n      ]\n    },\n    {\n      \"decisionKey\": \"deadline\",\n      \"subject\": \"deadline\",\n      \"value\": \"30 November\",\n      \"unit\": null,\n      \"owner\": null,\n      \"modality\": \"required\",\n      \"polarity\": \"include\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"Deadline 30 November.\"\n        }\n      ]\n    }\n  ]\n}"
+  },
+  {
+   "purpose": "verify",
+   "ok": true,
+   "ms": 1240,
+   "model": "gemini-3.1-flash-lite",
+   "tokensIn": 341,
+   "tokensOut": 270,
+   "user": "ID: r1\nCLAIM: The client requires: No login system (this is an EXCLUSION: the client does NOT want it). This is about the current project.\nQUOTE: \"Please don't add a login system.\"\n<context>Please don't add a login system. Visitors should just see our menu and call us.</context>\n\nID: r2\nCLAIM: The client requires: Menu page. This is about the current project.\nQUOTE: \"Visitors should just see our menu\"\n<context>Please don't add a login system. Visitors should just see our menu and call us. Deadline 30 November.</context>\n\nID: r3\nCLAIM: The client requires: Timing: 30 November. This is about the current project.\nQUOTE: \"Deadline 30 November.\"\n<context>Visitors should just see our menu and call us. Deadline 30 November.</context>",
+   "response": "{\n  \"results\": [\n    {\n      \"id\": \"r1\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The text explicitly states 'Please don't add a login system', confirming the exclusion.\"\n    },\n    {\n      \"id\": \"r2\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The text states 'Visitors should just see our menu', confirming the requirement for a menu page.\"\n    },\n    {\n      \"id\": \"r3\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The text explicitly states 'Deadline 30 November', confirming the timing requirement.\"\n    }\n  ]\n}"
+  }
+ ],
+ "live": {
+  "mode": "ai",
+  "complete": true,
+  "totalMs": 3611,
+  "calls": 2,
+  "rejections": []
+ },
+ "attempts": [
+  {
+   "at": "2026-12-06T05:26:10.790Z",
+   "complete": true
+  }
+ ]
+}

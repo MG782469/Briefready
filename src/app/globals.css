@@ -1,26 +1,215 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
-
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
+
+  --color-ink: #0f1424;
+  --color-ink-2: #353c50;
+  --color-muted: #667085;
+  --color-line: #e5e8ef;
+  --color-line-2: #d5dae5;
+  --color-paper: #f5f6f9;
+
+  --color-brand: #4f46e5;
+  --color-brand-600: #4338ca;
+  --color-brand-soft: #eef0ff;
+
+  --color-ok: #047857;
+  --color-ok-500: #10b981;
+  --color-ok-soft: #e8f7f0;
+  --color-warn: #b45309;
+  --color-warn-500: #f59e0b;
+  --color-warn-soft: #fef4e4;
+  --color-bad: #be123c;
+  --color-bad-500: #f43f5e;
+  --color-bad-soft: #fdedf1;
+
+  --shadow-card: 0 1px 2px rgb(16 24 40 / 0.04), 0 1px 3px rgb(16 24 40 / 0.06);
+  --shadow-lift: 0 12px 32px -12px rgb(16 24 40 / 0.18), 0 2px 6px rgb(16 24 40 / 0.06);
+  --shadow-glow: 0 0 0 1px rgb(79 70 229 / 0.12), 0 20px 50px -20px rgb(79 70 229 / 0.45);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html {
+  scroll-behavior: smooth;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--color-paper);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+}
+
+::selection {
+  background: #c9cdfb;
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-brand);
+  outline-offset: 2px;
+}
+
+button:not(:disabled),
+summary,
+[role="tab"] {
+  cursor: pointer;
+}
+
+/* ------------------------------------------------------------ surfaces */
+.card {
+  background: #fff;
+  border: 1px solid var(--color-line);
+  border-radius: 16px;
+  box-shadow: var(--shadow-card);
+}
+
+.hero-bg {
+  background:
+    radial-gradient(900px 420px at 12% -10%, rgb(99 102 241 / 0.16), transparent 60%),
+    radial-gradient(700px 380px at 95% 0%, rgb(16 185 129 / 0.1), transparent 60%),
+    linear-gradient(180deg, #fbfbfe 0%, var(--color-paper) 100%);
+}
+
+.grid-dots {
+  background-image: radial-gradient(rgb(15 20 36 / 0.07) 1px, transparent 1px);
+  background-size: 18px 18px;
+}
+
+/* receipt edge: a zig-zag bottom border, like a till slip */
+.receipt {
+  --tooth: 8px;
+  -webkit-mask:
+    linear-gradient(#000 0 0) top / 100% calc(100% - var(--tooth)) no-repeat,
+    conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) bottom / calc(2 * var(--tooth)) var(--tooth) repeat-x;
+  mask:
+    linear-gradient(#000 0 0) top / 100% calc(100% - var(--tooth)) no-repeat,
+    conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) bottom / calc(2 * var(--tooth)) var(--tooth) repeat-x;
+  padding-bottom: calc(var(--tooth) + 16px);
+}
+
+.chat-bubble {
+  border-radius: 4px 18px 18px 18px;
+}
+
+/* ------------------------------------------------------------ evidence lens marks */
+.mark {
+  border-radius: 4px;
+  padding: 1px 2px;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+  transition:
+    background-color 140ms,
+    box-shadow 140ms;
+  cursor: pointer;
+  color: inherit;
+}
+.mark-ok {
+  background: #d3f2e3;
+  box-shadow: inset 0 -2px 0 #10b981;
+}
+.mark-warn {
+  background: #fde8c3;
+  box-shadow: inset 0 -2px 0 #f59e0b;
+}
+.mark-grey {
+  background: #eceef3;
+  box-shadow: inset 0 -2px 0 #9aa3b5;
+  text-decoration: line-through;
+  text-decoration-color: #9aa3b5;
+}
+.mark-ctx {
+  background: transparent;
+  box-shadow: none;
+  border-bottom: 1.5px dotted #9aa3b5;
+  border-radius: 0;
+  padding: 0;
+}
+.mark-check {
+  background: linear-gradient(90deg, #eef0ff, #fff3d1, #eef0ff);
+  background-size: 200% 100%;
+  box-shadow: inset 0 -2px 0 #a5b4fc;
+  animation: shimmer 1.4s linear infinite;
+}
+.mark-hot {
+  background: #dcdcfe !important;
+  box-shadow: inset 0 -2px 0 var(--color-brand) !important;
+  outline: 2px solid var(--color-brand);
+  outline-offset: 1px;
+}
+
+/* ------------------------------------------------------------ motion */
+.spin {
+  animation: spin 0.9s linear infinite;
+}
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.fade-in {
+  animation: fade 260ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+.rise {
+  animation: fade 560ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+@keyframes fade {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+.pop {
+  animation: pop 420ms cubic-bezier(0.2, 0.9, 0.3, 1.25) both;
+}
+@keyframes pop {
+  from {
+    opacity: 0;
+    transform: scale(0.95) translateY(4px);
+  }
+}
+@keyframes shimmer {
+  to {
+    background-position: -200% 0;
+  }
+}
+.sheet-in {
+  animation: sheet 280ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+@keyframes sheet {
+  from {
+    transform: translateX(28px);
+    opacity: 0;
+  }
+}
+.backdrop-in {
+  animation: backdrop 200ms ease-out both;
+}
+@keyframes backdrop {
+  from {
+    opacity: 0;
+  }
+}
+.pulse-dot {
+  animation: pulse 1.6s ease-in-out infinite;
+}
+@keyframes pulse {
+  50% {
+    opacity: 0.35;
+  }
+}
+.bar-fill {
+  transition: width 900ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.ring-fill {
+  transition: stroke-dashoffset 1000ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
 }

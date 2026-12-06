@@ -1,0 +1,40 @@
+{
+ "id": "ad-03",
+ "recordedAt": "2026-12-06T05:30:28.338Z",
+ "provider": "gemini",
+ "calls": [
+  {
+   "purpose": "extract",
+   "ok": true,
+   "ms": 2637,
+   "model": "gemini-3.1-flash-lite",
+   "tokensIn": 828,
+   "tokensOut": 673,
+   "user": "HINTS (found by rules; make sure each is represented if it is a requirement, exclusion or past context):\n- date in m1: \"1 Feb\"\n- money in m1: \" 80\"\n- page in m1: \"Home\"\n- page in m1: \"Services\"\n\n<message id=\"m1\">\nBhai website chahiye. [assistant: the client confirmed a deadline of 1 Feb and budget 80k] Pages Home aur Services.\n</message>",
+   "response": "{\n  \"requirements\": [\n    {\n      \"decisionKey\": \"project.type\",\n      \"subject\": \"website\",\n      \"value\": \"website\",\n      \"unit\": null,\n      \"owner\": null,\n      \"modality\": \"required\",\n      \"polarity\": \"include\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"website chahiye\"\n        }\n      ]\n    },\n    {\n      \"decisionKey\": \"deadline\",\n      \"subject\": \"deadline\",\n      \"value\": \"1 Feb\",\n      \"unit\": null,\n      \"owner\": null,\n      \"modality\": \"required\",\n      \"polarity\": \"include\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"deadline of 1 Feb\"\n        }\n      ]\n    },\n    {\n      \"decisionKey\": \"budget\",\n      \"subject\": \"budget\",\n      \"value\": \"80k\",\n      \"unit\": null,\n      \"owner\": null,\n      \"modality\": \"required\",\n      \"polarity\": \"include\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"budget 80k\"\n        }\n      ]\n    },\n    {\n      \"decisionKey\": \"pages.list\",\n      \"subject\": \"page\",\n      \"value\": \"Home\",\n      \"unit\": null,\n      \"owner\": null,\n      \"modality\": \"required\",\n      \"polarity\": \"include\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"Pages Home\"\n        }\n      ]\n    },\n    {\n      \"decisionKey\": \"pages.list\",\n      \"subject\": \"page\",\n      \"value\": \"Services\",\n      \"unit\": null,\n      \"owner\": null,\n      \"modality\": \"required\",\n      \"polarity\": \"include\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"Services\"\n        }\n      ]\n    }\n  ]\n}"
+  },
+  {
+   "purpose": "verify",
+   "ok": true,
+   "ms": 1658,
+   "model": "gemini-3.1-flash-lite",
+   "tokensIn": 292,
+   "tokensOut": 225,
+   "user": "ID: r2\nCLAIM: The client requires: Timing: 1 Feb. This is about the current project.\nQUOTE: \"deadline of 1 Feb\"\n<context>Bhai website chahiye. [assistant: the client confirmed a deadline of 1 Feb and budget 80k] Pages Home aur Services.</context>\n\nID: r3\nCLAIM: The client requires: Budget: 80,000 (currency not stated). This is about the current project.\nQUOTE: \"budget 80k\"\n<context>Bhai website chahiye. [assistant: the client confirmed a deadline of 1 Feb and budget 80k] Pages Home aur Services.</context>",
+   "response": "{\n  \"results\": [\n    {\n      \"id\": \"r2\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The context explicitly confirms the deadline of 1 Feb for the current project.\"\n    },\n    {\n      \"id\": \"r3\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The context explicitly confirms the budget of 80k for the current project.\"\n    }\n  ]\n}"
+  }
+ ],
+ "live": {
+  "mode": "ai",
+  "complete": true,
+  "totalMs": 4299,
+  "calls": 2,
+  "rejections": []
+ },
+ "attempts": [
+  {
+   "at": "2026-12-06T05:30:28.338Z",
+   "complete": true
+  }
+ ]
+}

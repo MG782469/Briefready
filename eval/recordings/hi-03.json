@@ -1,0 +1,40 @@
+{
+ "id": "hi-03",
+ "recordedAt": "2026-12-06T05:24:16.290Z",
+ "provider": "gemini",
+ "calls": [
+  {
+   "purpose": "extract",
+   "ok": true,
+   "ms": 3480,
+   "model": "gemini-3.1-flash-lite",
+   "tokensIn": 826,
+   "tokensOut": 792,
+   "user": "HINTS (found by rules; make sure each is represented if it is a requirement, exclusion or past context):\n- owner in m1: \"Photos hum denge\"\n- owner in m1: \"aap likh dena\"\n- transaction in m1: \"Delivery\"\n\n<message id=\"m1\">\nHamari boutique ke liye online store chahiye jisme 30 products honge. Delivery sirf Jaipur mein hogi. Photos hum denge, text aap likh dena.\n</message>",
+   "response": "{\n  \"requirements\": [\n    {\n      \"decisionKey\": \"business\",\n      \"subject\": \"business type\",\n      \"value\": \"boutique\",\n      \"unit\": null,\n      \"owner\": null,\n      \"modality\": \"required\",\n      \"polarity\": \"include\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"Hamari boutique ke liye\"\n        }\n      ]\n    },\n    {\n      \"decisionKey\": \"project.type\",\n      \"subject\": \"project type\",\n      \"value\": \"online store\",\n      \"unit\": null,\n      \"owner\": null,\n      \"modality\": \"required\",\n      \"polarity\": \"include\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"online store chahiye\"\n        }\n      ]\n    },\n    {\n      \"decisionKey\": \"features\",\n      \"subject\": \"product count\",\n      \"value\": \"30\",\n      \"unit\": \"products\",\n      \"owner\": null,\n      \"modality\": \"required\",\n      \"polarity\": \"include\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"30 products honge\"\n        }\n      ]\n    },\n    {\n      \"decisionKey\": \"ordering.delivery\",\n      \"subject\": \"delivery location\",\n      \"value\": \"Jaipur\",\n      \"unit\": null,\n      \"owner\": null,\n      \"modality\": \"required\",\n      \"polarity\": \"include\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"Delivery sirf Jaipur mein hogi\"\n        }\n      ]\n    },\n    {\n      \"decisionKey\": \"content.images.owner\",\n      \"subject\": \"images\",\n      \"value\": \"client\",\n      \"unit\": null,\n      \"owner\": \"client\",\n      \"modality\": \"required\",\n      \"polarity\": \"include\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"Photos hum denge\"\n        }\n      ]\n    },\n    {\n      \"decisionKey\": \"content.text.owner\",\n      \"subject\": \"text\",\n      \"value\": \"freelancer\",\n      \"unit\": null,\n      \"owner\": \"freelancer\",\n      \"modality\": \"required\",\n      \"polarity\": \"include\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"text aap likh dena\"\n        }\n      ]\n    }\n  ]\n}"
+  },
+  {
+   "purpose": "verify",
+   "ok": true,
+   "ms": 1688,
+   "model": "gemini-3.1-flash-lite",
+   "tokensIn": 395,
+   "tokensOut": 297,
+   "user": "ID: r3\nCLAIM: The client requires: 30. This is about the current project.\nQUOTE: \"30 products honge\"\n<context>Hamari boutique ke liye online store chahiye jisme 30 products honge. Delivery sirf Jaipur mein hogi.</context>\n\nID: r4\nCLAIM: The client requires: Delivery or pickup: Jaipur. This is about the current project.\nQUOTE: \"Delivery sirf Jaipur mein hogi\"\n<context>Hamari boutique ke liye online store chahiye jisme 30 products honge. Delivery sirf Jaipur mein hogi. Photos hum denge, text aap likh dena.</context>\n\nID: r5\nCLAIM: The client requires: Client provides the images. This is about the current project.\nQUOTE: \"Photos hum denge\"\n<context>Delivery sirf Jaipur mein hogi. Photos hum denge, text aap likh dena.</context>\n\nID: r6\nCLAIM: The client requires: Freelancer provides the text. This is about the current project.\nQUOTE: \"text aap likh dena\"\n<context>Delivery sirf Jaipur mein hogi. Photos hum denge, text aap likh dena.</context>",
+   "response": "{\n  \"results\": [\n    {\n      \"id\": \"r3\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The text explicitly states that the online store will have 30 products.\"\n    },\n    {\n      \"id\": \"r4\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The text explicitly states that delivery will be limited to Jaipur.\"\n    },\n    {\n      \"id\": \"r5\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The text explicitly states that the client will provide the photos.\"\n    },\n    {\n      \"id\": \"r6\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The text explicitly asks the freelancer to write the text.\"\n    }\n  ]\n}"
+  }
+ ],
+ "live": {
+  "mode": "ai",
+  "complete": true,
+  "totalMs": 5177,
+  "calls": 2,
+  "rejections": []
+ },
+ "attempts": [
+  {
+   "at": "2026-12-06T05:24:16.290Z",
+   "complete": true
+  }
+ ]
+}

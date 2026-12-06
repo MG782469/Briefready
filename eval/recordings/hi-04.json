@@ -1,0 +1,40 @@
+{
+ "id": "hi-04",
+ "recordedAt": "2026-12-06T05:24:27.716Z",
+ "provider": "gemini",
+ "calls": [
+  {
+   "purpose": "extract",
+   "ok": true,
+   "ms": 4111,
+   "model": "gemini-3.1-flash-lite",
+   "tokensIn": 794,
+   "tokensOut": 791,
+   "user": "HINTS (found by rules; make sure each is represented if it is a requirement, exclusion or past context):\n- none\n\n<message id=\"m1\">\nSir hume coaching classes ki website chahiye, Hindi aur English dono mein. Students online admission form bhar sakein. Budget 30,000 rupaye hai.\n</message>",
+   "response": "{\n  \"requirements\": [\n    {\n      \"decisionKey\": \"project.type\",\n      \"subject\": \"website\",\n      \"value\": \"website\",\n      \"unit\": null,\n      \"owner\": null,\n      \"modality\": \"required\",\n      \"polarity\": \"include\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"coaching classes ki website chahiye\"\n        }\n      ]\n    },\n    {\n      \"decisionKey\": \"business\",\n      \"subject\": \"coaching classes\",\n      \"value\": \"coaching classes\",\n      \"unit\": null,\n      \"owner\": null,\n      \"modality\": \"required\",\n      \"polarity\": \"include\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"coaching classes\"\n        }\n      ]\n    },\n    {\n      \"decisionKey\": \"languages\",\n      \"subject\": \"Hindi\",\n      \"value\": \"Hindi\",\n      \"unit\": null,\n      \"owner\": null,\n      \"modality\": \"required\",\n      \"polarity\": \"include\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"Hindi\"\n        }\n      ]\n    },\n    {\n      \"decisionKey\": \"languages\",\n      \"subject\": \"English\",\n      \"value\": \"English\",\n      \"unit\": null,\n      \"owner\": null,\n      \"modality\": \"required\",\n      \"polarity\": \"include\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"English\"\n        }\n      ]\n    },\n    {\n      \"decisionKey\": \"features\",\n      \"subject\": \"online admission form\",\n      \"value\": \"online admission form\",\n      \"unit\": null,\n      \"owner\": null,\n      \"modality\": \"required\",\n      \"polarity\": \"include\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"Students online admission form bhar sakein\"\n        }\n      ]\n    },\n    {\n      \"decisionKey\": \"budget\",\n      \"subject\": \"budget\",\n      \"value\": \"30,000 rupaye\",\n      \"unit\": null,\n      \"owner\": null,\n      \"modality\": \"required\",\n      \"polarity\": \"include\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"Budget 30,000 rupaye hai\"\n        }\n      ]\n    }\n  ]\n}"
+  },
+  {
+   "purpose": "verify",
+   "ok": true,
+   "ms": 1274,
+   "model": "gemini-3.1-flash-lite",
+   "tokensIn": 411,
+   "tokensOut": 284,
+   "user": "ID: r3\nCLAIM: The client requires: Languages: Hindi. This is about the current project.\nQUOTE: \"Hindi\"\n<context>Sir hume coaching classes ki website chahiye, Hindi aur English dono mein. Students online admission form bhar sakein.</context>\n\nID: r4\nCLAIM: The client requires: Languages: English. This is about the current project.\nQUOTE: \"English\"\n<context>Sir hume coaching classes ki website chahiye, Hindi aur English dono mein. Students online admission form bhar sakein.</context>\n\nID: r5\nCLAIM: The client requires: Online admission form. This is about the current project.\nQUOTE: \"Students online admission form bhar sakein\"\n<context>Sir hume coaching classes ki website chahiye, Hindi aur English dono mein. Students online admission form bhar sakein. Budget 30,000 rupaye hai.</context>\n\nID: r6\nCLAIM: The client requires: Budget: 30,000 (currency not stated). This is about the current project.\nQUOTE: \"Budget 30,000 rupaye hai\"\n<context>Students online admission form bhar sakein. Budget 30,000 rupaye hai.</context>",
+   "response": "{\n  \"results\": [\n    {\n      \"id\": \"r3\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The client explicitly requests the website to be in Hindi.\"\n    },\n    {\n      \"id\": \"r4\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The client explicitly requests the website to be in English.\"\n    },\n    {\n      \"id\": \"r5\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The client explicitly mentions the need for an online admission form.\"\n    },\n    {\n      \"id\": \"r6\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The client explicitly states a budget of 30,000 rupees.\"\n    }\n  ]\n}"
+  }
+ ],
+ "live": {
+  "mode": "ai",
+  "complete": true,
+  "totalMs": 5388,
+  "calls": 2,
+  "rejections": []
+ },
+ "attempts": [
+  {
+   "at": "2026-12-06T05:24:27.716Z",
+   "complete": true
+  }
+ ]
+}

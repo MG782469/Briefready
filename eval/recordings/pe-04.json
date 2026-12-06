@@ -1,0 +1,40 @@
+{
+ "id": "pe-04",
+ "recordedAt": "2026-12-06T05:28:59.236Z",
+ "provider": "gemini",
+ "calls": [
+  {
+   "purpose": "extract",
+   "ok": true,
+   "ms": 1687,
+   "model": "gemini-3.1-flash-lite",
+   "tokensIn": 776,
+   "tokensOut": 459,
+   "user": "HINTS (found by rules; make sure each is represented if it is a requirement, exclusion or past context):\n- none\n\n<message id=\"m1\">\nPehle wali website WordPress pe thi. Ab hume Shopify pe online store chahiye.\n</message>",
+   "response": "{\n  \"requirements\": [\n    {\n      \"decisionKey\": \"platform\",\n      \"subject\": \"previous website platform\",\n      \"value\": \"WordPress\",\n      \"unit\": null,\n      \"owner\": null,\n      \"modality\": \"required\",\n      \"polarity\": \"include\",\n      \"context\": \"past\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"Pehle wali website WordPress pe thi.\"\n        }\n      ]\n    },\n    {\n      \"decisionKey\": \"platform\",\n      \"subject\": \"new website platform\",\n      \"value\": \"Shopify\",\n      \"unit\": null,\n      \"owner\": null,\n      \"modality\": \"required\",\n      \"polarity\": \"include\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"Ab hume Shopify pe online store chahiye.\"\n        }\n      ]\n    },\n    {\n      \"decisionKey\": \"project.type\",\n      \"subject\": \"project type\",\n      \"value\": \"online store\",\n      \"unit\": null,\n      \"owner\": null,\n      \"modality\": \"required\",\n      \"polarity\": \"include\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"online store\"\n        }\n      ]\n    }\n  ]\n}"
+  },
+  {
+   "purpose": "verify",
+   "ok": true,
+   "ms": 1101,
+   "model": "gemini-3.1-flash-lite",
+   "tokensIn": 205,
+   "tokensOut": 186,
+   "user": "ID: r2\nCLAIM: The client requires: Platform / technology: Shopify. This is about the current project.\nQUOTE: \"Ab hume Shopify pe online store chahiye.\"\n<context>Pehle wali website WordPress pe thi. Ab hume Shopify pe online store chahiye.</context>",
+   "response": "{\n  \"results\": [\n    {\n      \"id\": \"r2\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The client explicitly states 'Ab hume Shopify pe online store chahiye' (Now we want an online store on Shopify), which confirms the platform requirement for the current project.\"\n    }\n  ]\n}"
+  }
+ ],
+ "live": {
+  "mode": "ai",
+  "complete": true,
+  "totalMs": 2790,
+  "calls": 2,
+  "rejections": []
+ },
+ "attempts": [
+  {
+   "at": "2026-12-06T05:28:59.236Z",
+   "complete": true
+  }
+ ]
+}

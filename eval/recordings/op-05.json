@@ -1,0 +1,40 @@
+{
+ "id": "op-05",
+ "recordedAt": "2026-12-06T05:28:11.108Z",
+ "provider": "gemini",
+ "calls": [
+  {
+   "purpose": "extract",
+   "ok": true,
+   "ms": 1708,
+   "model": "gemini-3.1-flash-lite",
+   "tokensIn": 785,
+   "tokensOut": 450,
+   "user": "HINTS (found by rules; make sure each is represented if it is a requirement, exclusion or past context):\n- page in m1: \"gallery\"\n\n<message id=\"m1\">\nAgar time mile toh ek gallery page bhi bana dena. Home aur Contact zaroori hain.\n</message>",
+   "response": "{\n  \"requirements\": [\n    {\n      \"decisionKey\": \"pages.list\",\n      \"subject\": \"gallery page\",\n      \"value\": \"gallery\",\n      \"unit\": null,\n      \"owner\": null,\n      \"modality\": \"optional\",\n      \"polarity\": \"include\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"ek gallery page bhi bana dena\"\n        }\n      ]\n    },\n    {\n      \"decisionKey\": \"pages.list\",\n      \"subject\": \"home page\",\n      \"value\": \"Home\",\n      \"unit\": null,\n      \"owner\": null,\n      \"modality\": \"required\",\n      \"polarity\": \"include\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"Home aur Contact zaroori hain\"\n        }\n      ]\n    },\n    {\n      \"decisionKey\": \"pages.list\",\n      \"subject\": \"contact page\",\n      \"value\": \"Contact\",\n      \"unit\": null,\n      \"owner\": null,\n      \"modality\": \"required\",\n      \"polarity\": \"include\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"Home aur Contact zaroori hain\"\n        }\n      ]\n    }\n  ]\n}"
+  },
+  {
+   "purpose": "verify",
+   "ok": true,
+   "ms": 1792,
+   "model": "gemini-3.1-flash-lite",
+   "tokensIn": 208,
+   "tokensOut": 181,
+   "user": "ID: r1\nCLAIM: Under a condition, the client wants: Gallery page (conditional). This is about the current project.\nQUOTE: \"ek gallery page bhi bana dena\"\n<context>Agar time mile toh ek gallery page bhi bana dena. Home aur Contact zaroori hain.</context>",
+   "response": "{\n  \"results\": [\n    {\n      \"id\": \"r1\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The client explicitly states 'Agar time mile toh' (If time permits), which makes the gallery page request conditional.\"\n    }\n  ]\n}"
+  }
+ ],
+ "live": {
+  "mode": "ai",
+  "complete": true,
+  "totalMs": 3504,
+  "calls": 2,
+  "rejections": []
+ },
+ "attempts": [
+  {
+   "at": "2026-12-06T05:28:11.108Z",
+   "complete": true
+  }
+ ]
+}

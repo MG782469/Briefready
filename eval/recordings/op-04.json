@@ -1,0 +1,40 @@
+{
+ "id": "op-04",
+ "recordedAt": "2026-12-06T05:28:01.566Z",
+ "provider": "gemini",
+ "calls": [
+  {
+   "purpose": "extract",
+   "ok": true,
+   "ms": 1861,
+   "model": "gemini-3.1-flash-lite",
+   "tokensIn": 808,
+   "tokensOut": 440,
+   "user": "HINTS (found by rules; make sure each is represented if it is a requirement, exclusion or past context):\n- transaction in m1: \"delivery\"\n- transaction in m1: \"Delivery\"\n- transaction in m1: \"Online payment\"\n\n<message id=\"m1\">\nOnline payment ho sake toh achha hai, warna cash on delivery chalega. Delivery sirf Pune mein.\n</message>",
+   "response": "{\n  \"requirements\": [\n    {\n      \"decisionKey\": \"transactions\",\n      \"subject\": \"payment\",\n      \"value\": \"payment\",\n      \"unit\": null,\n      \"owner\": null,\n      \"modality\": \"preferred\",\n      \"polarity\": \"include\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"Online payment ho sake toh achha hai\"\n        }\n      ]\n    },\n    {\n      \"decisionKey\": \"transactions\",\n      \"subject\": \"delivery\",\n      \"value\": \"delivery\",\n      \"unit\": null,\n      \"owner\": null,\n      \"modality\": \"required\",\n      \"polarity\": \"include\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"cash on delivery chalega\"\n        }\n      ]\n    },\n    {\n      \"decisionKey\": \"ordering.delivery\",\n      \"subject\": \"delivery location\",\n      \"value\": \"Pune\",\n      \"unit\": null,\n      \"owner\": null,\n      \"modality\": \"required\",\n      \"polarity\": \"include\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"Delivery sirf Pune mein\"\n        }\n      ]\n    }\n  ]\n}"
+  },
+  {
+   "purpose": "verify",
+   "ok": true,
+   "ms": 1602,
+   "model": "gemini-3.1-flash-lite",
+   "tokensIn": 332,
+   "tokensOut": 253,
+   "user": "ID: r1\nCLAIM: The client would like, if possible,: Online payments (if possible). This is about the current project.\nQUOTE: \"Online payment ho sake toh achha hai\"\n<context>Online payment ho sake toh achha hai, warna cash on delivery chalega. Delivery sirf Pune mein.</context>\n\nID: r2\nCLAIM: The client requires: Delivery. This is about the current project.\nQUOTE: \"cash on delivery chalega\"\n<context>Online payment ho sake toh achha hai, warna cash on delivery chalega. Delivery sirf Pune mein.</context>\n\nID: r3\nCLAIM: The client requires: Delivery or pickup: Pune. This is about the current project.\nQUOTE: \"Delivery sirf Pune mein\"\n<context>Online payment ho sake toh achha hai, warna cash on delivery chalega. Delivery sirf Pune mein.</context>",
+   "response": "{\n  \"results\": [\n    {\n      \"id\": \"r1\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The client explicitly expresses a preference for online payments if possible.\"\n    },\n    {\n      \"id\": \"r2\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The client accepts cash on delivery as a valid payment method for the current project.\"\n    },\n    {\n      \"id\": \"r3\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The client explicitly restricts delivery to Pune.\"\n    }\n  ]\n}"
+  }
+ ],
+ "live": {
+  "mode": "ai",
+  "complete": true,
+  "totalMs": 3467,
+  "calls": 2,
+  "rejections": []
+ },
+ "attempts": [
+  {
+   "at": "2026-12-06T05:28:01.566Z",
+   "complete": true
+  }
+ ]
+}

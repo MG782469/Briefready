@@ -1,0 +1,40 @@
+{
+ "id": "ng-02",
+ "recordedAt": "2026-12-06T05:25:51.715Z",
+ "provider": "gemini",
+ "calls": [
+  {
+   "purpose": "extract",
+   "ok": true,
+   "ms": 1812,
+   "model": "gemini-3.1-flash-lite",
+   "tokensIn": 800,
+   "tokensOut": 553,
+   "user": "HINTS (found by rules; make sure each is represented if it is a requirement, exclusion or past context):\n- page in m1: \"Home\"\n- page in m1: \"Services\"\n- page in m1: \"Contact\"\n\n<message id=\"m1\">\nNo blog needed. We need Home, Services and Contact pages only.\n</message>",
+   "response": "{\n  \"requirements\": [\n    {\n      \"decisionKey\": \"blog.writer\",\n      \"subject\": \"blog\",\n      \"value\": \"no blog\",\n      \"unit\": null,\n      \"owner\": null,\n      \"modality\": \"required\",\n      \"polarity\": \"exclude\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"No blog needed\"\n        }\n      ]\n    },\n    {\n      \"decisionKey\": \"pages.list\",\n      \"subject\": \"page\",\n      \"value\": \"Home\",\n      \"unit\": null,\n      \"owner\": null,\n      \"modality\": \"required\",\n      \"polarity\": \"include\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"We need Home\"\n        }\n      ]\n    },\n    {\n      \"decisionKey\": \"pages.list\",\n      \"subject\": \"page\",\n      \"value\": \"Services\",\n      \"unit\": null,\n      \"owner\": null,\n      \"modality\": \"required\",\n      \"polarity\": \"include\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"Services\"\n        }\n      ]\n    },\n    {\n      \"decisionKey\": \"pages.list\",\n      \"subject\": \"page\",\n      \"value\": \"Contact\",\n      \"unit\": null,\n      \"owner\": null,\n      \"modality\": \"required\",\n      \"polarity\": \"include\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"Contact pages\"\n        }\n      ]\n    }\n  ]\n}"
+  },
+  {
+   "purpose": "verify",
+   "ok": true,
+   "ms": 1759,
+   "model": "gemini-3.1-flash-lite",
+   "tokensIn": 361,
+   "tokensOut": 297,
+   "user": "ID: r1\nCLAIM: The client requires: No who writes blog posts: no blog (this is an EXCLUSION: the client does NOT want it). This is about the current project.\nQUOTE: \"No blog needed\"\n<context>No blog needed. We need Home, Services and Contact pages only.</context>\n\nID: r2\nCLAIM: The client requires: Home page. This is about the current project.\nQUOTE: \"We need Home\"\n<context>No blog needed. We need Home, Services and Contact pages only.</context>\n\nID: r3\nCLAIM: The client requires: Services page. This is about the current project.\nQUOTE: \"Services\"\n<context>No blog needed. We need Home, Services and Contact pages only.</context>\n\nID: r4\nCLAIM: The client requires: Contact page. This is about the current project.\nQUOTE: \"Contact pages\"\n<context>No blog needed. We need Home, Services and Contact pages only.</context>",
+   "response": "{\n  \"results\": [\n    {\n      \"id\": \"r1\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The text explicitly states 'No blog needed', confirming the exclusion.\"\n    },\n    {\n      \"id\": \"r2\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The text explicitly lists 'Home' as a required page.\"\n    },\n    {\n      \"id\": \"r3\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The text explicitly lists 'Services' as a required page.\"\n    },\n    {\n      \"id\": \"r4\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The text explicitly lists 'Contact' as a required page.\"\n    }\n  ]\n}"
+  }
+ ],
+ "live": {
+  "mode": "ai",
+  "complete": true,
+  "totalMs": 3628,
+  "calls": 2,
+  "rejections": []
+ },
+ "attempts": [
+  {
+   "at": "2026-12-06T05:25:51.715Z",
+   "complete": true
+  }
+ ]
+}

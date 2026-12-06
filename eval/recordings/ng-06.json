@@ -1,0 +1,40 @@
+{
+ "id": "ng-06",
+ "recordedAt": "2026-12-06T05:26:33.508Z",
+ "provider": "gemini",
+ "calls": [
+  {
+   "purpose": "extract",
+   "ok": true,
+   "ms": 2259,
+   "model": "gemini-3.1-flash-lite",
+   "tokensIn": 800,
+   "tokensOut": 467,
+   "user": "HINTS (found by rules; make sure each is represented if it is a requirement, exclusion or past context):\n- transaction in m1: \"order\"\n- transaction in m1: \"Payment gateway\"\n\n<message id=\"m1\">\nPayment gateway mat lagana. WhatsApp pe order le lenge. Logo hum nahi denge, aap banao.\n</message>",
+   "response": "{\n  \"requirements\": [\n    {\n      \"decisionKey\": \"transactions\",\n      \"subject\": \"payment gateway\",\n      \"value\": \"payment\",\n      \"unit\": null,\n      \"owner\": \"freelancer\",\n      \"modality\": \"required\",\n      \"polarity\": \"exclude\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"Payment gateway mat lagana\"\n        }\n      ]\n    },\n    {\n      \"decisionKey\": \"transactions\",\n      \"subject\": \"order taking\",\n      \"value\": \"ordering\",\n      \"unit\": null,\n      \"owner\": \"freelancer\",\n      \"modality\": \"required\",\n      \"polarity\": \"include\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"WhatsApp pe order le lenge\"\n        }\n      ]\n    },\n    {\n      \"decisionKey\": \"content.logo.owner\",\n      \"subject\": \"logo creation\",\n      \"value\": \"freelancer\",\n      \"unit\": null,\n      \"owner\": \"freelancer\",\n      \"modality\": \"required\",\n      \"polarity\": \"include\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"Logo hum nahi denge, aap banao\"\n        }\n      ]\n    }\n  ]\n}"
+  },
+  {
+   "purpose": "verify",
+   "ok": true,
+   "ms": 1914,
+   "model": "gemini-3.1-flash-lite",
+   "tokensIn": 348,
+   "tokensOut": 327,
+   "user": "ID: r1\nCLAIM: The client requires: No online payments (this is an EXCLUSION: the client does NOT want it). This is about the current project.\nQUOTE: \"Payment gateway mat lagana\"\n<context>Payment gateway mat lagana. WhatsApp pe order le lenge.</context>\n\nID: r2\nCLAIM: The client requires: Online ordering. This is about the current project.\nQUOTE: \"WhatsApp pe order le lenge\"\n<context>Payment gateway mat lagana. WhatsApp pe order le lenge. Logo hum nahi denge, aap banao.</context>\n\nID: r3\nCLAIM: The client requires: No freelancer provides the logo (this is an EXCLUSION: the client does NOT want it). This is about the current project.\nQUOTE: \"Logo hum nahi denge, aap banao\"\n<context>WhatsApp pe order le lenge. Logo hum nahi denge, aap banao.</context>",
+   "response": "{\n  \"results\": [\n    {\n      \"id\": \"r1\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The client explicitly states 'Payment gateway mat lagana', which translates to 'Do not install a payment gateway', confirming the exclusion of online payments.\"\n    },\n    {\n      \"id\": \"r2\",\n      \"verdict\": \"not_supported\",\n      \"reason\": \"The client states 'WhatsApp pe order le lenge', which means they will take orders via WhatsApp, not through an online ordering system/platform.\"\n    },\n    {\n      \"id\": \"r3\",\n      \"verdict\": \"not_supported\",\n      \"reason\": \"The client says 'Logo hum nahi denge, aap banao', which means the client will not provide the logo and the freelancer must create it. The claim states the freelancer does not provide the logo, which contradicts the client's instruction.\"\n    }\n  ]\n}"
+  }
+ ],
+ "live": {
+  "mode": "ai",
+  "complete": true,
+  "totalMs": 4177,
+  "calls": 2,
+  "rejections": []
+ },
+ "attempts": [
+  {
+   "at": "2026-12-06T05:26:33.508Z",
+   "complete": true
+  }
+ ]
+}

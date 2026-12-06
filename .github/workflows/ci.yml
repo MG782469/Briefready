@@ -1,0 +1,54 @@
+# CI (plan 15): every push and pull request is type-checked, linted, unit/property/fault tested,
+# scored on the golden set (replayed recordings: free and deterministic), built, and run end to end.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      LLM_PROVIDER: none
+      NEXT_TELEMETRY_DISABLED: 1
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Type-check
+        run: npm run typecheck
+      - name: Lint
+        run: npm run lint
+      - name: Unit, property, metamorphic, fault-injection and golden-set tests
+        run: npm test
+      - name: Benchmark report (replayed recordings)
+        run: npm run eval
+      - name: Build
+        run: npm run build
+      - name: Install Playwright Chromium
+        run: npx playwright install --with-deps chromium
+      - name: End-to-end (desktop + phone)
+        run: npm run test:e2e
+      - name: Upload report and traces
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: reports
+          path: |
+            eval/REPORT.md
+            eval/report.json
+            test-results/
+          retention-days: 14
