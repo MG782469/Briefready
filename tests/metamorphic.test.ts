@@ -115,3 +115,25 @@ describe("normalisation (plan 14.3)", () => {
     expect(numbersIn("budget 1.5 lakh")[0].value).toBe(150000);
   });
 });
+
+import { rangesIn as _rangesIn, numbersIn as _numbersIn } from "../src/lib/engine/normalize";
+import { gateOne as _gateOne } from "../src/lib/engine/gate";
+import { maskPII as _maskPII } from "../src/lib/engine/text";
+
+describe("budget ranges", () => {
+  it("'8-10k', '8 se 10 hazaar' and 'Rs 15,000 to 20,000' read as ranges", () => {
+    expect(_rangesIn("Budget 8-10k ke aas-paas")[0]).toMatchObject({ lo: 8000, hi: 10000 });
+    expect(_rangesIn("8 se 10 hazaar tak")[0]).toMatchObject({ lo: 8000, hi: 10000 });
+    expect(_rangesIn("Rs 15,000 to 20,000")[0]).toMatchObject({ lo: 15000, hi: 20000, currency: "INR" });
+    expect(_rangesIn("2-3 pages in 10-12 days")).toHaveLength(0);
+    expect(_numbersIn("8-10k").map((n) => n.value)).toEqual([8000, 10000]);
+  });
+  it("a budget range binds as the whole range, never as one end", () => {
+    const text = "Budget wahi 8-10k ke aas-paas socha hai.";
+    const m = { id: "m1", originalText: text, seenText: _maskPII(text).masked } as never;
+    for (const value of ["8", "8-10k", "8000-10000", "10k"]) {
+      const r = _gateOne({ decisionKey: "budget", value, evidence: [{ messageId: "m1", quote: "8-10k" }] }, [m], { m1: _maskPII(text).masked }, "ai");
+      expect("rejectReason" in r ? null : r.value).toBe("8000-10000");
+    }
+  });
+});

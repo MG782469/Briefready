@@ -82,7 +82,11 @@ export function describe(r: Requirement): string {
       base = `Timing: ${v}`;
       break;
     case "budget":
-      base = `Budget: ${r.unit === "INR" ? "₹" : ""}${/^\d+$/.test(v) ? Number(v).toLocaleString("en-IN") : v}${r.unit ? "" : /^\d+$/.test(v) ? " (currency not stated)" : ""}`;
+      {
+        const num = /^\d+(-\d+)?$/.test(v);
+        const amount = num ? v.split("-").map((x) => Number(x).toLocaleString("en-IN")).join("–") : v;
+        base = `Budget: ${r.unit === "INR" ? "₹" : ""}${amount}${r.unit ? "" : num ? " (currency not stated)" : ""}`;
+      }
       break;
     case "content.text.owner":
     case "content.images.owner":

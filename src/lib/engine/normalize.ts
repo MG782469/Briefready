@@ -47,12 +47,55 @@ export function numbersIn(text: string): NumberHit[] {
     const currency = m[1] || m[4] ? "INR" : null;
     out.push({ value: v, raw: m[0].trim(), index: m.index, money: !!(m[1] || m[3] || m[4]), currency });
   }
+  // "8-10k", "8 se 10 hazaar", "1 to 2 lakh": the multiplier after the range applies to both ends
+  for (const r of rangesIn(t)) {
+    const lo = out.find((h) => h.index === r.loIndex);
+    if (lo && !lo.money && r.mult > 1 && lo.value * r.mult <= r.hi) {
+      lo.value *= r.mult;
+      lo.money = true;
+      lo.currency = lo.currency ?? r.currency;
+    }
+  }
   const wre = new RegExp(`(?<![\\p{L}])(${Object.keys(WORDS).join("|")})(?![\\p{L}])`, "giu");
   while ((m = wre.exec(t))) {
     // "do" is also an English verb; accept only before page/pages.
     const word = m[1].toLowerCase();
     if (word === "do" && !/^\s*pages?/i.test(t.slice(m.index + m[0].length))) continue;
     out.push({ value: WORDS[word], raw: m[0], index: m.index, money: false, currency: null });
+  }
+  return out;
+}
+
+export interface RangeHit {
+  lo: number;
+  hi: number;
+  mult: number;
+  raw: string;
+  index: number;
+  loIndex: number;
+  currency: string | null;
+}
+
+const RANGE_RE =
+  /(₹|rs\.?|inr)?\s?(\d[\d,]*(?:\.\d+)?)\s*(?:-|–|—|to|se|tak)\s*(₹|rs\.?)?\s?(\d[\d,]*(?:\.\d+)?)\s?(k|thousand|hazaar|hazar|lakhs|lakh|lac|l|crore|cr)?(?![\p{L}])/giu;
+
+/** Money ranges: "8-10k" → 8000–10000, "Rs 15,000 to 20,000", "1 se 2 lakh". */
+export function rangesIn(text: string): RangeHit[] {
+  const t = devanagariToAscii(text);
+  const out: RangeHit[] = [];
+  const re = new RegExp(RANGE_RE.source, RANGE_RE.flags);
+  let m: RegExpExecArray | null;
+  while ((m = re.exec(t))) {
+    const u = (m[5] || "").toLowerCase();
+    const mult = !u ? 1 : u === "k" || u.startsWith("thou") || u.startsWith("haz") ? 1000 : u.startsWith("la") || u === "l" ? 100000 : 10000000;
+    const a = parseFloat(m[2].replace(/,/g, ""));
+    const hi = parseFloat(m[4].replace(/,/g, "")) * mult;
+    // "8-10k": the low end takes the multiplier only if it is written without its own magnitude
+    const lo = mult > 1 && a * mult <= hi ? a * mult : a;
+    if (!(lo < hi)) continue;
+    const currency = m[1] || m[3] ? "INR" : null;
+    if (!currency && !u) continue; // "2-3 pages", "10-12 days" are not money
+    out.push({ lo, hi, mult, raw: m[0].trim(), index: m.index, loIndex: m.index + m[0].indexOf(m[2], m[1]?.length ?? 0), currency });
   }
   return out;
 }

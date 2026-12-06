@@ -48,7 +48,7 @@ Team InnoVerse · Manas Girdhar (solo)
 | Validation | zod schemas for API input and every LLM candidate |
 | LLM | Provider adapter: Google Gemini (default, fallback chain of flash-lite models with a 60 s circuit breaker), Groq, OpenAI or Anthropic, chosen by environment variable; JSON mode, temperature 0 |
 | Engine | `src/lib/engine/`: pure TypeScript, framework-free, unit-tested |
-| Tests | 80 Vitest tests: worked examples, Gate units, property-based (fast-check), metamorphic, fault injection (MSW), lifecycle, golden-set replay. 12 Playwright E2E runs (desktop + Pixel 7) |
+| Tests | 87 Vitest tests: worked examples, Gate units, property-based (fast-check), metamorphic, fault injection (MSW), lifecycle, golden-set replay. 12 Playwright E2E runs (desktop + Pixel 7) |
 | Evaluation | 60-case golden set (`eval/golden.ts`); live model output recorded once (`eval/recordings`) and replayed through the current code (`npm run eval`) |
 | CI | GitHub Actions: type-check, lint, tests, benchmark replay, build, E2E |
 | Observability | One structured JSON log line per review (ids, versions, timings, calls, tokens, rejections, fallback category; never text); `/diagnostics` |
@@ -93,6 +93,12 @@ What the first benchmark run found and fixed (all regression-tested):
 5. **Harness bug:** the replay used the model's invalid first answer instead of the repaired one.
 6. **A page component confirmed as a page:** "a pricing table" was confirmed as a Pricing page. Fixed: a quote naming a part of a page (table, section, form, button, slider…) is re-keyed to a feature and verified again.
 7. **The freelancer's fee confirmed as a site feature:** "UPI testuser@upi for advance" was confirmed as the website's payment provider. Fixed: payment cues about paying the freelancer (advance, token amount) are never Confirmed as a payment feature.
+8. **A budget range read as one end:** found by a manual test with a real-style Hinglish message: "Budget wahi 8-10k ke aas-paas" was read as ₹8, so the budget stayed open and the app asked the client for a budget they had already given. Fixed: money ranges ("8-10k", "8 se 10 hazaar", "Rs 15,000 to 20,000") bind as a whole range.
+9. **Four more from five realistic Hinglish client messages** (gym, makeup studio, coaching, home bakery, hardware dealer):
+   - "11th 12th maths coaching" was bound as the number 11. Number binding now applies only to amounts and counts.
+   - "zyada mahine mat khinchna" and "Budget abhi fix nahi kiya" became Confirmed exclusions. A budget, deadline or business cannot be excluded, so a negation there now means *not settled*.
+   - "WhatsApp pe enquiry form" was filed as an order notification. Enquiries are now a feature, not ordering.
+   - "logo cousin bana raha hai shayad" was Confirmed as settled ownership. A "maybe" owner now stays Unclear.
 
 ## 4. Changes from the Round 1 plan
 

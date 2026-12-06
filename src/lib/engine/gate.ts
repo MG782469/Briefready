@@ -4,7 +4,7 @@
  * verification) runs later in the pipeline as the last provider call.
  */
 import { EXAMPLE, INSTRUCTION, MODALITY, NEGATION, PAST, VAGUE, type VagueCategory, has, matches } from "./lexicon";
-import { datesIn, numbersIn, sameNumber, valueToNumber } from "./normalize";
+import { datesIn, numbersIn, rangesIn, sameNumber, valueToNumber } from "./normalize";
 import { ALLOWED_KEYS, DECISION_BY_KEY, META_KEYS, decisionOf } from "./schema";
 import { clauses, neighbourhood, locateExact } from "./text";
 import { CandidateSchema, type Candidate, type Check, type Message, type Modality, type Requirement, type Span } from "./types";
@@ -130,9 +130,11 @@ function downgrade(r: Requirement, reason: Requirement["reason"]) {
 }
 
 // V3 entity binding --------------------------------------------------------------
+const PURE_NUMBER = /^\W*(?:₹|rs\.?\s*)?\d[\d,.]*\s*(?:k|thousand|hazaar|hazar|lakhs?|lac|crore|cr)?\s*(?:products?|items?|pages?|rounds?|revisions?|months?|languages?)?\W*$/i;
 function bindEntities(r: Requirement, span: Span) {
   const key = r.decisionKey;
-  const numeric = key === "budget" || key === "pages.count" || (r.value !== null && /\d/.test(r.value) && key !== "deadline");
+  // free text that happens to contain a digit ("11th 12th maths coaching") is not an amount
+  const numeric = key === "budget" || key === "pages.count" || (r.value !== null && key !== "deadline" && PURE_NUMBER.test(r.value));
   if (key === "deadline" && r.value && /\d/.test(r.value)) {
     const vd = datesIn(r.value);
     const sd = datesIn(span.text);
@@ -163,6 +165,18 @@ function bindEntities(r: Requirement, span: Span) {
       r.checks.push({ name: "V3 Entity binding", result: "pass", detail: "Value is not a number; treated as a description." });
     }
     return;
+  }
+  // a budget stated as a range ("8-10k") binds as the whole range, never as one end of it
+  if (key === "budget") {
+    const ranges = rangesIn(span.text);
+    const vr = rangesIn(r.value)[0];
+    const rg = ranges.find((g) => (vr && sameNumber(vr.lo, g.lo) && sameNumber(vr.hi, g.hi)) || sameNumber(g.lo, v) || sameNumber(g.hi, v) || sameNumber(g.lo / g.mult, v));
+    if (rg) {
+      r.value = `${rg.lo}-${rg.hi}`;
+      r.unit = rg.currency ? "INR" : null;
+      r.checks.push({ name: "V3 Entity binding", result: "pass", detail: `Range "${rg.raw}" bound as ${rg.lo}–${rg.hi}; neither end is used alone.` });
+      return;
+    }
   }
   const hit = inSpan.find((n) => sameNumber(n.value, v));
   if (!hit) {
@@ -212,9 +226,21 @@ export function negationNear(text: string, start: number, end: number): string |
   return null;
 }
 
+/** A budget, a deadline or the business itself cannot be "out of scope": a negation there means "not settled". */
+const NOT_EXCLUDABLE = new Set(["budget", "deadline", "business", "goal", "project.type", "audience"]);
+
 function applyPolarity(r: Requirement, text: string, span: Span) {
   const a = anchorIn(r, span);
   const neg = negationNear(text, a.start, a.end);
+  if (NOT_EXCLUDABLE.has(r.decisionKey) && (neg || r.polarity === "exclude")) {
+    r.polarity = "include";
+    r.fastPath = undefined;
+    r.needsVerify = false;
+    downgrade(r, r.decisionKey === "deadline" ? "vague_time" : r.decisionKey === "budget" ? "vague_budget" : "needs_check");
+    if (r.decisionKey === "deadline" || r.decisionKey === "budget") r.vagueTerm = r.vagueTerm ?? span.text;
+    r.checks.push({ name: "V4 Polarity", result: "fail", detail: `${r.decisionKey === "deadline" ? "A deadline" : r.decisionKey === "budget" ? "A budget" : "This"} cannot be excluded${neg ? `; "${neg}" here means it is not settled yet` : ""}, so it stays open.` });
+    return;
+  }
   if (r.polarity === "include" && neg) {
     r.polarity = "exclude";
     r.checks.push({ name: "V4 Polarity", result: "uncertain", detail: `Negation "${neg}" near the quote: flipped to an EXCLUSION; must pass semantic verification.` });
@@ -252,6 +278,14 @@ export function lexModality(text: string, start: number): { modality: Modality |
 function applyModality(r: Requirement, text: string, span: Span) {
   const a = anchorIn(r, span);
   const { modality, cue } = lexModality(text, a.start);
+  // "logo cousin bana raha hai shayad": who provides it is a fact, and a "maybe" fact is not settled
+  if (r.decisionKey.endsWith(".owner") && (modality === "optional" || modality === "conditional" || r.modality === "optional" || r.modality === "conditional")) {
+    r.fastPath = undefined;
+    r.needsVerify = false;
+    downgrade(r, "needs_check");
+    r.checks.push({ name: "V5 Modality", result: "fail", detail: `Ownership stated with "${cue ?? r.modality}": who provides it is not settled yet.` });
+    return;
+  }
   const before = r.modality;
   if (modality && modality !== "required") r.modality = modality;
   else if (modality === "required" && (r.modality === "unknown" || r.modality === "required")) r.modality = "required";
@@ -328,7 +362,7 @@ const SUB_CUE: Record<string, RegExp> = {
  * the module instead of opening its sub-decisions. Returns a check detail when it re-keys.
  */
 function moduleExclusion(c: Candidate): string | null {
-  const comp = pageComponent(c);
+  const comp = pageComponent(c) ?? enquiryNotOrder(c);
   if (comp) return comp;
   const mod = c.decisionKey.split(".")[0];
   const m = MODULE_OF[mod];
@@ -343,6 +377,18 @@ function moduleExclusion(c: Candidate): string | null {
 
 /** A part of a page, not a page: "a pricing table", "a contact form", "a gallery slider". */
 const COMPONENT = "tables?|sections?|blocks?|forms?|buttons?|bars?|widgets?|sliders?|banners?|boxes|box|cards?|carousels?|calculators?";
+/** "WhatsApp pe enquiry form" is a contact feature, not part of online ordering. */
+export function enquiryNotOrder(c: Candidate): string | null {
+  if (!/^(ordering|booking|payment)\./.test(c.decisionKey)) return null;
+  const q = c.evidence.map((e) => e.quote).join(" ");
+  if (!/(?<![\p{L}])(enquir\w*|inquir\w*|contact|query|queries|sawal|call back|callback)(?![\p{L}])/iu.test(q)) return null;
+  if (/(?<![\p{L}])(order\w*|buy|khareed\w*|cart|checkout|book\w*|appointment|pay\w*|delivery)(?![\p{L}])/iu.test(q)) return null;
+  const from = c.decisionKey;
+  c.decisionKey = "features";
+  c.value = /form/i.test(q) ? "enquiry form" : "enquiry";
+  return `"${q}" is about enquiries, not ${from.split(".")[0]}, so ${from} was re-keyed to features = ${c.value}.`;
+}
+
 export function pageComponent(c: Candidate): string | null {
   if (c.decisionKey !== "pages.list" || !c.value) return null;
   // the value may be "Pricing" (component word only in the quote) or already "pricing table"

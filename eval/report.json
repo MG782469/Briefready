@@ -1,5 +1,5 @@
 {
- "generatedAt": "2026-12-06T08:11:25.327Z",
+ "generatedAt": "2026-12-06T08:44:16.789Z",
  "versions": {
   "schema": "website-1.0",
   "prompt": "extract-v2",
@@ -962,7 +962,7 @@
      "missed": 0
     },
     "p50ms": 1,
-    "p95ms": 3,
+    "p95ms": 2,
     "callsPerReview": 0,
     "tokensPerReview": 0,
     "incomplete": 42
@@ -1005,7 +1005,7 @@
       "missed": 0
      },
      "p50ms": 1,
-     "p95ms": 3,
+     "p95ms": 2,
      "callsPerReview": 0,
      "tokensPerReview": 0,
      "incomplete": 10
@@ -1026,7 +1026,7 @@
       "missed": 0
      },
      "p50ms": 0,
-     "p95ms": 2,
+     "p95ms": 1,
      "callsPerReview": 0,
      "tokensPerReview": 0,
      "incomplete": 10
@@ -1151,8 +1151,8 @@
       "not_analysed": 1,
       "missed": 0
      },
-     "p50ms": 1,
-     "p95ms": 5,
+     "p50ms": 2,
+     "p95ms": 3,
      "callsPerReview": 0,
      "tokensPerReview": 0,
      "incomplete": 6
@@ -1175,7 +1175,7 @@
       "missed": 0
      },
      "p50ms": 1,
-     "p95ms": 3,
+     "p95ms": 2,
      "callsPerReview": 0,
      "tokensPerReview": 0,
      "incomplete": 41
@@ -1196,7 +1196,7 @@
       "missed": 0
      },
      "p50ms": 0,
-     "p95ms": 1,
+     "p95ms": 2,
      "callsPerReview": 0,
      "tokensPerReview": 0,
      "incomplete": 18
@@ -1216,8 +1216,8 @@
       "not_analysed": 4,
       "missed": 0
      },
-     "p50ms": 0,
-     "p95ms": 0,
+     "p50ms": 1,
+     "p95ms": 1,
      "callsPerReview": 0,
      "tokensPerReview": 0,
      "incomplete": 1

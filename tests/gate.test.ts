@@ -274,3 +274,28 @@ describe("V1 page components: value already names the component", () => {
     expect(r.value).toBe("pricing table");
   });
 });
+
+describe("found by manual Hinglish tests", () => {
+  it("free text with a digit is not bound as a number ('11th 12th maths coaching')", () => {
+    const r = ok(gate("Hello sir, 11th 12th maths coaching ke liye website chahiye thi.", { decisionKey: "business", value: "11th 12th maths coaching", evidence: [{ messageId: "m1", quote: "11th 12th maths coaching" }] }));
+    expect(r.value).toBe("11th 12th maths coaching");
+  });
+  it("a negated deadline is open, never a Confirmed exclusion ('zyada mahine mat khinchna')", () => {
+    const r = ok(gate("Aaram se bana do par zyada mahine mat khinchna.", { decisionKey: "deadline", value: "zyada mahine mat khinchna", polarity: "exclude", evidence: [{ messageId: "m1", quote: "zyada mahine mat khinchna" }] }));
+    expect(r.status).toBe("unclear");
+    expect(r.polarity).toBe("include");
+  });
+  it("'Budget abhi fix nahi kiya' leaves the budget open, not excluded", () => {
+    const r = ok(gate("Budget abhi fix nahi kiya, pehle batao kitna lagega?", { decisionKey: "budget", value: "abhi fix nahi kiya", evidence: [{ messageId: "m1", quote: "Budget abhi fix nahi kiya" }] }));
+    expect(r.status).toBe("unclear");
+    expect(r.polarity).toBe("include");
+  });
+  it("'WhatsApp pe enquiry form' is a feature, not order notifications", () => {
+    const r = ok(gate("WhatsApp pe enquiry form aa jaye toh best hai.", { decisionKey: "ordering.notifications", value: "WhatsApp", evidence: [{ messageId: "m1", quote: "WhatsApp pe enquiry form aa jaye toh best hai" }] }));
+    expect(r.decisionKey).toBe("features");
+  });
+  it("'logo cousin bana raha hai shayad' does not settle who provides the logo", () => {
+    const r = ok(gate("Photos dost ne khinchi hain, logo cousin bana raha hai shayad.", { decisionKey: "content.logo.owner", value: "client", owner: "client", evidence: [{ messageId: "m1", quote: "logo cousin bana raha hai shayad" }] }));
+    expect(r.status).toBe("unclear");
+  });
+});

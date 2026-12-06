@@ -7,7 +7,7 @@
 [![CI](https://github.com/MG782469/Briefready/actions/workflows/ci.yml/badge.svg)](https://github.com/MG782469/Briefready/actions/workflows/ci.yml)
 ![Next.js 15](https://img.shields.io/badge/Next.js-15-black?logo=nextdotjs)
 ![TypeScript](https://img.shields.io/badge/TypeScript-strict-3178c6?logo=typescript&logoColor=white)
-![Tests](https://img.shields.io/badge/tests-80%20unit%20%C2%B7%2012%20E2E-16a34a)
+![Tests](https://img.shields.io/badge/tests-87%20unit%20%C2%B7%2012%20E2E-16a34a)
 ![Gemini](https://img.shields.io/badge/AI-Gemini%203.1%20Flash--Lite-4285f4?logo=googlegemini&logoColor=white)
 
 **[Live demo](https://briefready-theta-rosy.vercel.app)** · **[Benchmark (/diagnostics)](https://briefready-theta-rosy.vercel.app/diagnostics)** · **[Submission write-up](docs/SUBMISSION.md)** · **[Demo script](docs/DEMO.md)**
@@ -131,7 +131,7 @@ No key? It still works: the four samples replay recorded output and any other te
 
 | Command | What it does |
 |---|---|
-| `npm test` | 80 tests: unit, property-based, metamorphic, fault injection, lifecycle, golden-set replay |
+| `npm test` | 87 tests: unit, property-based, metamorphic, fault injection, lifecycle, golden-set replay |
 | `npm run eval` | Benchmark + ablation → `eval/REPORT.md` and `/diagnostics` |
 | `npm run eval:record` | Re-record live model output (needs a key and the dev server) |
 | `npm run test:e2e` | Playwright: paste → review → edit → reply → export, on desktop and Pixel 7 |
@@ -144,13 +144,13 @@ Every push runs type-check, lint, all tests, the benchmark replay, the productio
 | Layer | What it proves |
 |---|---|
 | **Property-based** (fast-check) | Every Confirmed span is a verbatim slice of the message; masking keeps offsets; user-added items never raise Clarity; an incomplete review never says Missing |
-| **Metamorphic** | Three wordings of "3 pages, Rs 15,000" give the same result; "15k", "three", "25 hazaar" normalise; a currency or year is never invented |
+| **Metamorphic** | Three wordings of "3 pages, Rs 15,000" give the same result; "15k", "three", "25 hazaar", "8-10k" ranges normalise; a currency or year is never invented |
 | **Fault injection** (MSW on the real Gemini adapter) | 429, 5xx, invalid JSON, empty output, hanging provider, missing model, failed verification, user cancel |
 | **Lifecycle** | Timeouts, cancels, and a late response for an older revision never overwrite newer state |
 | **Golden set** | Quality floors (precision ≥ 97%, recall ≥ 88%, Missing recall ≥ 98%, zero unsupported claims) fail the build if they regress |
 | **E2E** (Playwright) | The full scored workflow, including the conflict on reply and the `.md` export |
 
-The benchmark found five real bugs before submission, each now covered by a regression test: a prompt injection that confirmed a fake budget, duplicate records from the recovery pass, "No blog" filed under the wrong key, *"a pricing table"* confirmed as a Pricing **page**, and a UPI ID *"for advance"* (how the client pays the freelancer) confirmed as the website's payment provider.
+Benchmarks and manual Hinglish tests found ten real bugs before submission, each now covered by a regression test: a prompt injection that confirmed a fake budget, duplicate records from the recovery pass, "No blog" filed under the wrong key, *"a pricing table"* confirmed as a Pricing **page**, and a UPI ID *"for advance"* (how the client pays the freelancer) confirmed as the website's payment provider, a budget range *"8-10k"* read as ₹8 (now bound as ₹8,000–10,000), *"11th 12th maths coaching"* bound as the number 11, *"zyada mahine mat khinchna"* confirmed as an excluded deadline, a *WhatsApp enquiry form* filed under online ordering, and *"logo cousin bana raha hai shayad"* confirmed as settled ownership.
 
 **Observability:** one structured JSON log line per review (ids, versions, stage timings, calls, tokens, Gate rejections, fallback category), never the text. `/diagnostics` shows live p50/p95, calls per review and fallback rate.
 
