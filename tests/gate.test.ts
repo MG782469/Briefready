@@ -243,3 +243,34 @@ describe("dedupe after recovery", () => {
     expect(a.requirements.filter((r) => r.decisionKey === "pages.list" && r.value === "Home")).toHaveLength(1);
   });
 });
+
+describe("V1 page components are features, not pages", () => {
+  it("'a pricing table' proposed as a page becomes the feature 'pricing table'", () => {
+    const r = ok(gate("It needs a hero section, a pricing table and an email signup form.", { decisionKey: "pages.list", value: "Pricing", evidence: [{ messageId: "m1", quote: "a pricing table" }] }));
+    expect(r.decisionKey).toBe("features");
+    expect(r.value).toBe("pricing table");
+  });
+  it("a real page named in the quote stays a page", () => {
+    const r = ok(gate("Pages: Home, Pricing, Contact.", { decisionKey: "pages.list", value: "Pricing", evidence: [{ messageId: "m1", quote: "Pages: Home, Pricing, Contact" }] }));
+    expect(r.decisionKey).toBe("pages.list");
+  });
+});
+
+describe("V6 an advance payment to the freelancer is not a payment feature", () => {
+  it("'UPI ... for advance' is never Confirmed as the site's payment provider", () => {
+    const r = ok(gate("Need a 2 page site, budget 7000, UPI ID for advance.", { decisionKey: "payment.provider", value: "UPI", evidence: [{ messageId: "m1", quote: "UPI ID for advance" }] }));
+    expect(r.status).not.toBe("confirmed");
+  });
+  it("customers paying by UPI on the site is still a payment requirement", () => {
+    const r = ok(gate("Customers must be able to pay online with UPI.", { decisionKey: "payment.provider", value: "UPI", evidence: [{ messageId: "m1", quote: "pay online with UPI" }] }));
+    expect(r.checks.some((c) => c.detail.includes("how the client pays you"))).toBe(false);
+  });
+});
+
+describe("V1 page components: value already names the component", () => {
+  it("pages.list = 'pricing table' is re-keyed to features", () => {
+    const r = ok(gate("It needs a pricing table and an email signup form.", { decisionKey: "pages.list", value: "pricing table", evidence: [{ messageId: "m1", quote: "a pricing table" }] }));
+    expect(r.decisionKey).toBe("features");
+    expect(r.value).toBe("pricing table");
+  });
+});

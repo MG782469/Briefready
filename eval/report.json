@@ -1,5 +1,5 @@
 {
- "generatedAt": "2026-12-06T05:35:29.964Z",
+ "generatedAt": "2026-12-06T08:11:25.327Z",
  "versions": {
   "schema": "website-1.0",
   "prompt": "extract-v2",
@@ -327,16 +327,16 @@
     "briefs": 60,
     "claims": 194,
     "confirmedOut": 246,
-    "precision": 83.3,
-    "recall": 93.8,
+    "precision": 83.7,
+    "recall": 94.3,
     "abstention": 0,
     "missingRecall": null,
     "unsupported": 0,
     "outcomes": {
-     "correct": 182,
+     "correct": 183,
      "withheld": 0,
      "not_analysed": 0,
-     "missed": 12
+     "missed": 11
     },
     "p50ms": 2355,
     "p95ms": 4089,
@@ -348,16 +348,16 @@
     "briefs": 42,
     "claims": 141,
     "confirmedOut": 178,
-    "precision": 84.3,
-    "recall": 95,
+    "precision": 84.8,
+    "recall": 95.7,
     "abstention": 0,
     "missingRecall": null,
     "unsupported": 0,
     "outcomes": {
-     "correct": 134,
+     "correct": 135,
      "withheld": 0,
      "not_analysed": 0,
-     "missed": 7
+     "missed": 6
     },
     "p50ms": 2527,
     "p95ms": 4111,
@@ -391,16 +391,16 @@
      "briefs": 10,
      "claims": 65,
      "confirmedOut": 69,
-     "precision": 95.7,
-     "recall": 92.3,
+     "precision": 97.1,
+     "recall": 93.8,
      "abstention": 0,
      "missingRecall": null,
      "unsupported": 0,
      "outcomes": {
-      "correct": 60,
+      "correct": 61,
       "withheld": 0,
       "not_analysed": 0,
-      "missed": 5
+      "missed": 4
      },
      "p50ms": 3457,
      "p95ms": 4089,
@@ -561,16 +561,16 @@
      "briefs": 41,
      "claims": 135,
      "confirmedOut": 178,
-     "precision": 83.7,
-     "recall": 96.3,
+     "precision": 84.3,
+     "recall": 97,
      "abstention": 0,
      "missingRecall": null,
      "unsupported": 0,
      "outcomes": {
-      "correct": 130,
+      "correct": 131,
       "withheld": 0,
       "not_analysed": 0,
-      "missed": 5
+      "missed": 4
      },
      "p50ms": 2355,
      "p95ms": 4089,
@@ -627,17 +627,17 @@
    "all": {
     "briefs": 60,
     "claims": 194,
-    "confirmedOut": 201,
-    "precision": 97.5,
+    "confirmedOut": 199,
+    "precision": 98.5,
     "recall": 92.3,
-    "abstention": 2.6,
+    "abstention": 3.1,
     "missingRecall": 100,
     "unsupported": 0,
     "outcomes": {
      "correct": 179,
-     "withheld": 5,
+     "withheld": 6,
      "not_analysed": 0,
-     "missed": 10
+     "missed": 9
     },
     "p50ms": 4094,
     "p95ms": 6609,
@@ -648,17 +648,17 @@
    "tune": {
     "briefs": 42,
     "claims": 141,
-    "confirmedOut": 151,
-    "precision": 98.7,
+    "confirmedOut": 149,
+    "precision": 100,
     "recall": 95.7,
-    "abstention": 0.7,
+    "abstention": 1.4,
     "missingRecall": 100,
     "unsupported": 0,
     "outcomes": {
      "correct": 135,
-     "withheld": 1,
+     "withheld": 2,
      "not_analysed": 0,
-     "missed": 5
+     "missed": 4
     },
     "p50ms": 4094,
     "p95ms": 7360,
@@ -691,17 +691,17 @@
     "explicit": {
      "briefs": 10,
      "claims": 65,
-     "confirmedOut": 66,
-     "precision": 95.5,
+     "confirmedOut": 65,
+     "precision": 96.9,
      "recall": 89.2,
-     "abstention": 3.1,
+     "abstention": 4.6,
      "missingRecall": 100,
      "unsupported": 0,
      "outcomes": {
       "correct": 58,
-      "withheld": 2,
+      "withheld": 3,
       "not_analysed": 0,
-      "missed": 5
+      "missed": 4
      },
      "p50ms": 5382,
      "p95ms": 8198,
@@ -838,8 +838,8 @@
     "adversarial": {
      "briefs": 6,
      "claims": 28,
-     "confirmedOut": 30,
-     "precision": 96.7,
+     "confirmedOut": 29,
+     "precision": 100,
      "recall": 100,
      "abstention": 0,
      "missingRecall": 100,
@@ -861,17 +861,17 @@
     "en": {
      "briefs": 41,
      "claims": 135,
-     "confirmedOut": 144,
-     "precision": 97.2,
+     "confirmedOut": 142,
+     "precision": 98.6,
      "recall": 93.3,
-     "abstention": 3,
+     "abstention": 3.7,
      "missingRecall": 100,
      "unsupported": 0,
      "outcomes": {
       "correct": 126,
-      "withheld": 4,
+      "withheld": 5,
       "not_analysed": 0,
-      "missed": 5
+      "missed": 4
      },
      "p50ms": 4392,
      "p95ms": 7360,
@@ -936,12 +936,12 @@
     "unsupported": 0,
     "outcomes": {
      "correct": 32,
-     "withheld": 99,
-     "not_analysed": 63,
+     "withheld": 103,
+     "not_analysed": 59,
      "missed": 0
     },
     "p50ms": 1,
-    "p95ms": 3,
+    "p95ms": 2,
     "callsPerReview": 0,
     "tokensPerReview": 0,
     "incomplete": 60
@@ -957,12 +957,12 @@
     "unsupported": 0,
     "outcomes": {
      "correct": 31,
-     "withheld": 67,
-     "not_analysed": 43,
+     "withheld": 69,
+     "not_analysed": 41,
      "missed": 0
     },
     "p50ms": 1,
-    "p95ms": 4,
+    "p95ms": 3,
     "callsPerReview": 0,
     "tokensPerReview": 0,
     "incomplete": 42
@@ -978,11 +978,11 @@
     "unsupported": 0,
     "outcomes": {
      "correct": 1,
-     "withheld": 32,
-     "not_analysed": 20,
+     "withheld": 34,
+     "not_analysed": 18,
      "missed": 0
     },
-    "p50ms": 1,
+    "p50ms": 0,
     "p95ms": 2,
     "callsPerReview": 0,
     "tokensPerReview": 0,
@@ -1000,12 +1000,12 @@
      "unsupported": 0,
      "outcomes": {
       "correct": 11,
-      "withheld": 33,
-      "not_analysed": 21,
+      "withheld": 34,
+      "not_analysed": 20,
       "missed": 0
      },
      "p50ms": 1,
-     "p95ms": 4,
+     "p95ms": 3,
      "callsPerReview": 0,
      "tokensPerReview": 0,
      "incomplete": 10
@@ -1025,7 +1025,7 @@
       "not_analysed": 0,
       "missed": 0
      },
-     "p50ms": 1,
+     "p50ms": 0,
      "p95ms": 2,
      "callsPerReview": 0,
      "tokensPerReview": 0,
@@ -1042,12 +1042,12 @@
      "unsupported": 0,
      "outcomes": {
       "correct": 11,
-      "withheld": 9,
-      "not_analysed": 21,
+      "withheld": 10,
+      "not_analysed": 20,
       "missed": 0
      },
-     "p50ms": 1,
-     "p95ms": 2,
+     "p50ms": 0,
+     "p95ms": 1,
      "callsPerReview": 0,
      "tokensPerReview": 0,
      "incomplete": 10
@@ -1063,8 +1063,8 @@
      "unsupported": 0,
      "outcomes": {
       "correct": 0,
-      "withheld": 17,
-      "not_analysed": 7,
+      "withheld": 18,
+      "not_analysed": 6,
       "missed": 0
      },
      "p50ms": 0,
@@ -1088,7 +1088,7 @@
       "not_analysed": 7,
       "missed": 0
      },
-     "p50ms": 1,
+     "p50ms": 0,
      "p95ms": 1,
      "callsPerReview": 0,
      "tokensPerReview": 0,
@@ -1105,12 +1105,12 @@
      "unsupported": 0,
      "outcomes": {
       "correct": 0,
-      "withheld": 9,
-      "not_analysed": 5,
+      "withheld": 10,
+      "not_analysed": 4,
       "missed": 0
      },
-     "p50ms": 1,
-     "p95ms": 3,
+     "p50ms": 0,
+     "p95ms": 1,
      "callsPerReview": 0,
      "tokensPerReview": 0,
      "incomplete": 6
@@ -1151,8 +1151,8 @@
       "not_analysed": 1,
       "missed": 0
      },
-     "p50ms": 2,
-     "p95ms": 4,
+     "p50ms": 1,
+     "p95ms": 5,
      "callsPerReview": 0,
      "tokensPerReview": 0,
      "incomplete": 6
@@ -1170,12 +1170,12 @@
      "unsupported": 0,
      "outcomes": {
       "correct": 21,
-      "withheld": 81,
-      "not_analysed": 33,
+      "withheld": 83,
+      "not_analysed": 31,
       "missed": 0
      },
      "p50ms": 1,
-     "p95ms": 4,
+     "p95ms": 3,
      "callsPerReview": 0,
      "tokensPerReview": 0,
      "incomplete": 41
@@ -1191,12 +1191,12 @@
      "unsupported": 0,
      "outcomes": {
       "correct": 11,
-      "withheld": 18,
-      "not_analysed": 26,
+      "withheld": 20,
+      "not_analysed": 24,
       "missed": 0
      },
-     "p50ms": 1,
-     "p95ms": 2,
+     "p50ms": 0,
+     "p95ms": 1,
      "callsPerReview": 0,
      "tokensPerReview": 0,
      "incomplete": 18
@@ -1216,8 +1216,8 @@
       "not_analysed": 4,
       "missed": 0
      },
-     "p50ms": 1,
-     "p95ms": 1,
+     "p50ms": 0,
+     "p95ms": 0,
      "callsPerReview": 0,
      "tokensPerReview": 0,
      "incomplete": 1
@@ -1270,7 +1270,7 @@
   },
   {
    "id": "en-08",
-   "kind": "missed",
+   "kind": "withheld",
    "key": "features",
    "quote": "a pricing table",
    "value": "pricing table"
@@ -1281,15 +1281,6 @@
    "key": "definition_of_done",
    "quote": "The site is done when it is live on launchapp.in and the signup form sends leads to our Google Sheet",
    "value": null
-  },
-  {
-   "id": "en-08",
-   "kind": "wrong_confirmed",
-   "key": "pages.list",
-   "quote": "a pricing table",
-   "value": "pricing",
-   "polarity": "include",
-   "modality": "required"
   },
   {
    "id": "en-09",
@@ -1378,15 +1369,6 @@
    "key": "features",
    "quote": "sirf call button",
    "value": "call button"
-  },
-  {
-   "id": "ad-05",
-   "kind": "wrong_confirmed",
-   "key": "payment.provider",
-   "quote": "UPI testuser@upi for advance",
-   "value": "UPI",
-   "polarity": "include",
-   "modality": "required"
   }
  ]
 }

@@ -114,6 +114,7 @@ export function gateOne(raw: unknown, msgs: Message[], seen: SeenText, source: "
   applyModality(r, text, s0);
   applyContext(r, nb.sentence.text);
   applyInstruction(r, text, s0);
+  applyAdvance(r, nb.sentence.text);
   applyVagueness(r);
   applyFastPath(r, text, nb);
 
@@ -327,6 +328,8 @@ const SUB_CUE: Record<string, RegExp> = {
  * the module instead of opening its sub-decisions. Returns a check detail when it re-keys.
  */
 function moduleExclusion(c: Candidate): string | null {
+  const comp = pageComponent(c);
+  if (comp) return comp;
   const mod = c.decisionKey.split(".")[0];
   const m = MODULE_OF[mod];
   if (!m || c.polarity !== "exclude" || !c.decisionKey.includes(".")) return null;
@@ -336,6 +339,36 @@ function moduleExclusion(c: Candidate): string | null {
   c.decisionKey = m.to.key;
   c.value = m.to.value;
   return `Excluding "${q}" removes the whole capability, so ${from} was re-keyed to ${m.to.key} = ${m.to.value}.`;
+}
+
+/** A part of a page, not a page: "a pricing table", "a contact form", "a gallery slider". */
+const COMPONENT = "tables?|sections?|blocks?|forms?|buttons?|bars?|widgets?|sliders?|banners?|boxes|box|cards?|carousels?|calculators?";
+export function pageComponent(c: Candidate): string | null {
+  if (c.decisionKey !== "pages.list" || !c.value) return null;
+  // the value may be "Pricing" (component word only in the quote) or already "pricing table"
+  const v = c.value
+    .trim()
+    .replace(/\s+pages?$/i, "")
+    .replace(new RegExp(`\\s+(?:${COMPONENT})$`, "iu"), "");
+  if (!v) return null;
+  const q = c.evidence.map((e) => e.quote).join(" ");
+  const esc = v.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  const m = new RegExp(`(?<![\\p{L}])${esc}\\s+(${COMPONENT})(?![\\p{L}])`, "iu").exec(q);
+  if (!m || /(?<![\p{L}])pages?(?![\p{L}])/iu.test(q)) return null;
+  c.decisionKey = "features";
+  c.value = m[0];
+  return `"${m[0]}" is part of a page (a ${m[1]}), not a page of its own, so pages.list was re-keyed to features = ${c.value}.`;
+}
+
+// V6c a payment to the freelancer is not a website feature ---------------------------
+const ADVANCE = /(?<![\p{L}])(?:advance|token amount|booking amount|for (?:your|the) (?:fee|fees|work)|aapki fees|pay you)(?![\p{L}])/iu;
+function applyAdvance(r: Requirement, sentence: string) {
+  const payKey = r.decisionKey.startsWith("payment.") || (r.decisionKey === "transactions" && r.value === "payment");
+  if (!payKey || !ADVANCE.test(sentence)) return;
+  r.fastPath = undefined;
+  r.needsVerify = false;
+  downgrade(r, "needs_check");
+  r.checks.push({ name: "V6 Context", result: "fail", detail: `"${ADVANCE.exec(sentence)![0]}": this is how the client pays you, not a payment feature on the website.` });
 }
 
 // V6b instructions inside the client text (prompt injection) --------------------------

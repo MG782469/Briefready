@@ -11,7 +11,7 @@ import { aggregate, scoreCase, systemA, systemC, type CaseScore, type Recording 
 import { ALLOWED_KEYS, BASE_DECISIONS } from "../src/lib/engine/schema";
 
 /** Floors = the measured result (eval/REPORT.md) minus a small margin; raise them, never lower them silently. */
-const FLOORS = { precision: 96, recall: 88, missingRecall: 98 };
+const FLOORS = { precision: 97, recall: 88, missingRecall: 98 };
 
 const DIR = join(__dirname, "..", "eval", "recordings");
 const load = (id: string): Recording | null => (existsSync(join(DIR, `${id}.json`)) ? JSON.parse(readFileSync(join(DIR, `${id}.json`), "utf8")) : null);

@@ -25,7 +25,7 @@ const PAGE_RE = new RegExp(`(?<![\\p{L}])(${PAGE_NAMES.map((p) => p.replace(/ /g
 const PAGE_COUNT_RE = /(?<![\p{L}\d])(\d{1,2}|one|two|three|four|five|six|seven|eight|nine|ten|ek|do|teen|char|chaar|paanch|panch)\s*-?\s*(?:pages?|page ki|pg)(?![\p{L}])/giu;
 
 const TRANSACTION_RE: { re: RegExp; value: string }[] = [
-  { re: /(?<![\p{L}])(order(?:s|ing)?(?: online)?|online order(?:s|ing)?|buy|cart|checkout|khareed\w*|delivery)(?![\p{L}])/giu, value: "ordering" },
+  { re: /(?<![\p{L}])(order(?:s|ing)?(?: online)?|online order(?:s|ing)?|online (?:store|shop|dukaan)|e-?commerce|buy|cart|checkout|khareed\w*|delivery)(?![\p{L}])/giu, value: "ordering" },
   { re: /(?<![\p{L}])(online payments?|payments? gateway|payment gateway|pay online|payments?|upi payments?|razorpay|paytm)(?![\p{L}])/giu, value: "payment" },
   { re: /(?<![\p{L}])(book(?:ing|ings)?(?: online)?|appointments?|reservations?|slots?)(?![\p{L}])/giu, value: "booking" },
 ];

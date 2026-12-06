@@ -7,10 +7,10 @@
 [![CI](https://github.com/MG782469/Briefready/actions/workflows/ci.yml/badge.svg)](https://github.com/MG782469/Briefready/actions/workflows/ci.yml)
 ![Next.js 15](https://img.shields.io/badge/Next.js-15-black?logo=nextdotjs)
 ![TypeScript](https://img.shields.io/badge/TypeScript-strict-3178c6?logo=typescript&logoColor=white)
-![Tests](https://img.shields.io/badge/tests-75%20unit%20%C2%B7%2012%20E2E-16a34a)
+![Tests](https://img.shields.io/badge/tests-80%20unit%20%C2%B7%2012%20E2E-16a34a)
 ![Gemini](https://img.shields.io/badge/AI-Gemini%203.1%20Flash--Lite-4285f4?logo=googlegemini&logoColor=white)
 
-**[Live demo](https://briefready-theta-rosy.vercel.app)** · **[Benchmark (/diagnostics)](https://briefready-theta-rosy.vercel.app/diagnostics)** · **[Submission write-up](docs/SUBMISSION.md)**
+**[Live demo](https://briefready-theta-rosy.vercel.app)** · **[Benchmark (/diagnostics)](https://briefready-theta-rosy.vercel.app/diagnostics)** · **[Submission write-up](docs/SUBMISSION.md)** · **[Demo script](docs/DEMO.md)**
 
 CodeAstra India 2026 · Round 2 · Team InnoVerse (Manas Girdhar)
 
@@ -58,15 +58,15 @@ You then get a **readiness verdict**, an **editable brief** and **at most 7 rank
 | System | Confirmed precision | Explicit recall | Abstention | Missing recall | Unsupported claims |
 |---|---:|---:|---:|---:|---:|
 | A · plain LLM extraction | 82.5% | 92.8% | 0% | n/a | 1 |
-| B · + exact-quote check | 83.3% | 93.8% | 0% | n/a | 0 |
-| **C · BriefReady (full Evidence Gate)** | **97.5%** | **92.3%** | **2.6%** | **100%** | **0** |
+| B · + exact-quote check | 83.7% | 94.3% | 0% | n/a | 0 |
+| **C · BriefReady (full Evidence Gate)** | **98.5%** | **92.3%** | **3.1%** | **100%** | **0** |
 | R · rules only, no AI | 100% | 16.5% | 83.5% | 0%* | 0 |
 
 <sub>*By design: rules-only mode says "Not analysed", never "Missing".</sub>
 
-- The Gate cuts wrong "Confirmed" items from **17.5% to 2.5%**, and recall drops by only 0.5 points.
+- The Gate cuts wrong "Confirmed" items from **17.5% to 1.5%**, and recall drops by only 0.5 points.
 - **Latency:** p50 4.1 s, p95 6.6 s. **AI calls per review:** 1.9 (hard cap 3). **Fallback rate:** 1.6%.
-- **Honest gaps:** on the 18 held-out briefs, never used for tuning, precision is 94.0% and recall 83.0%, so the 98% target is not met there. All 60 labels were drafted with AI help and are not yet human-reviewed. Every remaining error is listed at `/diagnostics`.
+- **Honest gaps:** on the 18 held-out briefs, never used for tuning, precision is 94.0% and recall 83.0%, so the 98% target is not met there. Example of an error the Gate cannot catch: *"about 50 products"* filed as a feature instead of catalogue size. The quote is exact, but the meaning is wrong. All 60 labels were drafted with AI help and are not yet human-reviewed. Every remaining error is listed at `/diagnostics`.
 
 ## How it works
 
@@ -131,7 +131,7 @@ No key? It still works: the four samples replay recorded output and any other te
 
 | Command | What it does |
 |---|---|
-| `npm test` | 75 tests: unit, property-based, metamorphic, fault injection, lifecycle, golden-set replay |
+| `npm test` | 80 tests: unit, property-based, metamorphic, fault injection, lifecycle, golden-set replay |
 | `npm run eval` | Benchmark + ablation → `eval/REPORT.md` and `/diagnostics` |
 | `npm run eval:record` | Re-record live model output (needs a key and the dev server) |
 | `npm run test:e2e` | Playwright: paste → review → edit → reply → export, on desktop and Pixel 7 |
@@ -147,10 +147,10 @@ Every push runs type-check, lint, all tests, the benchmark replay, the productio
 | **Metamorphic** | Three wordings of "3 pages, Rs 15,000" give the same result; "15k", "three", "25 hazaar" normalise; a currency or year is never invented |
 | **Fault injection** (MSW on the real Gemini adapter) | 429, 5xx, invalid JSON, empty output, hanging provider, missing model, failed verification, user cancel |
 | **Lifecycle** | Timeouts, cancels, and a late response for an older revision never overwrite newer state |
-| **Golden set** | Quality floors (precision ≥ 96%, recall ≥ 88%, Missing recall ≥ 98%, zero unsupported claims) fail the build if they regress |
+| **Golden set** | Quality floors (precision ≥ 97%, recall ≥ 88%, Missing recall ≥ 98%, zero unsupported claims) fail the build if they regress |
 | **E2E** (Playwright) | The full scored workflow, including the conflict on reply and the `.md` export |
 
-The benchmark found three real bugs before submission, each now covered by a regression test: a prompt injection that confirmed a fake budget, duplicate records from the recovery pass, and "No blog" filed under the wrong key.
+The benchmark found five real bugs before submission, each now covered by a regression test: a prompt injection that confirmed a fake budget, duplicate records from the recovery pass, "No blog" filed under the wrong key, *"a pricing table"* confirmed as a Pricing **page**, and a UPI ID *"for advance"* (how the client pays the freelancer) confirmed as the website's payment provider.
 
 **Observability:** one structured JSON log line per review (ids, versions, stage timings, calls, tokens, Gate rejections, fallback category), never the text. `/diagnostics` shows live p50/p95, calls per review and fallback rate.
 
@@ -186,7 +186,7 @@ e2e/                   Playwright flow tests
 <summary><b>Disclosures (CodeAstra rules 6 and 7)</b></summary>
 
 - **AI coding assistant:** Claude Code (Anthropic, Claude Opus models) helped write code, tests and documentation during the build window. The author reviewed and ran every change. In Round 1, AI assistants (Claude, ChatGPT) helped with research summaries, drafting the plan and design review.
-- **Golden set:** the 60 inputs and their first-pass labels were drafted with AI help against the status contract in this repo. Human review is tracked per case (`reviewed` in `eval/golden.ts`), and `/diagnostics` shows how many cases have been reviewed (currently 0 of 60).
+- **Golden set:** the 60 inputs and their first-pass labels were drafted with AI help against the status contract in this repo. Human review is tracked per case (`reviewed` in `eval/golden.ts`), and `/diagnostics` shows how many cases have been reviewed (currently 0 of 60). Review sheets: [`docs/review/`](docs/review/HELDOUT_REVIEW.md), regenerated with `npm run review:sheet`.
 - **Runtime model:** Google Gemini through the Gemini API (default `gemini-3.1-flash-lite`, with a fallback chain). The Groq, OpenAI and Anthropic adapters stay off unless their key is set.
 - **Starter template:** `create-next-app`. No UI kit; the icons are hand-written SVG paths in Lucide style.
 - **Libraries (licence):** next, react, react-dom, zod, server-only, tailwindcss, eslint (MIT); typescript, @playwright/test (Apache-2.0); vitest, fast-check, msw, tsx (MIT).
