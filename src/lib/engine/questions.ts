@@ -22,6 +22,8 @@ export function buildQuestions(decisions: DecisionView[], reqs: Requirement[]): 
   const owners = open.filter((d) => OWNER_KEYS.includes(d.key));
   for (const d of open) {
     if (OWNER_KEYS.includes(d.key)) continue;
+    // the client already said what changed: the freelancer applies it in one click, nothing to ask
+    if (d.reason === "update") continue;
     const def = DECISION_BY_KEY[d.key];
     if (!def) continue;
     const vague = quoteOf(d, reqs);

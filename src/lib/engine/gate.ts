@@ -506,7 +506,7 @@ function applyFastPath(r: Requirement, text: string, nb: ReturnType<typeof neigh
 }
 
 // Dedupe identical records (same decision, value, polarity) -----------------------
-function normValue(v: string | null): string {
+export function normValue(v: string | null): string {
   if (v === null) return "";
   const n = valueToNumber(v);
   if (n !== null && /\d/.test(v)) return String(n);
@@ -555,6 +555,7 @@ export function resolveConflicts(reqs: Requirement[]) {
 }
 
 function markConflict(r: Requirement, detail: string) {
+  if (!r.conflicted) r.beforeConflict = { status: r.status, reason: r.reason, needsVerify: r.needsVerify };
   r.conflicted = true;
   r.status = "unclear";
   r.reason = "conflict";

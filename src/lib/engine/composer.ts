@@ -5,6 +5,7 @@
  * else that is applicable and unsettled is rendered "To be confirmed". Provenance is kept
  * on every item, so user edits are never presented as the client's words.
  */
+import { normValue } from "./gate";
 import { DECISION_BY_KEY, META_KEYS, decisionOf } from "./schema";
 import type { Analysis, DecisionView, Reason, Requirement } from "./types";
 
@@ -12,6 +13,13 @@ export type Section = "deliverables" | "decide" | "out" | "tbc";
 
 export interface BriefItem {
   id: string;
+  /**
+   * Stable across re-analysis (record ids are renumbered on every review): used to keep the
+   * freelancer's edits after a client reply and to diff brief versions.
+   */
+  key?: string;
+  /** One slot per single-valued decision ("5 pages" and "3 pages" share it), one per set member. */
+  slot?: string;
   section: Section;
   text: string;
   provenance: "client" | "user_added" | "user_attested" | "open";
@@ -25,6 +33,8 @@ export interface BriefItem {
   done?: boolean;
   /** open item that blocks quoting (critical decision group) */
   critical?: boolean;
+  /** an applied client update: the earlier answer this item replaced (kept as history) */
+  replaces?: { text: string; quote: string; messageId: string; cue: string };
 }
 
 export interface BriefQuestion {
@@ -41,6 +51,8 @@ export interface Brief {
   items: BriefItem[];
   questions: BriefQuestion[];
   notes: string;
+  /** keys of client / open items the freelancer deleted, so a re-check does not bring them back */
+  removed?: string[];
 }
 
 export const SECTION_TITLE: Record<Section, string> = {
@@ -124,6 +136,8 @@ export function reasonText(reason: Reason | undefined, term?: string, note?: str
       return "depends on a condition";
     case "conflict":
       return "the client gave different answers";
+    case "update":
+      return note ? `the client changed it (${note}); apply the update in Review` : "the client changed it; apply the update in Review";
     case "partial":
       return note ?? "only partly stated";
     case "past_context":
@@ -145,13 +159,17 @@ export function composeBrief(a: Analysis): Brief {
   const usable = a.requirements.filter(
     (r) => r.provenance === "client" && r.status === "confirmed" && r.active && r.context === "current" && !r.conflicted && !META_KEYS.includes(r.decisionKey as (typeof META_KEYS)[number]),
   );
+  const isSet = (key: string) => key !== "pages.count" && DECISION_BY_KEY[decisionOf(key)]?.valueType === "set";
   for (const r of usable) {
     let section: Section;
     if (r.modality === "preferred" || r.modality === "optional" || r.modality === "conditional" || r.modality === "unknown") section = "decide";
     else if (r.polarity === "include") section = "deliverables";
     else section = "out";
+    const u = r.appliedUpdate ? a.updates?.find((x) => x.id === r.appliedUpdate) : undefined;
     items.push({
       id: `b-${r.id}`,
+      key: `c:${r.decisionKey}:${normValue(r.value)}:${r.polarity}:${r.modality}`,
+      slot: isSet(r.decisionKey) ? `c:${r.decisionKey}:${normValue(r.value)}` : `c:${r.decisionKey}`,
       section,
       text: describe(r),
       provenance: "client",
@@ -159,6 +177,7 @@ export function composeBrief(a: Analysis): Brief {
       messageId: r.evidence[0].messageId,
       reqId: r.id,
       decisionKey: decisionOf(r.decisionKey),
+      replaces: u ? { text: u.from.text, quote: u.from.quote.text, messageId: u.from.quote.messageId, cue: u.cue.text } : undefined,
     });
   }
   const open = a.decisions
@@ -168,6 +187,8 @@ export function composeBrief(a: Analysis): Brief {
     const term = d.records.map((id) => byId.get(id)?.vagueTerm).find(Boolean);
     items.push({
       id: `t-${d.key}`,
+      key: `t:${d.key}`,
+      slot: `t:${d.key}`,
       section: "tbc",
       text: `${d.label} — ${reasonText(d.reason, term, d.note)}`,
       provenance: "open",
@@ -190,7 +211,10 @@ export function composeBrief(a: Analysis): Brief {
 }
 
 export function provenanceTag(i: BriefItem): string {
-  if (i.provenance === "client") return i.edited ? `client said: "${i.quote}" — wording edited by you` : `client: "${i.quote}"`;
+  if (i.provenance === "client") {
+    const base = i.edited ? `client said: "${i.quote}" (${i.messageId ?? "m1"}) — wording edited by you` : `client: "${i.quote}"${i.messageId && i.messageId !== "m1" ? ` (${i.messageId})` : ""}`;
+    return i.replaces ? `${base} — client update ("${i.replaces.cue}") applied by you; replaces ${i.replaces.messageId}: "${i.replaces.quote}"` : base;
+  }
   if (i.provenance === "user_added") return "added by you";
   if (i.provenance === "user_attested") return `confirmed by you (${i.attestation?.how ?? "note"}, ${i.attestation?.date ?? ""}${i.attestation?.note ? `: ${i.attestation.note}` : ""}) — not in the client's messages`;
   return "open";

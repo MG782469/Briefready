@@ -6,7 +6,8 @@
 
 export type VagueCategory = "time" | "quality" | "size" | "budget";
 
-const w = (s: string) => `(?<![\\p{L}\\p{N}])(?:${s})(?![\\p{L}\\p{N}])`;
+// \p{M}: Indic vowel signs and viramas are marks, not letters, so "कम" must not match inside "कमी"
+const w = (s: string) => `(?<![\\p{L}\\p{M}\\p{N}])(?:${s})(?![\\p{L}\\p{M}\\p{N}])`;
 
 function build(list: string[]): RegExp {
   // longest phrase first, so "thoda kam" wins over "kam"
@@ -227,7 +228,98 @@ export const PAST = build([
 
 export const EXAMPLE = build(["for example", "e\\.g\\.?", "such as", "for instance", "udaharan ke liye", "jaise ki"]);
 
-export const SUPERSEDE = build(["actually", "instead", "change (?:it )?to", "make it", "update", "ab", "uski jagah", "badal do"]);
+/**
+ * Explicit change cues (Reply Loop 2.0). They are only ever read in a LATER client message, in the
+ * sentence that states a value different from an earlier one: "Actually make it 3 pages",
+ * "budget 20k kar do", "gallery ki jagah testimonials", "Sorry, budget is Rs 25,000".
+ * Without one, two different answers stay a conflict and the client is asked which is final.
+ */
+export const CHANGE_CUE = build([
+  // English
+  "actually",
+  "instead",
+  "instead of",
+  "rather",
+  "rather than",
+  "change (?:it |that |this |the \\w+ )?to",
+  "changed? (?:my|our) minds?",
+  "make it",
+  "make that",
+  "make them",
+  "make the \\w+",
+  "let'?s (?:do|go with|make it|keep)",
+  "go with",
+  "switch to",
+  "scratch that",
+  "on second thought",
+  "correction",
+  "sorry",
+  "i meant",
+  "we meant",
+  "(?:one|small|a|quick|ek|chhota sa) change",
+  "update",
+  "updated",
+  "revised?",
+  "now (?:make|change|we need|i need|it should|we want|i want|keep)",
+  "final",
+  "finally",
+  "confirmed",
+  "replace",
+  "remove",
+  "drop",
+  "skip",
+  "cancel",
+  "no longer",
+  "not anymore",
+  "any ?more",
+  "no,",
+  // Hinglish (Roman)
+  "ab",
+  "abhi",
+  "uski jagah",
+  "iski jagah",
+  "ki jagah",
+  "ke jagah",
+  "ke bajaye",
+  "ke bajay",
+  "badal do",
+  "badal de",
+  "badal dijiye",
+  "badalna",
+  "change kar(?:o| do| dijiye| dena)?",
+  "kar do",
+  "kardo",
+  "kar dena",
+  "kar dijiye",
+  "kar dijie",
+  "rehne do",
+  "rahne do",
+  "hata do",
+  "hata de",
+  "hata dijiye",
+  "hatao",
+  "nikal do",
+  "mat rakho",
+  "mat rakhna",
+  "pakka",
+  "fix kar",
+  "galti se",
+  "nahi,",
+  "nahin,",
+  "nhi,",
+  // Devanagari
+  "की जगह",
+  "के बजाय",
+  "बदल दो",
+  "बदल दीजिए",
+  "अब",
+  "हटा दो",
+  "हटा दीजिए",
+  "रहने दो",
+  "कर दो",
+  "कर दीजिए",
+  "नहीं,",
+]);
 
 /** "only / just / bas / sirf" marks a list as complete. */
 export const COMPLETE_LIST = build(["only", "just", "bas", "sirf", "that'?s all", "itna hi", "itne hi", "keval"]);

@@ -4,7 +4,8 @@ import { z } from "zod";
 export const VERSIONS = {
   schema: "website-1.0",
   prompt: "extract-v2",
-  gate: "gate-2.0-r2",
+  gate: "gate-2.1-r3",
+  ledger: "ledger-1.0",
 } as const;
 
 export const ModalitySchema = z.enum(["required", "preferred", "optional", "conditional", "unknown"]);
@@ -29,6 +30,7 @@ export type Reason =
   | "example"
   | "needs_check"
   | "partial"
+  | "update"
   | "not_mentioned";
 
 export type Provenance = "client" | "user_added" | "user_attested";
@@ -94,8 +96,42 @@ export interface Requirement {
   forceVerify?: boolean;
   verified?: boolean;
   conflicted?: boolean;
+  /** What the record was before V7 marked it conflicted (Reply Loop 2.0 uses it to decide if an update may be applied). */
+  beforeConflict?: { status: Status; reason?: Reason; needsVerify: boolean };
+  /** Id of the client update this newer record proposes (never applied without the freelancer's click). */
+  pendingUpdate?: string;
+  /** Set when an applied update replaced this record: the id of the record that replaced it. */
+  supersededBy?: string;
+  /** Set on the newer record once the freelancer applied the update. */
+  appliedUpdate?: string;
   active: boolean;
   revision: number;
+}
+
+/**
+ * Reply Loop 2.0: a later client message changed an earlier answer AND said so explicitly
+ * ("actually", "make it", "uski jagah", "hata do", a negation of an earlier request). The update is
+ * only proposed: the brief keeps both answers open until the freelancer applies it in one click.
+ */
+export interface UpdateProposal {
+  id: string;
+  /** decision the update belongs to (pages.count -> pages.list) */
+  decisionKey: string;
+  /** the record key that changed (pages.count, budget, pages.list ...) */
+  recordKey: string;
+  kind: "replace" | "remove" | "reinclude";
+  /** for set decisions: the member that changed ("gallery", "booking") */
+  member?: string;
+  from: { text: string; quote: Span; reqIds: string[] };
+  to: { text: string; quote: Span; reqIds: string[] };
+  /** the explicit change cue in the newer message */
+  cue: { text: string; messageId: string; start: number; end: number };
+  /** every value this decision took, oldest first */
+  chain: { messageId: string; text: string }[];
+  /** the newer answer passed the whole Gate (V1-V8 plus V9 or a tested fast path) */
+  applicable: boolean;
+  blockedReason?: string;
+  applied?: boolean;
 }
 
 export interface GapCard {
@@ -174,6 +210,8 @@ export interface Analysis {
   readiness: Readiness;
   questions: Question[];
   gaps: GapCard[];
+  /** client updates detected across messages (Reply Loop 2.0); empty for a single message */
+  updates: UpdateProposal[];
   projectType: string | null;
   business: string | null;
   meta: AnalysisMeta;
