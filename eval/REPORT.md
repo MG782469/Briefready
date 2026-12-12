@@ -1,6 +1,6 @@
 # BriefReady benchmark report
 
-Generated 2026-12-12 15:03 UTC · website-1.0 · extract-v2 · gate-2.1-r3
+Generated 2026-12-12 15:25 UTC · website-1.0 · extract-v2 · gate-2.1-r3
 
 Dataset: 60 briefs, 194 gold-eligible claims, 18 held out. Recorded live: 60 briefs (2026-12-06T05:18 to 2026-12-06T05:31 UTC). Models answering: gemini-3.1-flash-lite (112 calls).
 
@@ -15,7 +15,7 @@ Definitions (plan 14.2): **Precision** = correct Confirmed outputs / all Confirm
 | A · plain LLM extraction | 60 | 194 | 246 | 82.5% | 92.8% | 0% | n/a | 1 |
 | B · + v1 Gate (exact span, binding) | 60 | 194 | 246 | 83.7% | 94.3% | 0% | n/a | 0 |
 | C · + Gate 2.0 (full system) | 60 | 194 | 199 | 98.5% | 92.3% | 3.1% | 100% | 0 |
-| R · rules-only (no AI) (all 60) | 60 | 194 | 33 | 100% | 16.5% | 83.5% | 0% | 0 |
+| R · rules-only (no AI) (all 60) | 60 | 194 | 36 | 100% | 18% | 82% | 0% | 0 |
 
 A and B have no decision map, so Missing recall does not apply to them. All three AI systems read the same recorded model output; only the checks differ.
 
@@ -90,12 +90,12 @@ Dataset: 20 multi-message threads (eval/threads.ts), 14 labelled client updates,
 |---|---|---|---|---|---|---|---|---|---|
 | C · full system (recorded threads) | 4 | 4 | 4 | 100% | 100% | 0 | 1 | 3 | 0 of 0 |
 | C · held-out | 1 | 1 | 1 | 100% | 100% | 0 | 0 | 1 | 0 of 0 |
-| R · rules-only (all threads) | 20 | 14 | 7 | 100% | 50% | 0 | 3 | 4 | 6 of 6 |
-| R · held-out | 6 | 4 | 2 | 100% | 50% | 0 | 1 | 1 | 2 of 2 |
+| R · rules-only (all threads) | 20 | 14 | 9 | 100% | 64.3% | 0 | 4 | 5 | 6 of 6 |
+| R · held-out | 6 | 4 | 3 | 100% | 75% | 0 | 1 | 2 | 2 of 2 |
 
 Blocked on C: the recorded threads th-01..th-04 replay recordings made in Round 2, before a pending update's new quote joined the verification batch. The replay has no verdict for that quote, so the proposal is shown but cannot be applied. Re-recording them with a key removes this; until then it is reported as measured.
 
-Rules-only by language: en 100% / 57.1%, hinglish 100% / 60%, hi n/a / 0% (precision / recall).
+Rules-only by language: en 100% / 57.1%, hinglish 100% / 60%, hi 100% / 100% (precision / recall).
 
 | Thread | System | Kind | Decision | Detail |
 |---|---|---|---|---|
@@ -103,8 +103,6 @@ Rules-only by language: en 100% / 57.1%, hinglish 100% / 60%, hi n/a / 0% (preci
 | th-07 | R | missed | transactions\|features\|payment | remove /pay/ |
 | th-09 | R | missed | design.style | replace /light/ |
 | th-10 | R | missed | transactions\|features\|payment | remove /pay\|razorpay/ |
-| th-11 | R | missed | pages.count | replace /\b4\b\|४/ |
-| th-12 | R | missed | budget | replace /18/ |
 | th-14 | R | missed | features\|pages.list\|blog | reinclude /blog/ |
 
 Scope: 60 briefs are a workable test, not proof of general reliability (plan 14.2).

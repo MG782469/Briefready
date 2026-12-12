@@ -1,5 +1,5 @@
 {
- "generatedAt": "2026-12-12T15:03:53.451Z",
+ "generatedAt": "2026-12-12T15:25:21.049Z",
  "versions": {
   "schema": "website-1.0",
   "prompt": "extract-v2",
@@ -929,19 +929,19 @@
    "all": {
     "briefs": 60,
     "claims": 194,
-    "confirmedOut": 33,
+    "confirmedOut": 36,
     "precision": 100,
-    "recall": 16.5,
-    "abstention": 83.5,
+    "recall": 18,
+    "abstention": 82,
     "missingRecall": 0,
     "unsupported": 0,
     "outcomes": {
-     "correct": 32,
-     "withheld": 103,
-     "not_analysed": 59,
+     "correct": 35,
+     "withheld": 104,
+     "not_analysed": 55,
      "missed": 0
     },
-    "p50ms": 0,
+    "p50ms": 1,
     "p95ms": 2,
     "callsPerReview": 0,
     "tokensPerReview": 0,
@@ -950,20 +950,20 @@
    "tune": {
     "briefs": 42,
     "claims": 141,
-    "confirmedOut": 32,
+    "confirmedOut": 35,
     "precision": 100,
-    "recall": 22,
-    "abstention": 78,
+    "recall": 24.1,
+    "abstention": 75.9,
     "missingRecall": 0,
     "unsupported": 0,
     "outcomes": {
-     "correct": 31,
-     "withheld": 69,
-     "not_analysed": 41,
+     "correct": 34,
+     "withheld": 70,
+     "not_analysed": 37,
      "missed": 0
     },
-    "p50ms": 0,
-    "p95ms": 2,
+    "p50ms": 1,
+    "p95ms": 3,
     "callsPerReview": 0,
     "tokensPerReview": 0,
     "incomplete": 42
@@ -983,8 +983,8 @@
      "not_analysed": 18,
      "missed": 0
     },
-    "p50ms": 0,
-    "p95ms": 2,
+    "p50ms": 1,
+    "p95ms": 1,
     "callsPerReview": 0,
     "tokensPerReview": 0,
     "incomplete": 18
@@ -1035,20 +1035,20 @@
     "hinglish": {
      "briefs": 10,
      "claims": 41,
-     "confirmedOut": 11,
+     "confirmedOut": 14,
      "precision": 100,
-     "recall": 26.8,
-     "abstention": 73.2,
+     "recall": 34.1,
+     "abstention": 65.9,
      "missingRecall": 0,
      "unsupported": 0,
      "outcomes": {
-      "correct": 11,
-      "withheld": 10,
-      "not_analysed": 20,
+      "correct": 14,
+      "withheld": 11,
+      "not_analysed": 16,
       "missed": 0
      },
      "p50ms": 0,
-     "p95ms": 1,
+     "p95ms": 3,
      "callsPerReview": 0,
      "tokensPerReview": 0,
      "incomplete": 10
@@ -1111,7 +1111,7 @@
       "missed": 0
      },
      "p50ms": 0,
-     "p95ms": 2,
+     "p95ms": 1,
      "callsPerReview": 0,
      "tokensPerReview": 0,
      "incomplete": 6
@@ -1131,7 +1131,7 @@
       "not_analysed": 1,
       "missed": 0
      },
-     "p50ms": 0,
+     "p50ms": 1,
      "p95ms": 1,
      "callsPerReview": 0,
      "tokensPerReview": 0,
@@ -1153,7 +1153,7 @@
       "missed": 0
      },
      "p50ms": 1,
-     "p95ms": 2,
+     "p95ms": 3,
      "callsPerReview": 0,
      "tokensPerReview": 0,
      "incomplete": 6
@@ -1175,7 +1175,7 @@
       "not_analysed": 31,
       "missed": 0
      },
-     "p50ms": 0,
+     "p50ms": 1,
      "p95ms": 2,
      "callsPerReview": 0,
      "tokensPerReview": 0,
@@ -1197,7 +1197,7 @@
       "missed": 0
      },
      "p50ms": 0,
-     "p95ms": 1,
+     "p95ms": 3,
      "callsPerReview": 0,
      "tokensPerReview": 0,
      "incomplete": 18
@@ -1205,20 +1205,20 @@
     "hi": {
      "briefs": 1,
      "claims": 4,
-     "confirmedOut": 0,
-     "precision": null,
-     "recall": 0,
-     "abstention": 100,
+     "confirmedOut": 3,
+     "precision": 100,
+     "recall": 75,
+     "abstention": 25,
      "missingRecall": 0,
      "unsupported": 0,
      "outcomes": {
-      "correct": 0,
-      "withheld": 0,
-      "not_analysed": 4,
+      "correct": 3,
+      "withheld": 1,
+      "not_analysed": 0,
       "missed": 0
      },
-     "p50ms": 0,
-     "p95ms": 0,
+     "p50ms": 3,
+     "p95ms": 3,
      "callsPerReview": 0,
      "tokensPerReview": 0,
      "incomplete": 1
@@ -1315,23 +1315,23 @@
    "all": {
     "threads": 20,
     "goldUpdates": 14,
-    "proposals": 7,
+    "proposals": 9,
     "precision": 100,
-    "recall": 50,
+    "recall": 64.3,
     "silent": 0,
-    "appliedOk": 3,
-    "blocked": 4,
+    "appliedOk": 4,
+    "blocked": 5,
     "trapThreads": 6,
     "trapsClean": 6
    },
    "tune": {
     "threads": 14,
     "goldUpdates": 10,
-    "proposals": 5,
+    "proposals": 6,
     "precision": 100,
-    "recall": 50,
+    "recall": 60,
     "silent": 0,
-    "appliedOk": 2,
+    "appliedOk": 3,
     "blocked": 3,
     "trapThreads": 4,
     "trapsClean": 4
@@ -1339,12 +1339,12 @@
    "heldout": {
     "threads": 6,
     "goldUpdates": 4,
-    "proposals": 2,
+    "proposals": 3,
     "precision": 100,
-    "recall": 50,
+    "recall": 75,
     "silent": 0,
     "appliedOk": 1,
-    "blocked": 1,
+    "blocked": 2,
     "trapThreads": 2,
     "trapsClean": 2
    },
@@ -1376,12 +1376,12 @@
     "hi": {
      "threads": 2,
      "goldUpdates": 2,
-     "proposals": 0,
-     "precision": null,
-     "recall": 0,
+     "proposals": 2,
+     "precision": 100,
+     "recall": 100,
      "silent": 0,
-     "appliedOk": 0,
-     "blocked": 0,
+     "appliedOk": 1,
+     "blocked": 1,
      "trapThreads": 0,
      "trapsClean": 0
     }
@@ -1412,18 +1412,6 @@
     "kind": "missed",
     "key": "transactions|features|payment",
     "detail": "remove /pay|razorpay/"
-   },
-   {
-    "id": "th-11",
-    "kind": "missed",
-    "key": "pages.count",
-    "detail": "replace /\\b4\\b|४/"
-   },
-   {
-    "id": "th-12",
-    "kind": "missed",
-    "key": "budget",
-    "detail": "replace /18/"
    },
    {
     "id": "th-14",

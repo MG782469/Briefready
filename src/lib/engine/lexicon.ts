@@ -7,7 +7,18 @@
 export type VagueCategory = "time" | "quality" | "size" | "budget";
 
 // \p{M}: Indic vowel signs and viramas are marks, not letters, so "कम" must not match inside "कमी"
-const w = (s: string) => `(?<![\\p{L}\\p{M}\\p{N}])(?:${s})(?![\\p{L}\\p{M}\\p{N}])`;
+/**
+ * Devanagari letters with a nukta can be typed precomposed (ज़ U+095B) or as letter + nukta (ज + ़),
+ * and many people skip the nukta. Every lexicon entry accepts all three spellings.
+ */
+const NUKTA: Record<string, string> = { "\u0958": "क", "\u0959": "ख", "\u095A": "ग", "\u095B": "ज", "\u095C": "ड", "\u095D": "ढ", "\u095E": "फ", "\u095F": "य" };
+const nuktaFlex = (s: string) =>
+  s.replace(/([\u0958-\u095F])|([कखगजडढफय])\u093C/g, (_, pre: string | undefined, base: string | undefined) => {
+    const b = pre ? NUKTA[pre] : base!;
+    const p = Object.keys(NUKTA).find((k) => NUKTA[k] === b)!;
+    return `(?:${p}|${b}\u093C?)`;
+  });
+const w = (s: string) => `(?<![\\p{L}\\p{M}\\p{N}])(?:${nuktaFlex(s)})(?![\\p{L}\\p{M}\\p{N}])`;
 
 function build(list: string[]): RegExp {
   // longest phrase first, so "thoda kam" wins over "kam"
@@ -33,6 +44,18 @@ export const VAGUE: Record<VagueCategory, { re: RegExp; decision: string[]; read
       "kuch din mein",
       "जल्दी",
       "तुरंत",
+      "जल्दी से जल्दी",
+      "जितनी जल्दी हो सके",
+      "जल्द से जल्द",
+      "लवकर",
+      "लवकरात लवकर",
+      "तातडीने",
+      "ताबडतोब",
+      "சீக்கிரம்",
+      "விரைவில்",
+      "உடனே",
+      "அவசரம்",
+      "சீக்கிரமா",
     ]),
     decision: ["deadline"],
     readings: ["a few days", "1-3 weeks", "before a specific event"],
@@ -63,6 +86,23 @@ export const VAGUE: Record<VagueCategory, { re: RegExp; decision: string[]; read
       "zabardast",
       "बढ़िया",
       "सुंदर",
+      "अच्छा सा",
+      "अच्छी सी",
+      "शानदार",
+      "मॉडर्न",
+      "प्रोफेशनल",
+      "आकर्षक",
+      "छान",
+      "भारी",
+      "मस्त",
+      "सुरेख",
+      "அழகான",
+      "அழகா",
+      "நல்ல",
+      "அருமையான",
+      "மாடர்ன்",
+      "ஸ்டைலான",
+      "கவர்ச்சியான",
     ]),
     decision: ["design.style"],
     readings: ["minimal and plain", "bold and animated", "like a competitor's site"],
@@ -85,6 +125,24 @@ export const VAGUE: Record<VagueCategory, { re: RegExp; decision: string[]; read
       "sab kuch",
       "सब कुछ",
       "छोटा",
+      "सिंपल",
+      "साधारण",
+      "बेसिक",
+      "छोटी सी",
+      "छोटा सा",
+      "साधी",
+      "साधं",
+      "साधीशी",
+      "छोटीशी",
+      "सगळं",
+      "सगळे",
+      "सर्व काही",
+      "சிம்பிள்",
+      "சின்ன",
+      "சிறிய",
+      "எளிமையான",
+      "எல்லாம்",
+      "பேசிக்",
     ]),
     decision: ["features", "pages.list"],
     readings: ["1 page", "3-5 pages", "few pages but custom features"],
@@ -116,6 +174,19 @@ export const VAGUE: Record<VagueCategory, { re: RegExp; decision: string[]; read
       "zyada nahi",
       "कम",
       "सस्ता",
+      "सस्ती",
+      "कम बजट",
+      "ज़्यादा महंगा नहीं",
+      "स्वस्त",
+      "कमी",
+      "कमी बजेट",
+      "परवडणारी",
+      "परवडणारे",
+      "குறைந்த",
+      "கம்மி",
+      "மலிவான",
+      "மலிவு",
+      "குறைவான",
     ]),
     decision: ["budget"],
     readings: ["under ₹5k", "₹5k-20k", "flexible"],
@@ -123,7 +194,7 @@ export const VAGUE: Record<VagueCategory, { re: RegExp; decision: string[]; read
   },
 };
 
-export const COMPARISON = /(?<!would |i |we |'d |you )(?<![\p{L}])(?:like|similar to|in the style of)\s+(?!to\b|this\b|that\b|it\b)((?:the |a |an |my |our )?[\p{L}\p{N}.'-]+)|([\p{L}\p{N}.'-]+)\s+(?:jaisa|jaisi|jaise|ki tarah|जैसा|जैसी)/giu;
+export const COMPARISON = /(?<!would |i |we |'d |you )(?<![\p{L}])(?:like|similar to|in the style of)\s+(?!to\b|this\b|that\b|it\b)((?:the |a |an |my |our )?[\p{L}\p{N}.'-]+)|([\p{L}\p{M}\p{N}.'-]+)\s+(?:jaisa|jaisi|jaise|ki tarah|जैसा|जैसी|जैसे|की तरह|सारखी|सारखा|सारखे|प्रमाणे|மாதிரி|போல)(?![\p{L}\p{M}])/giu;
 
 export const NEGATION = new RegExp(
   [
@@ -143,9 +214,30 @@ export const NEGATION = new RegExp(
     w("mat"),
     w("bina"),
     `${w("na")}(?=\\s+(?:chahiye|ho|rakh|kar|de|lag|daal|dal))`,
-    "नहीं",
-    "मत",
-    "बिना",
+    // Hindi
+    w("नहीं"),
+    w("नही"),
+    w("मत"),
+    w("बिना"),
+    // Marathi
+    w("नको"),
+    w("नकोय"),
+    w("नकोत"),
+    w("नाही"),
+    w("नाहीत"),
+    w("नये"),
+    w("नसावा"),
+    w("नसावी"),
+    w("नसावे"),
+    "शिवाय(?![\\p{L}\\p{M}])",
+    // Tamil
+    w("வேண்டாம்"),
+    w("வேணாம்"),
+    w("இல்லை"),
+    w("இல்லாமல்"),
+    w("கூடாது"),
+    w("தேவையில்லை"),
+    w("வேண்டா"),
   ].join("|"),
   "giu",
 );
@@ -161,8 +253,35 @@ export const MODALITY = {
     "budget allow kare toh",
     "budget ho toh",
     "अगर",
+    "यदि",
+    "बजट हो तो",
+    "जर",
+    "बजेट असेल तर",
+    "இருந்தால்",
+    "என்றால்",
   ]),
-  optional: build(["if possible", "maybe", "perhaps", "optional", "ho sake toh", "ho sake to", "shayad", "chahe toh", "चाहे"]),
+  optional: build([
+    "if possible",
+    "maybe",
+    "perhaps",
+    "optional",
+    "ho sake toh",
+    "ho sake to",
+    "shayad",
+    "chahe toh",
+    "चाहे",
+    "हो सके तो",
+    "शायद",
+    "वैकल्पिक",
+    "शक्य असल्यास",
+    "शक्य झाल्यास",
+    "जमल्यास",
+    "कदाचित",
+    "முடிந்தால்",
+    "முடிஞ்சா",
+    "ஒருவேளை",
+    "விருப்பமானால்",
+  ]),
   preferred: build([
     "would like",
     "would love",
@@ -176,6 +295,14 @@ export const MODALITY = {
     "toh achha",
     "toh accha",
     "बेहतर",
+    "अच्छा होगा",
+    "तो अच्छा",
+    "आवडेल",
+    "चांगले होईल",
+    "बरे होईल",
+    "இருந்தால் நல்லது",
+    "நல்லது",
+    "விரும்புகிறோம்",
   ]),
   required: build([
     "need",
@@ -193,7 +320,19 @@ export const MODALITY = {
     "zaruri",
     "चाहिए",
     "ज़रूरी",
-    "जरूरी",
+    "आवश्यक",
+    "होना चाहिए",
+    "हवी",
+    "हवे",
+    "हवा",
+    "हवेत",
+    "पाहिजे",
+    "पाहिजेत",
+    "गरजेचे",
+    "வேண்டும்",
+    "வேணும்",
+    "தேவை",
+    "அவசியம்",
   ]),
 };
 
@@ -224,9 +363,25 @@ export const PAST = build([
   "pichle saal",
   "पुरानी",
   "पिछली",
+  "पुराना",
+  "पिछला",
+  "पिछले साल",
+  "पहले वाली",
+  "पहले वाला",
+  "जुनी",
+  "जुना",
+  "जुने",
+  "मागील",
+  "आधीची",
+  "आधीचा",
+  "मागच्या वर्षी",
+  "பழைய",
+  "முந்தைய",
+  "போன வருடம்",
+  "கடந்த ஆண்டு",
 ]);
 
-export const EXAMPLE = build(["for example", "e\\.g\\.?", "such as", "for instance", "udaharan ke liye", "jaise ki"]);
+export const EXAMPLE = build(["for example", "e\\.g\\.?", "such as", "for instance", "udaharan ke liye", "jaise ki", "जैसे कि", "उदाहरण के लिए", "उदाहरणार्थ", "जसे की", "உதாரணமாக", "எடுத்துக்காட்டாக"]);
 
 /**
  * Explicit change cues (Reply Loop 2.0). They are only ever read in a LATER client message, in the
@@ -319,6 +474,36 @@ export const CHANGE_CUE = build([
   "कर दो",
   "कर दीजिए",
   "नहीं,",
+  // Hindi, more
+  "दरअसल",
+  "असल में",
+  "की बजाय",
+  "के बदले",
+  "माफ़ कीजिए",
+  "माफ़ करना",
+  "सॉरी",
+  "हटा दीजिये",
+  // Marathi
+  "खरं तर",
+  "ऐवजी",
+  "च्या ऐवजी",
+  "बदला",
+  "बदलून",
+  "काढा",
+  "काढून टाका",
+  "आता",
+  "माफ करा",
+  // Tamil
+  "பதிலாக",
+  "மாற்றவும்",
+  "மாற்றுங்கள்",
+  "மாத்துங்க",
+  "நீக்கவும்",
+  "நீக்குங்கள்",
+  "எடுத்துவிடுங்கள்",
+  "இப்போது",
+  "உண்மையில்",
+  "மன்னிக்கவும்",
 ]);
 
 /** Additive wording in a later message: "add one more page", "ek page aur", "logo bhi", "एक और पेज" (Scope Lock). */
@@ -345,10 +530,21 @@ export const ADD_CUE = build([
   "भी",
   "जोड़ दो",
   "जोड़ दीजिए",
+  "आणखी",
+  "अजून एक",
+  "सुद्धा",
+  "देखील",
+  "जोडा",
+  "கூட",
+  "மேலும்",
+  "இன்னொரு",
+  "இன்னும் ஒரு",
+  "சேர்க்கவும்",
+  "சேர்த்து",
 ]);
 
 /** "only / just / bas / sirf" marks a list as complete. */
-export const COMPLETE_LIST = build(["only", "just", "bas", "sirf", "that'?s all", "itna hi", "itne hi", "keval"]);
+export const COMPLETE_LIST = build(["only", "just", "bas", "sirf", "that'?s all", "itna hi", "itne hi", "keval", "सिर्फ़", "केवल", "बस", "फक्त", "केवळ", "மட்டும்"]);
 
 export function matches(re: RegExp, text: string): { index: number; text: string }[] {
   const out: { index: number; text: string }[] = [];
