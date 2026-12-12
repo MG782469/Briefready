@@ -6,6 +6,7 @@
  * on every item, so user edits are never presented as the client's words.
  */
 import { normValue } from "./gate";
+import { defaultQLang, type QLang, type Translations } from "./i18n";
 import { DECISION_BY_KEY, META_KEYS, decisionOf } from "./schema";
 import type { Analysis, DecisionView, Reason, Requirement } from "./types";
 
@@ -43,6 +44,8 @@ export interface BriefQuestion {
   options: string[];
   edited?: boolean;
   added?: boolean;
+  /** Hindi / Marathi / Tamil versions; dropped when the English text is edited (it would be stale) */
+  tr?: Translations;
 }
 
 export interface Brief {
@@ -53,6 +56,8 @@ export interface Brief {
   notes: string;
   /** keys of client / open items the freelancer deleted, so a re-check does not bring them back */
   removed?: string[];
+  /** the language the questions are sent in (starts as the client's own) */
+  lang?: QLang;
 }
 
 export const SECTION_TITLE: Record<Section, string> = {
@@ -216,8 +221,9 @@ export function composeBrief(a: Analysis): Brief {
     title: `Project brief — ${cap(type)}${a.business ? ` for ${a.business}` : ""}`,
     summary,
     items,
-    questions: a.questions.map((q) => ({ id: q.id, text: q.text, options: q.options })),
+    questions: a.questions.map((q) => ({ id: q.id, text: q.text, options: q.options, ...(q.tr ? { tr: q.tr } : {}) })),
     notes: "",
+    lang: defaultQLang(a.language),
   };
 }
 

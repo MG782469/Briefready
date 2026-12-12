@@ -171,6 +171,7 @@ export function mergeBrief(fresh: Brief, prev: Brief | null): Brief {
     questions: [...fresh.questions.map((q) => editedQs.get(q.id) ?? q), ...prev.questions.filter((q) => q.added)],
     notes: prev.notes,
     removed: prev.removed,
+    lang: prev.lang ?? fresh.lang,
   };
 }
 

@@ -14,7 +14,7 @@ import { briefToMarkdown, composeBrief, type Brief } from "@/lib/engine/composer
 import { applyUpdates } from "@/lib/engine/ledger";
 import { checkScope, type ScopeState } from "@/lib/engine/scope";
 import { mergeBrief, onAnalysis, recordApplied, refreshCurrent, type BriefVersion } from "@/lib/engine/versions";
-import { questionsAsText } from "@/lib/engine/questions";
+import { inLang, questionsAsText } from "@/lib/engine/questions";
 import { vagueHits } from "@/lib/engine/rules";
 import { SAMPLES } from "@/lib/engine/samples";
 import type { Analysis, Message as Msg } from "@/lib/engine/types";
@@ -417,7 +417,7 @@ export default function Home() {
                     </div>
                   )}
                   {tab === "questions" && (
-                    <QuestionsPanel brief={brief} setBrief={setBrief} ranked={analysis.questions} pendingUpdates={analysis.updates.filter((u) => u.applicable && !u.applied).length} onReviewUpdates={() => setTab("review")} />
+                    <QuestionsPanel brief={brief} setBrief={setBrief} ranked={analysis.questions} clientLang={analysis.language} pendingUpdates={analysis.updates.filter((u) => u.applicable && !u.applied).length} onReviewUpdates={() => setTab("review")} />
                   )}
                   {tab === "versions" && <VersionsPanel versions={versions} />}
                 </div>
@@ -448,11 +448,12 @@ export default function Home() {
 /** Mobile only (plan 12): the two things a freelancer copies, always one tap away. */
 function MobileCopyBar({ brief, messages }: { brief: Brief; messages: Msg[] }) {
   const copy = useCopy();
-  const qs = brief.questions.filter((q) => q.text.trim());
+  const lang = brief.lang ?? "en";
+  const qs = brief.questions.filter((q) => inLang(q, lang).text.trim());
   return (
     <div className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-white/95 px-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-2.5 backdrop-blur lg:hidden" data-testid="mobile-copy-bar">
       <div className="mx-auto flex max-w-xl gap-2">
-        <Button variant="primary" className="flex-1" disabled={!qs.length} onClick={async () => (await copy(questionsAsText(qs, "whatsapp"))) && toast("Questions copied for WhatsApp")}>
+        <Button variant="primary" className="flex-1" disabled={!qs.length} onClick={async () => (await copy(questionsAsText(qs, "whatsapp", lang))) && toast("Questions copied for WhatsApp")}>
           <Copy size={15} /> Copy questions
         </Button>
         <Button className="flex-1" onClick={async () => (await copy(briefToMarkdown(brief, messages))) && toast("Brief copied as Markdown")}>

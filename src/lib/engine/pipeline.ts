@@ -4,6 +4,7 @@
  * optional recovery (+ same Gate) -> V7 conflicts -> ONE batched verification (always
  * last) -> decision map -> scoring -> questions. The LLM proposes; code decides.
  */
+import { detectLanguage } from "./i18n";
 import { buildGaps, buildQuestions } from "./questions";
 import { decisionMap } from "./coverage";
 import { dedupe, gateAll, resetIds, resolveConflicts, type SeenText } from "./gate";
@@ -336,6 +337,7 @@ export async function analyze(input: AnalyzeInput): Promise<Analysis> {
     updates,
     projectType: meta1?.value ?? (typeGuess ? typeGuess.toLowerCase() : null),
     business: biz?.value ?? null,
+    language: detectLanguage(messages.map((m) => m.originalText)),
     meta,
   };
 }

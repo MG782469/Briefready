@@ -1,3 +1,4 @@
+import type { ClientLang, Translations } from "./i18n";
 import { z } from "zod";
 
 /** Versions recorded on every review (plan 10.3: schema versioning). */
@@ -178,6 +179,8 @@ export interface Question {
   options: string[];
   priority: number;
   why: string;
+  /** the same question in Hindi, Marathi and Tamil (fixed text, see i18n.ts) */
+  tr?: Translations;
 }
 
 export interface Hint {
@@ -214,5 +217,7 @@ export interface Analysis {
   updates: UpdateProposal[];
   projectType: string | null;
   business: string | null;
+  /** the language the client writes in (detected from the messages) */
+  language?: ClientLang;
   meta: AnalysisMeta;
 }
