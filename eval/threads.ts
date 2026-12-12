@@ -13,6 +13,10 @@
  * human review (reviewed: false until the author re-checks them). th-01..th-04 are the four
  * conflict cases of the golden set and replay their existing recordings.
  * split: every third thread is held out and never used to tune the change-cue lexicon.
+ *
+ * Not a blind test for Devanagari: th-11 and th-12 were written first, and the Hindi number, money
+ * and cue words (Improvement 2) were added later in the same session by the same author. Their
+ * rules-only result going from 0% to 100% recall shows the rules now read them, not that they generalise.
  */
 
 export interface GoldUpdate {

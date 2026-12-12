@@ -1,6 +1,6 @@
 # BriefReady benchmark report
 
-Generated 2026-12-12 15:25 UTC · website-1.0 · extract-v2 · gate-2.1-r3
+Generated 2026-12-12 18:31 UTC · website-1.0 · extract-v2 · gate-2.1-r3
 
 Dataset: 60 briefs, 194 gold-eligible claims, 18 held out. Recorded live: 60 briefs (2026-12-06T05:18 to 2026-12-06T05:31 UTC). Models answering: gemini-3.1-flash-lite (112 calls).
 
@@ -97,6 +97,8 @@ Blocked on C: the recorded threads th-01..th-04 replay recordings made in Round 
 
 Rules-only by language: en 100% / 57.1%, hinglish 100% / 60%, hi 100% / 100% (precision / recall).
 
+Not a blind test for Devanagari: th-11 and th-12 were written before the Hindi number, money and cue words were added (same session, same author).
+
 | Thread | System | Kind | Decision | Detail |
 |---|---|---|---|---|
 | th-05 | R | missed | pages.list | remove /service/ |
@@ -104,5 +106,23 @@ Rules-only by language: en 100% / 57.1%, hinglish 100% / 60%, hi 100% / 100% (pr
 | th-09 | R | missed | design.style | replace /light/ |
 | th-10 | R | missed | transactions\|features\|payment | remove /pay\|razorpay/ |
 | th-14 | R | missed | features\|pages.list\|blog | reinclude /blog/ |
+
+## Multilingual set: Hindi, Marathi, Tamil
+
+Dataset: 30 requests (eval/multilingual.ts): 10 Hindi (Devanagari), 10 Marathi, 10 Tamil; 89 gold-eligible claims, 9 held out. Recorded live: 0 of 30. Labels reviewed by a human: 0 of 30.
+
+Honesty notes: requests and labels were drafted with an AI coding assistant; the Marathi and Tamil text has not been checked by a native speaker yet. The rule lexicons for these languages were written by the same author shortly before these cases, so rules-only numbers here are not a blind test; the held-out rows are the fairer read.
+
+| Slice | Briefs | Gold claims | Confirmed output | Precision | Recall | Abstention | Missing recall | Unsupported |
+|---|---|---|---|---|---|---|---|---|
+| R · rules-only (all 30) | 30 | 89 | 27 | 100% | 30.3% | 69.7% | 0% | 0 |
+| R · held-out | 9 | 33 | 5 | 100% | 15.2% | 84.8% | 0% | 0 |
+| R · Hindi (Devanagari) | 10 | 30 | 8 | 100% | 26.7% | 73.3% | 0% | 0 |
+| R · Marathi | 10 | 32 | 11 | 100% | 34.4% | 65.6% | 0% | 0 |
+| R · Tamil | 10 | 27 | 8 | 100% | 29.6% | 70.4% | 0% | 0 |
+
+The full system (C) has no recordings for this set yet, so only rules-only numbers are reported. They are not an estimate of C.
+
+Rules-only confirmed nothing wrong on this set (every confirmed line matches a gold claim).
 
 Scope: 60 briefs are a workable test, not proof of general reliability (plan 14.2).

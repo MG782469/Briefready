@@ -116,6 +116,11 @@ test("diagnostics page shows measured numbers with recall and abstention", async
   await expect(page.getByText("Explicit recall")).toBeVisible();
   await expect(page.getByText("Abstention").first()).toBeVisible();
   await expect(page.getByText(/plain LLM extraction/)).toBeVisible();
+  // Round 3: reply threads and the Hindi / Marathi / Tamil set are reported per language
+  await expect(page.locator("#updates")).toContainText("Reply Loop 2.0");
+  const ml = page.locator("#multilingual");
+  await expect(ml).toContainText("Rules only · Marathi");
+  await expect(ml).toContainText("Rules only · Tamil");
 });
 
 test("too-long input is refused with a clear message", async ({ request }) => {

@@ -6,6 +6,7 @@
 import { EXAMPLE, INSTRUCTION, MODALITY, NEGATION, PAST, VAGUE, type VagueCategory, has, matches } from "./lexicon";
 import { datesIn, numbersIn, rangesIn, sameNumber, valueToNumber } from "./normalize";
 import { ALLOWED_KEYS, DECISION_BY_KEY, META_KEYS, decisionOf } from "./schema";
+import { pageNamedIn } from "./rules";
 import { clauses, neighbourhood, locateExact } from "./text";
 import { CandidateSchema, type Candidate, type Check, type Message, type Modality, type Requirement, type Span } from "./types";
 
@@ -489,7 +490,7 @@ function applyFastPath(r: Requirement, text: string, nb: ReturnType<typeof neigh
   if (!clean) return;
   if (r.decisionKey === "pages.count" && r.value && /^\d+$/.test(r.value)) {
     r.fastPath = "page-count";
-  } else if (r.decisionKey === "pages.list" && r.modality === "required" && r.value && nb.sentence.text.toLowerCase().includes(r.value.toLowerCase())) {
+  } else if (r.decisionKey === "pages.list" && r.modality === "required" && r.value && pageNamedIn(nb.sentence.text, r.value)) {
     r.fastPath = "named-page-list";
   } else if (
     r.decisionKey === "deadline" &&
@@ -497,7 +498,7 @@ function applyFastPath(r: Requirement, text: string, nb: ReturnType<typeof neigh
     datesIn(r.value).some((d) => d.day && d.month) &&
     !has(MODALITY.preferred, nb.sentence.text) &&
     !has(MODALITY.optional, nb.sentence.text) &&
-    /(live|launch|ready|deliver|done|complete|finish|need|chahiye|tak|by|before)/i.test(nb.sentence.text)
+    /(live|launch|ready|deliver|done|complete|finish|need|chahiye|tak|by|before|तक|पहले|लाइव|तैयार|चाहिए|पर्यंत|आधी|हवी|हवे|पाहिजे|க்குள்|முன்|வேண்டும்|தயார்|லைவ்)/iu.test(nb.sentence.text)
   ) {
     r.fastPath = "explicit-date";
     if (r.modality === "unknown") r.modality = "required";

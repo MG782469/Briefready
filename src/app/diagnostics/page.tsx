@@ -42,6 +42,13 @@ const R = report as unknown as {
     errorsC: { id: string; kind: string; key: string; detail: string }[];
     errorsR: { id: string; kind: string; key: string; detail: string }[];
   };
+  multilingual?: {
+    dataset: { cases: number; byLang: Record<string, number>; claims: number; heldout: number; recorded: number; reviewed: number };
+    C: { all: M; heldout: M; byLang: Record<string, M> } | null;
+    R: { all: M; heldout: M; byLang: Record<string, M> };
+    errorsC: { id: string; kind: string; key: string; quote: string }[];
+    wrongR: { id: string; kind: string; key: string; quote: string }[];
+  };
 };
 type U = { threads: number; goldUpdates: number; proposals: number; precision: number | null; recall: number | null; silent: number; appliedOk: number; blocked: number; trapThreads: number; trapsClean: number };
 const updRow = (label: string, m: U) => [label, m.threads, m.goldUpdates, m.proposals, pct(m.precision), pct(m.recall), m.silent, m.appliedOk, m.blocked, `${m.trapsClean} of ${m.trapThreads}`];
@@ -59,7 +66,7 @@ const CAT: Record<string, string> = {
   conflict: "Conflicts & replies",
   adversarial: "Injection / adversarial / Unicode",
 };
-const LANG: Record<string, string> = { en: "English", hinglish: "Hinglish", hi: "Hindi (Devanagari)" };
+const LANG: Record<string, string> = { en: "English", hinglish: "Hinglish", hi: "Hindi (Devanagari)", mr: "Marathi", ta: "Tamil" };
 
 function Tile({ label, value, hint, tone = "ink" }: { label: string; value: string; hint: string; tone?: "ok" | "warn" | "bad" | "ink" }) {
   const c = { ok: "text-ok", warn: "text-warn", bad: "text-bad", ink: "text-ink" }[tone];
@@ -263,6 +270,35 @@ export default function Diagnostics() {
             {R.updates.errorsC.length + R.updates.errorsR.length > 0 && (
               <div className="mt-3">
                 <Table head={["Thread", "System", "Kind", "Decision", "Detail"]} rows={[...R.updates.errorsC.map((e) => [e.id, "Full", e.kind.replace(/_/g, " "), e.key, e.detail]), ...R.updates.errorsR.map((e) => [e.id, "Rules", e.kind.replace(/_/g, " "), e.key, e.detail])]} />
+              </div>
+            )}
+          </section>
+        )}
+
+        {R.multilingual && (
+          <section id="multilingual" className="mt-10 scroll-mt-20">
+            <h2 className="text-lg font-bold">Hindi, Marathi and Tamil: precision and recall by language</h2>
+            <p className="mt-1 text-sm text-muted">
+              {R.multilingual.dataset.cases} requests written in Devanagari and Tamil script ({Object.entries(R.multilingual.dataset.byLang).map(([l, n]) => `${n} ${LANG[l] ?? l}`).join(", ")}), {R.multilingual.dataset.claims} labelled claims,{" "}
+              {R.multilingual.dataset.heldout} held out. Recorded live: {R.multilingual.dataset.recorded} of {R.multilingual.dataset.cases}. Labels reviewed by a human: {R.multilingual.dataset.reviewed} of{" "}
+              {R.multilingual.dataset.cases}. The Marathi and Tamil text has not been checked by a native speaker yet, and the rules for these languages were written by the same author, so rules-only
+              numbers here are not a blind test.
+            </p>
+            <div className="mt-3">
+              <Table
+                head={METRIC_HEAD}
+                rows={[
+                  ...(R.multilingual.C ? [metricRow("Full system (recorded)", R.multilingual.C.all), metricRow("Full system, held-out", R.multilingual.C.heldout), ...Object.entries(R.multilingual.C.byLang).map(([k, m]) => metricRow(`Full system · ${LANG[k] ?? k}`, m))] : []),
+                  metricRow("Rules only (all)", R.multilingual.R.all),
+                  metricRow("Rules only, held-out", R.multilingual.R.heldout),
+                  ...Object.entries(R.multilingual.R.byLang).map(([k, m]) => metricRow(`Rules only · ${LANG[k] ?? k}`, m)),
+                ]}
+              />
+            </div>
+            {!R.multilingual.C && <p className="mt-2 text-xs text-muted">No live recordings for this set yet: only rules-only numbers are shown. They are not an estimate of the full system.</p>}
+            {R.multilingual.errorsC.length + R.multilingual.wrongR.length > 0 && (
+              <div className="mt-3">
+                <Table head={["Case", "System", "Kind", "Decision", "Quote"]} rows={[...R.multilingual.errorsC.map((e) => [e.id, "Full", e.kind.replace(/_/g, " "), e.key, `“${e.quote}”`]), ...R.multilingual.wrongR.map((e) => [e.id, "Rules", e.kind.replace(/_/g, " "), e.key, `“${e.quote}”`])]} />
               </div>
             )}
           </section>

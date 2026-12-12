@@ -1,5 +1,5 @@
 {
- "generatedAt": "2026-12-12T15:25:21.049Z",
+ "generatedAt": "2026-12-12T18:31:38.338Z",
  "versions": {
   "schema": "website-1.0",
   "prompt": "extract-v2",
@@ -963,7 +963,7 @@
      "missed": 0
     },
     "p50ms": 1,
-    "p95ms": 3,
+    "p95ms": 2,
     "callsPerReview": 0,
     "tokensPerReview": 0,
     "incomplete": 42
@@ -983,7 +983,7 @@
      "not_analysed": 18,
      "missed": 0
     },
-    "p50ms": 1,
+    "p50ms": 0,
     "p95ms": 1,
     "callsPerReview": 0,
     "tokensPerReview": 0,
@@ -1006,7 +1006,7 @@
       "missed": 0
      },
      "p50ms": 1,
-     "p95ms": 2,
+     "p95ms": 3,
      "callsPerReview": 0,
      "tokensPerReview": 0,
      "incomplete": 10
@@ -1111,7 +1111,7 @@
       "missed": 0
      },
      "p50ms": 0,
-     "p95ms": 1,
+     "p95ms": 2,
      "callsPerReview": 0,
      "tokensPerReview": 0,
      "incomplete": 6
@@ -1153,7 +1153,7 @@
       "missed": 0
      },
      "p50ms": 1,
-     "p95ms": 3,
+     "p95ms": 2,
      "callsPerReview": 0,
      "tokensPerReview": 0,
      "incomplete": 6
@@ -1197,7 +1197,7 @@
       "missed": 0
      },
      "p50ms": 0,
-     "p95ms": 3,
+     "p95ms": 1,
      "callsPerReview": 0,
      "tokensPerReview": 0,
      "incomplete": 18
@@ -1420,6 +1420,281 @@
     "detail": "reinclude /blog/"
    }
   ]
+ },
+ "multilingual": {
+  "dataset": {
+   "cases": 30,
+   "byLang": {
+    "hi": 10,
+    "mr": 10,
+    "ta": 10
+   },
+   "claims": 89,
+   "heldout": 9,
+   "recorded": 0,
+   "reviewed": 0
+  },
+  "C": null,
+  "R": {
+   "all": {
+    "briefs": 30,
+    "claims": 89,
+    "confirmedOut": 27,
+    "precision": 100,
+    "recall": 30.3,
+    "abstention": 69.7,
+    "missingRecall": 0,
+    "unsupported": 0,
+    "outcomes": {
+     "correct": 27,
+     "withheld": 42,
+     "not_analysed": 20,
+     "missed": 0
+    },
+    "p50ms": 1,
+    "p95ms": 2,
+    "callsPerReview": 0,
+    "tokensPerReview": 0,
+    "incomplete": 30
+   },
+   "tune": {
+    "briefs": 21,
+    "claims": 56,
+    "confirmedOut": 22,
+    "precision": 100,
+    "recall": 39.3,
+    "abstention": 60.7,
+    "missingRecall": 0,
+    "unsupported": 0,
+    "outcomes": {
+     "correct": 22,
+     "withheld": 18,
+     "not_analysed": 16,
+     "missed": 0
+    },
+    "p50ms": 1,
+    "p95ms": 2,
+    "callsPerReview": 0,
+    "tokensPerReview": 0,
+    "incomplete": 21
+   },
+   "heldout": {
+    "briefs": 9,
+    "claims": 33,
+    "confirmedOut": 5,
+    "precision": 100,
+    "recall": 15.2,
+    "abstention": 84.8,
+    "missingRecall": 0,
+    "unsupported": 0,
+    "outcomes": {
+     "correct": 5,
+     "withheld": 24,
+     "not_analysed": 4,
+     "missed": 0
+    },
+    "p50ms": 1,
+    "p95ms": 2,
+    "callsPerReview": 0,
+    "tokensPerReview": 0,
+    "incomplete": 9
+   },
+   "byCategory": {
+    "explicit": {
+     "briefs": 9,
+     "claims": 40,
+     "confirmedOut": 16,
+     "precision": 100,
+     "recall": 40,
+     "abstention": 60,
+     "missingRecall": 0,
+     "unsupported": 0,
+     "outcomes": {
+      "correct": 16,
+      "withheld": 9,
+      "not_analysed": 15,
+      "missed": 0
+     },
+     "p50ms": 1,
+     "p95ms": 4,
+     "callsPerReview": 0,
+     "tokensPerReview": 0,
+     "incomplete": 9
+    },
+    "negation": {
+     "briefs": 6,
+     "claims": 20,
+     "confirmedOut": 2,
+     "precision": 100,
+     "recall": 10,
+     "abstention": 90,
+     "missingRecall": 0,
+     "unsupported": 0,
+     "outcomes": {
+      "correct": 2,
+      "withheld": 14,
+      "not_analysed": 4,
+      "missed": 0
+     },
+     "p50ms": 1,
+     "p95ms": 1,
+     "callsPerReview": 0,
+     "tokensPerReview": 0,
+     "incomplete": 6
+    },
+    "vague": {
+     "briefs": 6,
+     "claims": 3,
+     "confirmedOut": 1,
+     "precision": 100,
+     "recall": 33.3,
+     "abstention": 66.7,
+     "missingRecall": 0,
+     "unsupported": 0,
+     "outcomes": {
+      "correct": 1,
+      "withheld": 2,
+      "not_analysed": 0,
+      "missed": 0
+     },
+     "p50ms": 0,
+     "p95ms": 1,
+     "callsPerReview": 0,
+     "tokensPerReview": 0,
+     "incomplete": 6
+    },
+    "optional": {
+     "briefs": 3,
+     "claims": 9,
+     "confirmedOut": 4,
+     "precision": 100,
+     "recall": 44.4,
+     "abstention": 55.6,
+     "missingRecall": 0,
+     "unsupported": 0,
+     "outcomes": {
+      "correct": 4,
+      "withheld": 4,
+      "not_analysed": 1,
+      "missed": 0
+     },
+     "p50ms": 1,
+     "p95ms": 2,
+     "callsPerReview": 0,
+     "tokensPerReview": 0,
+     "incomplete": 3
+    },
+    "past_example": {
+     "briefs": 3,
+     "claims": 13,
+     "confirmedOut": 3,
+     "precision": 100,
+     "recall": 23.1,
+     "abstention": 76.9,
+     "missingRecall": 0,
+     "unsupported": 0,
+     "outcomes": {
+      "correct": 3,
+      "withheld": 10,
+      "not_analysed": 0,
+      "missed": 0
+     },
+     "p50ms": 1,
+     "p95ms": 2,
+     "callsPerReview": 0,
+     "tokensPerReview": 0,
+     "incomplete": 3
+    },
+    "conflict": {
+     "briefs": 3,
+     "claims": 4,
+     "confirmedOut": 1,
+     "precision": 100,
+     "recall": 25,
+     "abstention": 75,
+     "missingRecall": 0,
+     "unsupported": 0,
+     "outcomes": {
+      "correct": 1,
+      "withheld": 3,
+      "not_analysed": 0,
+      "missed": 0
+     },
+     "p50ms": 1,
+     "p95ms": 2,
+     "callsPerReview": 0,
+     "tokensPerReview": 0,
+     "incomplete": 3
+    }
+   },
+   "byLang": {
+    "hi": {
+     "briefs": 10,
+     "claims": 30,
+     "confirmedOut": 8,
+     "precision": 100,
+     "recall": 26.7,
+     "abstention": 73.3,
+     "missingRecall": 0,
+     "unsupported": 0,
+     "outcomes": {
+      "correct": 8,
+      "withheld": 14,
+      "not_analysed": 8,
+      "missed": 0
+     },
+     "p50ms": 1,
+     "p95ms": 4,
+     "callsPerReview": 0,
+     "tokensPerReview": 0,
+     "incomplete": 10
+    },
+    "mr": {
+     "briefs": 10,
+     "claims": 32,
+     "confirmedOut": 11,
+     "precision": 100,
+     "recall": 34.4,
+     "abstention": 65.6,
+     "missingRecall": 0,
+     "unsupported": 0,
+     "outcomes": {
+      "correct": 11,
+      "withheld": 14,
+      "not_analysed": 7,
+      "missed": 0
+     },
+     "p50ms": 1,
+     "p95ms": 2,
+     "callsPerReview": 0,
+     "tokensPerReview": 0,
+     "incomplete": 10
+    },
+    "ta": {
+     "briefs": 10,
+     "claims": 27,
+     "confirmedOut": 8,
+     "precision": 100,
+     "recall": 29.6,
+     "abstention": 70.4,
+     "missingRecall": 0,
+     "unsupported": 0,
+     "outcomes": {
+      "correct": 8,
+      "withheld": 14,
+      "not_analysed": 5,
+      "missed": 0
+     },
+     "p50ms": 1,
+     "p95ms": 2,
+     "callsPerReview": 0,
+     "tokensPerReview": 0,
+     "incomplete": 10
+    }
+   }
+  },
+  "errorsC": [],
+  "wrongR": []
  },
  "failures": [
   {

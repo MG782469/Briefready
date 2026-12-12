@@ -6,6 +6,7 @@ import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { VERSIONS } from "../src/lib/engine/types";
 import { GOLDEN, type GoldCase } from "./golden";
+import { MULTILINGUAL } from "./multilingual";
 import { runThreads } from "./updates";
 import { aggregate, quantile, scoreCase, systemA, systemB, systemC, systemR, type CaseScore, type Metrics, type Recording } from "./lib";
 
@@ -43,6 +44,35 @@ export async function buildReport() {
   for (const g of cases) scores.R.push(scoreCase(g, await systemR(g)));
 
   const updates = await runThreads();
+
+  // multilingual set (Improvement 2): scored apart from the 60, by language
+  const mlRecs = new Map(MULTILINGUAL.map((g) => [g.id, load(g.id)]));
+  const mlC: CaseScore[] = [];
+  const mlR: CaseScore[] = [];
+  for (const g of MULTILINGUAL) {
+    const rec = mlRecs.get(g.id);
+    if (rec) mlC.push(scoreCase(g, await systemC(g, rec)));
+    mlR.push(scoreCase(g, await systemR(g)));
+  }
+  const mlErrors = (sys: string, ss: CaseScore[]) =>
+    ss.flatMap((s) => [
+      ...s.outcomes.filter((o) => o.outcome !== "correct").map((o) => ({ sys, id: s.id, kind: o.outcome as string, key: o.claim.key, quote: o.claim.quote })),
+      ...s.wrong.map((w) => ({ sys, id: s.id, kind: "wrong_confirmed", key: w.key, quote: w.spans?.[0]?.text ?? "(quote not in text)" })),
+    ]);
+  const multilingual = {
+    dataset: {
+      cases: MULTILINGUAL.length,
+      byLang: Object.fromEntries(["hi", "mr", "ta"].map((l) => [l, MULTILINGUAL.filter((g) => g.lang === l).length])),
+      claims: MULTILINGUAL.reduce((n, g) => n + g.confirmed.length, 0),
+      heldout: MULTILINGUAL.filter((g) => g.split === "heldout").length,
+      recorded: mlC.length,
+      reviewed: MULTILINGUAL.filter((g) => g.reviewed).length,
+    },
+    C: mlC.length ? slice(mlC) : null,
+    R: slice(mlR),
+    errorsC: mlErrors("C", mlC),
+    wrongR: mlErrors("R", mlR).filter((e) => e.kind === "wrong_confirmed"),
+  };
   const all = [...recs.values()].filter((r): r is Recording => !!r);
   const attempts = all.flatMap((r) => r.attempts);
   const rejections = new Map<string, number>();
@@ -71,6 +101,7 @@ export async function buildReport() {
       rejectionReasons: [...rejections].sort((a, b) => b[1] - a[1]).map(([reason, count]) => ({ reason, count })),
     },
     updates,
+    multilingual,
     failures: scores.C.flatMap((s) => [
       ...s.outcomes.filter((o) => o.outcome !== "correct").map((o) => ({ id: s.id, kind: o.outcome, key: o.claim.key, quote: o.claim.quote, value: o.claim.value ?? null })),
       ...s.wrong.map((w) => ({ id: s.id, kind: "wrong_confirmed", key: w.key, quote: w.spans?.[0]?.text ?? "(quote not in text)", value: w.value, polarity: w.polarity, modality: w.modality })),
@@ -103,11 +134,39 @@ function updatesMarkdown(u: UpdatesReport): string[] {
       : []),
     "Rules-only by language: " + Object.entries(u.R.byLang).map(([l, m]) => `${l} ${f(m.precision)} / ${f(m.recall)}`).join(", ") + " (precision / recall).",
     "",
+    "Not a blind test for Devanagari: th-11 and th-12 were written before the Hindi number, money and cue words were added (same session, same author).",
+    "",
     "| Thread | System | Kind | Decision | Detail |",
     "|---|---|---|---|---|",
     ...u.errorsC.map((e) => `| ${e.id} | C | ${e.kind} | ${esc(e.key)} | ${esc(e.detail)} |`),
     ...u.errorsR.map((e) => `| ${e.id} | R | ${e.kind} | ${esc(e.key)} | ${esc(e.detail)} |`),
     "",
+  ];
+}
+
+type MlReport = Awaited<ReturnType<typeof buildReport>>["multilingual"];
+const LANG_NAME: Record<string, string> = { hi: "Hindi (Devanagari)", mr: "Marathi", ta: "Tamil" };
+
+function multilingualMarkdown(m: MlReport, row: (label: string, x: Metrics) => string, head: string): string[] {
+  const d = m.dataset;
+  return [
+    "## Multilingual set: Hindi, Marathi, Tamil",
+    "",
+    `Dataset: ${d.cases} requests (eval/multilingual.ts): ${Object.entries(d.byLang).map(([l, n]) => `${n} ${LANG_NAME[l]}`).join(", ")}; ${d.claims} gold-eligible claims, ${d.heldout} held out. Recorded live: ${d.recorded} of ${d.cases}. Labels reviewed by a human: ${d.reviewed} of ${d.cases}.`,
+    "",
+    "Honesty notes: requests and labels were drafted with an AI coding assistant; the Marathi and Tamil text has not been checked by a native speaker yet. The rule lexicons for these languages were written by the same author shortly before these cases, so rules-only numbers here are not a blind test; the held-out rows are the fairer read.",
+    "",
+    head.replace("System", "Slice"),
+    ...(m.C ? [row("C · full system (recorded)", m.C.all), row("C · held-out", m.C.heldout), ...Object.entries(m.C.byLang).map(([l, x]) => row(`C · ${LANG_NAME[l] ?? l}`, x))] : []),
+    row("R · rules-only (all 30)", m.R.all),
+    row("R · held-out", m.R.heldout),
+    ...Object.entries(m.R.byLang).map(([l, x]) => row(`R · ${LANG_NAME[l] ?? l}`, x)),
+    "",
+    m.C ? "" : "The full system (C) has no recordings for this set yet, so only rules-only numbers are reported. They are not an estimate of C.",
+    "",
+    ...(m.wrongR.length || m.errorsC.length
+      ? ["| Case | System | Kind | Decision | Quote |", "|---|---|---|---|---|", ...[...m.errorsC, ...m.wrongR].map((e) => `| ${e.id} | ${e.sys} | ${e.kind} | ${esc(e.key)} | "${esc(e.quote)}" |`), ""]
+      : ["Rules-only confirmed nothing wrong on this set (every confirmed line matches a gold claim).", ""]),
   ];
 }
 
@@ -172,6 +231,7 @@ export function markdown(r: Awaited<ReturnType<typeof buildReport>>): string {
     ...r.failures.map((x) => `| ${x.id} | ${x.kind} | ${x.key} | ${x.quote ? `"${x.quote}"` : ""}${x.value ? ` → ${x.value}` : ""}${"polarity" in x && x.polarity === "exclude" ? " (exclude)" : ""}${"modality" in x && x.modality && x.modality !== "required" && x.modality !== "unknown" ? ` (${x.modality})` : ""} |`),
     "",
     ...updatesMarkdown(r.updates),
+    ...multilingualMarkdown(r.multilingual, row, head),
     "Scope: 60 briefs are a workable test, not proof of general reliability (plan 14.2).",
   ];
   return lines.join("\n") + "\n";

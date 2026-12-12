@@ -7,6 +7,7 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { GOLDEN } from "./golden";
+import { MULTILINGUAL } from "./multilingual";
 import { THREADS } from "./threads";
 import type { Recording } from "./lib";
 
@@ -32,7 +33,7 @@ async function once(messages: string[]) {
 async function main() {
   mkdirSync(DIR, { recursive: true });
   // threads that reuse a golden recording (th-01..th-04 -> cf-01..cf-04) are recorded once, as the golden case
-  const cases = [...GOLDEN.map((g) => ({ id: g.id, messages: g.messages })), ...THREADS.filter((t) => !t.recording).map((t) => ({ id: t.id, messages: t.messages }))];
+  const cases = [...GOLDEN.map((g) => ({ id: g.id, messages: g.messages })), ...THREADS.filter((t) => !t.recording).map((t) => ({ id: t.id, messages: t.messages })), ...MULTILINGUAL.map((g) => ({ id: g.id, messages: g.messages }))];
   const todo = cases.filter((g) => (only.length ? only.includes(g.id) : true)).filter((g) => force || !existsSync(join(DIR, `${g.id}.json`)));
   console.log(`recording ${todo.length} case(s) against ${BASE}`);
   for (const g of todo) {

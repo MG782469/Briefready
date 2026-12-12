@@ -40,8 +40,18 @@ const INDIC_PAGES: { re: RegExp; value: string }[] = [
   { re: /(?<![\p{L}\p{M}])(संपर्क|कॉन्टैक्ट|कॉन्टॅक्ट|தொடர்பு|காண்டாக்ட்)[\p{L}\p{M}]*/gu, value: "contact" },
   { re: /(?<![\p{L}\p{M}])(गैलरी|गॅलरी|फोटो गैलरी|கேலரி|புகைப்படங்கள்)[\p{L}\p{M}]*/gu, value: "gallery" },
   { re: /(?<![\p{L}\p{M}])(मेनू|मेन्यू|மெனு)[\p{L}\p{M}]*/gu, value: "menu" },
-  { re: /(?<![\p{L}\p{M}])(सेवाएं|सेवाएँ|सर्विसेज़|सर्विसेज|सेवा|சேவைகள்|சர்வீஸ்)[\p{L}\p{M}]*/gu, value: "services" },
+  { re: /(?<![\p{L}\p{M}])(सेवाएं|सेवाएँ|सर्विसे(?:\u095B|\u091C\u093C?)|सेवा|சேவைகள்|சர்வீஸ்)[\p{L}\p{M}]*/gu, value: "services" },
+  { re: /(?<![\p{L}\p{M}])(क्लासेस|क्लासेज़|क्लास|வகுப்புகள்)(?![\p{L}\p{M}])/gu, value: "classes" },
+  { re: /(?<![\p{L}\p{M}])(रूम्स|कमरे|அறைகள்)(?![\p{L}\p{M}])/gu, value: "rooms" },
+  { re: /(?<![\p{L}\p{M}])(ब्लॉग|வலைப்பதிவு|பிளாக்)[\p{L}\p{M}]*/gu, value: "blog" },
 ];
+
+/** True when a page name (English, or its Hindi / Marathi / Tamil name) appears in the text. */
+export function pageNamedIn(text: string, value: string): boolean {
+  const v = value.trim().toLowerCase();
+  if (text.toLowerCase().includes(v)) return true;
+  return INDIC_PAGES.some((p) => p.value === v && matches(p.re, text).length > 0);
+}
 
 const TRANSACTION_RE: { re: RegExp; value: string }[] = [
   { re: /(?<![\p{L}])(order(?:s|ing)?(?: online)?|online order(?:s|ing)?|online (?:store|shop|dukaan)|e-?commerce|buy|cart|checkout|khareed\w*|delivery)(?![\p{L}])/giu, value: "ordering" },
