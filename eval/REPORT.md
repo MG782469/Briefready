@@ -1,6 +1,6 @@
 # BriefReady benchmark report
 
-Generated 2026-12-06 09:50 UTC · website-1.0 · extract-v2 · gate-2.0-r2
+Generated 2026-12-12 15:03 UTC · website-1.0 · extract-v2 · gate-2.1-r3
 
 Dataset: 60 briefs, 194 gold-eligible claims, 18 held out. Recorded live: 60 briefs (2026-12-06T05:18 to 2026-12-06T05:31 UTC). Models answering: gemini-3.1-flash-lite (112 calls).
 
@@ -79,5 +79,32 @@ Cost per review (tokens, in + out): A/B 1541, C 2088.
 | pe-04 | missed | transactions|features | "Ab hume Shopify pe online store chahiye" → ordering |
 | pe-06 | withheld | revisions | "I want unlimited revisions within 1 month after launch" |
 | cf-04 | missed | features | "sirf call button" → call button |
+
+## Reply Loop 2.0: update detection on reply threads
+
+Dataset: 20 multi-message threads (eval/threads.ts), 14 labelled client updates, 6 trap threads where no update may be proposed, 6 held out. Recorded live: 4 of 20. Labels reviewed by a human: 0 of 20.
+
+**Precision** = proposals that match a labelled update / all proposals. **Recall** = labelled updates proposed / all labelled updates. **Silent overwrites** = old and new answer both present and one of them Confirmed before the freelancer applied anything (must be 0). **Applied correctly** = after one click the new value is Confirmed (or the dropped item is out). **Blocked** = proposals whose new quote did not pass verification, so they cannot be applied yet.
+
+| Slice | Threads | Gold updates | Proposals | Precision | Recall | Silent overwrites | Applied correctly | Blocked by the Gate | Traps clean |
+|---|---|---|---|---|---|---|---|---|---|
+| C · full system (recorded threads) | 4 | 4 | 4 | 100% | 100% | 0 | 1 | 3 | 0 of 0 |
+| C · held-out | 1 | 1 | 1 | 100% | 100% | 0 | 0 | 1 | 0 of 0 |
+| R · rules-only (all threads) | 20 | 14 | 7 | 100% | 50% | 0 | 3 | 4 | 6 of 6 |
+| R · held-out | 6 | 4 | 2 | 100% | 50% | 0 | 1 | 1 | 2 of 2 |
+
+Blocked on C: the recorded threads th-01..th-04 replay recordings made in Round 2, before a pending update's new quote joined the verification batch. The replay has no verdict for that quote, so the proposal is shown but cannot be applied. Re-recording them with a key removes this; until then it is reported as measured.
+
+Rules-only by language: en 100% / 57.1%, hinglish 100% / 60%, hi n/a / 0% (precision / recall).
+
+| Thread | System | Kind | Decision | Detail |
+|---|---|---|---|---|
+| th-05 | R | missed | pages.list | remove /service/ |
+| th-07 | R | missed | transactions\|features\|payment | remove /pay/ |
+| th-09 | R | missed | design.style | replace /light/ |
+| th-10 | R | missed | transactions\|features\|payment | remove /pay\|razorpay/ |
+| th-11 | R | missed | pages.count | replace /\b4\b\|४/ |
+| th-12 | R | missed | budget | replace /18/ |
+| th-14 | R | missed | features\|pages.list\|blog | reinclude /blog/ |
 
 Scope: 60 briefs are a workable test, not proof of general reliability (plan 14.2).

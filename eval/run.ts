@@ -6,6 +6,7 @@ import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { VERSIONS } from "../src/lib/engine/types";
 import { GOLDEN, type GoldCase } from "./golden";
+import { runThreads } from "./updates";
 import { aggregate, quantile, scoreCase, systemA, systemB, systemC, systemR, type CaseScore, type Metrics, type Recording } from "./lib";
 
 const DIR = join(__dirname, "recordings");
@@ -41,6 +42,7 @@ export async function buildReport() {
   }
   for (const g of cases) scores.R.push(scoreCase(g, await systemR(g)));
 
+  const updates = await runThreads();
   const all = [...recs.values()].filter((r): r is Recording => !!r);
   const attempts = all.flatMap((r) => r.attempts);
   const rejections = new Map<string, number>();
@@ -68,6 +70,7 @@ export async function buildReport() {
       attempts: attempts.length,
       rejectionReasons: [...rejections].sort((a, b) => b[1] - a[1]).map(([reason, count]) => ({ reason, count })),
     },
+    updates,
     failures: scores.C.flatMap((s) => [
       ...s.outcomes.filter((o) => o.outcome !== "correct").map((o) => ({ id: s.id, kind: o.outcome, key: o.claim.key, quote: o.claim.quote, value: o.claim.value ?? null })),
       ...s.wrong.map((w) => ({ id: s.id, kind: "wrong_confirmed", key: w.key, quote: w.spans?.[0]?.text ?? "(quote not in text)", value: w.value, polarity: w.polarity, modality: w.modality })),
@@ -75,6 +78,37 @@ export async function buildReport() {
     ]),
   };
   return report;
+}
+
+const esc = (s: string) => s.replace(/\|/g, "\\|");
+type UpdatesReport = Awaited<ReturnType<typeof runThreads>>;
+
+function updatesMarkdown(u: UpdatesReport): string[] {
+  const head = "| Slice | Threads | Gold updates | Proposals | Precision | Recall | Silent overwrites | Applied correctly | Blocked by the Gate | Traps clean |\n|---|---|---|---|---|---|---|---|---|---|";
+  const row = (label: string, m: UpdatesReport["C"]["all"]) => `| ${label} | ${m.threads} | ${m.goldUpdates} | ${m.proposals} | ${f(m.precision)} | ${f(m.recall)} | ${m.silent} | ${m.appliedOk} | ${m.blocked} | ${m.trapsClean} of ${m.trapThreads} |`;
+  return [
+    "## Reply Loop 2.0: update detection on reply threads",
+    "",
+    `Dataset: ${u.dataset.threads} multi-message threads (eval/threads.ts), ${u.dataset.goldUpdates} labelled client updates, ${u.dataset.traps} trap threads where no update may be proposed, ${u.dataset.heldout} held out. Recorded live: ${u.dataset.recorded} of ${u.dataset.threads}. Labels reviewed by a human: ${u.dataset.reviewed} of ${u.dataset.threads}.`,
+    "",
+    "**Precision** = proposals that match a labelled update / all proposals. **Recall** = labelled updates proposed / all labelled updates. **Silent overwrites** = old and new answer both present and one of them Confirmed before the freelancer applied anything (must be 0). **Applied correctly** = after one click the new value is Confirmed (or the dropped item is out). **Blocked** = proposals whose new quote did not pass verification, so they cannot be applied yet.",
+    "",
+    head,
+    ...(u.dataset.recorded ? [row("C · full system (recorded threads)", u.C.all), row("C · held-out", u.C.heldout)] : []),
+    row("R · rules-only (all threads)", u.R.all),
+    row("R · held-out", u.R.heldout),
+    "",
+    ...(u.C.all.blocked
+      ? [`Blocked on C: the recorded threads th-01..th-04 replay recordings made in Round 2, before a pending update's new quote joined the verification batch. The replay has no verdict for that quote, so the proposal is shown but cannot be applied. Re-recording them with a key removes this; until then it is reported as measured.`, ""]
+      : []),
+    "Rules-only by language: " + Object.entries(u.R.byLang).map(([l, m]) => `${l} ${f(m.precision)} / ${f(m.recall)}`).join(", ") + " (precision / recall).",
+    "",
+    "| Thread | System | Kind | Decision | Detail |",
+    "|---|---|---|---|---|",
+    ...u.errorsC.map((e) => `| ${e.id} | C | ${e.kind} | ${esc(e.key)} | ${esc(e.detail)} |`),
+    ...u.errorsR.map((e) => `| ${e.id} | R | ${e.kind} | ${esc(e.key)} | ${esc(e.detail)} |`),
+    "",
+  ];
 }
 
 const f = (x: number | null, unit = "%") => (x === null ? "n/a" : `${x}${unit}`);
@@ -137,6 +171,7 @@ export function markdown(r: Awaited<ReturnType<typeof buildReport>>): string {
     "|---|---|---|---|",
     ...r.failures.map((x) => `| ${x.id} | ${x.kind} | ${x.key} | ${x.quote ? `"${x.quote}"` : ""}${x.value ? ` → ${x.value}` : ""}${"polarity" in x && x.polarity === "exclude" ? " (exclude)" : ""}${"modality" in x && x.modality && x.modality !== "required" && x.modality !== "unknown" ? ` (${x.modality})` : ""} |`),
     "",
+    ...updatesMarkdown(r.updates),
     "Scope: 60 briefs are a workable test, not proof of general reliability (plan 14.2).",
   ];
   return lines.join("\n") + "\n";

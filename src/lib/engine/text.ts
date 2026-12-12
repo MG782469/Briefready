@@ -34,7 +34,8 @@ export function sentences(text: string): Segment[] {
 export function clauses(text: string): Segment[] {
   const out: Segment[] = [];
   for (const s of sentences(text)) {
-    const re = /[^,;:]+?(?=(?:,|;|:|\s+but\s+|\s+lekin\s+|\s+par\s+|\s+however\s+|$))/giu;
+    // a comma between two digits is a thousands separator ("Rs 20,000", "1,00,000"), not a clause break
+    const re = /(?:[^,;:]|(?<=\d),(?=\d))+?(?=(?:(?<!\d),|,(?!\d)|;|:|\s+but\s+|\s+lekin\s+|\s+par\s+|\s+however\s+|$))/giu;
     let m: RegExpExecArray | null;
     while ((m = re.exec(s.text))) {
       if (m[0].length === 0) {

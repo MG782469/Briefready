@@ -1,5 +1,5 @@
 /**
- * Records live provider outputs for the golden set through the running dev server
+ * Records live provider outputs for the golden set and the reply threads (eval/threads.ts) through the running dev server
  * (POST /api/dev/record). Usage:  npm run dev  then  npm run eval:record [-- --force] [-- id ...]
  * Paced for free-tier rate limits. A case whose live review was incomplete is retried once after
  * a pause; every attempt is kept, so the fallback rate in the report stays honest.
@@ -7,6 +7,7 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { GOLDEN } from "./golden";
+import { THREADS } from "./threads";
 import type { Recording } from "./lib";
 
 const BASE = process.env.BRIEFREADY_URL ?? "http://localhost:3210";
@@ -30,7 +31,9 @@ async function once(messages: string[]) {
 
 async function main() {
   mkdirSync(DIR, { recursive: true });
-  const todo = GOLDEN.filter((g) => (only.length ? only.includes(g.id) : true)).filter((g) => force || !existsSync(join(DIR, `${g.id}.json`)));
+  // threads that reuse a golden recording (th-01..th-04 -> cf-01..cf-04) are recorded once, as the golden case
+  const cases = [...GOLDEN.map((g) => ({ id: g.id, messages: g.messages })), ...THREADS.filter((t) => !t.recording).map((t) => ({ id: t.id, messages: t.messages }))];
+  const todo = cases.filter((g) => (only.length ? only.includes(g.id) : true)).filter((g) => force || !existsSync(join(DIR, `${g.id}.json`)));
   console.log(`recording ${todo.length} case(s) against ${BASE}`);
   for (const g of todo) {
     const file = join(DIR, `${g.id}.json`);

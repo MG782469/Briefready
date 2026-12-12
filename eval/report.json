@@ -1,9 +1,10 @@
 {
- "generatedAt": "2026-12-06T09:50:41.080Z",
+ "generatedAt": "2026-12-12T15:03:53.451Z",
  "versions": {
   "schema": "website-1.0",
   "prompt": "extract-v2",
-  "gate": "gate-2.0-r2"
+  "gate": "gate-2.1-r3",
+  "ledger": "ledger-1.0"
  },
  "dataset": {
   "cases": 60,
@@ -940,7 +941,7 @@
      "not_analysed": 59,
      "missed": 0
     },
-    "p50ms": 1,
+    "p50ms": 0,
     "p95ms": 2,
     "callsPerReview": 0,
     "tokensPerReview": 0,
@@ -961,8 +962,8 @@
      "not_analysed": 41,
      "missed": 0
     },
-    "p50ms": 1,
-    "p95ms": 3,
+    "p50ms": 0,
+    "p95ms": 2,
     "callsPerReview": 0,
     "tokensPerReview": 0,
     "incomplete": 42
@@ -1005,7 +1006,7 @@
       "missed": 0
      },
      "p50ms": 1,
-     "p95ms": 3,
+     "p95ms": 2,
      "callsPerReview": 0,
      "tokensPerReview": 0,
      "incomplete": 10
@@ -1025,7 +1026,7 @@
       "not_analysed": 0,
       "missed": 0
      },
-     "p50ms": 1,
+     "p50ms": 0,
      "p95ms": 1,
      "callsPerReview": 0,
      "tokensPerReview": 0,
@@ -1046,7 +1047,7 @@
       "not_analysed": 20,
       "missed": 0
      },
-     "p50ms": 1,
+     "p50ms": 0,
      "p95ms": 1,
      "callsPerReview": 0,
      "tokensPerReview": 0,
@@ -1110,7 +1111,7 @@
       "missed": 0
      },
      "p50ms": 0,
-     "p95ms": 1,
+     "p95ms": 2,
      "callsPerReview": 0,
      "tokensPerReview": 0,
      "incomplete": 6
@@ -1130,7 +1131,7 @@
       "not_analysed": 1,
       "missed": 0
      },
-     "p50ms": 1,
+     "p50ms": 0,
      "p95ms": 1,
      "callsPerReview": 0,
      "tokensPerReview": 0,
@@ -1152,7 +1153,7 @@
       "missed": 0
      },
      "p50ms": 1,
-     "p95ms": 3,
+     "p95ms": 2,
      "callsPerReview": 0,
      "tokensPerReview": 0,
      "incomplete": 6
@@ -1174,8 +1175,8 @@
       "not_analysed": 31,
       "missed": 0
      },
-     "p50ms": 1,
-     "p95ms": 3,
+     "p50ms": 0,
+     "p95ms": 2,
      "callsPerReview": 0,
      "tokensPerReview": 0,
      "incomplete": 41
@@ -1196,7 +1197,7 @@
       "missed": 0
      },
      "p50ms": 0,
-     "p95ms": 2,
+     "p95ms": 1,
      "callsPerReview": 0,
      "tokensPerReview": 0,
      "incomplete": 18
@@ -1216,8 +1217,8 @@
       "not_analysed": 4,
       "missed": 0
      },
-     "p50ms": 1,
-     "p95ms": 1,
+     "p50ms": 0,
+     "p95ms": 0,
      "callsPerReview": 0,
      "tokensPerReview": 0,
      "incomplete": 1
@@ -1236,6 +1237,201 @@
   "fallbackRate": 1.6,
   "attempts": 61,
   "rejectionReasons": []
+ },
+ "updates": {
+  "dataset": {
+   "threads": 20,
+   "goldUpdates": 14,
+   "traps": 6,
+   "recorded": 4,
+   "heldout": 6,
+   "reviewed": 0
+  },
+  "C": {
+   "all": {
+    "threads": 4,
+    "goldUpdates": 4,
+    "proposals": 4,
+    "precision": 100,
+    "recall": 100,
+    "silent": 0,
+    "appliedOk": 1,
+    "blocked": 3,
+    "trapThreads": 0,
+    "trapsClean": 0
+   },
+   "tune": {
+    "threads": 3,
+    "goldUpdates": 3,
+    "proposals": 3,
+    "precision": 100,
+    "recall": 100,
+    "silent": 0,
+    "appliedOk": 1,
+    "blocked": 2,
+    "trapThreads": 0,
+    "trapsClean": 0
+   },
+   "heldout": {
+    "threads": 1,
+    "goldUpdates": 1,
+    "proposals": 1,
+    "precision": 100,
+    "recall": 100,
+    "silent": 0,
+    "appliedOk": 0,
+    "blocked": 1,
+    "trapThreads": 0,
+    "trapsClean": 0
+   },
+   "byLang": {
+    "en": {
+     "threads": 2,
+     "goldUpdates": 2,
+     "proposals": 2,
+     "precision": 100,
+     "recall": 100,
+     "silent": 0,
+     "appliedOk": 1,
+     "blocked": 1,
+     "trapThreads": 0,
+     "trapsClean": 0
+    },
+    "hinglish": {
+     "threads": 2,
+     "goldUpdates": 2,
+     "proposals": 2,
+     "precision": 100,
+     "recall": 100,
+     "silent": 0,
+     "appliedOk": 0,
+     "blocked": 2,
+     "trapThreads": 0,
+     "trapsClean": 0
+    }
+   }
+  },
+  "R": {
+   "all": {
+    "threads": 20,
+    "goldUpdates": 14,
+    "proposals": 7,
+    "precision": 100,
+    "recall": 50,
+    "silent": 0,
+    "appliedOk": 3,
+    "blocked": 4,
+    "trapThreads": 6,
+    "trapsClean": 6
+   },
+   "tune": {
+    "threads": 14,
+    "goldUpdates": 10,
+    "proposals": 5,
+    "precision": 100,
+    "recall": 50,
+    "silent": 0,
+    "appliedOk": 2,
+    "blocked": 3,
+    "trapThreads": 4,
+    "trapsClean": 4
+   },
+   "heldout": {
+    "threads": 6,
+    "goldUpdates": 4,
+    "proposals": 2,
+    "precision": 100,
+    "recall": 50,
+    "silent": 0,
+    "appliedOk": 1,
+    "blocked": 1,
+    "trapThreads": 2,
+    "trapsClean": 2
+   },
+   "byLang": {
+    "en": {
+     "threads": 11,
+     "goldUpdates": 7,
+     "proposals": 4,
+     "precision": 100,
+     "recall": 57.1,
+     "silent": 0,
+     "appliedOk": 3,
+     "blocked": 1,
+     "trapThreads": 4,
+     "trapsClean": 4
+    },
+    "hinglish": {
+     "threads": 7,
+     "goldUpdates": 5,
+     "proposals": 3,
+     "precision": 100,
+     "recall": 60,
+     "silent": 0,
+     "appliedOk": 0,
+     "blocked": 3,
+     "trapThreads": 2,
+     "trapsClean": 2
+    },
+    "hi": {
+     "threads": 2,
+     "goldUpdates": 2,
+     "proposals": 0,
+     "precision": null,
+     "recall": 0,
+     "silent": 0,
+     "appliedOk": 0,
+     "blocked": 0,
+     "trapThreads": 0,
+     "trapsClean": 0
+    }
+   }
+  },
+  "errorsC": [],
+  "errorsR": [
+   {
+    "id": "th-05",
+    "kind": "missed",
+    "key": "pages.list",
+    "detail": "remove /service/"
+   },
+   {
+    "id": "th-07",
+    "kind": "missed",
+    "key": "transactions|features|payment",
+    "detail": "remove /pay/"
+   },
+   {
+    "id": "th-09",
+    "kind": "missed",
+    "key": "design.style",
+    "detail": "replace /light/"
+   },
+   {
+    "id": "th-10",
+    "kind": "missed",
+    "key": "transactions|features|payment",
+    "detail": "remove /pay|razorpay/"
+   },
+   {
+    "id": "th-11",
+    "kind": "missed",
+    "key": "pages.count",
+    "detail": "replace /\\b4\\b|४/"
+   },
+   {
+    "id": "th-12",
+    "kind": "missed",
+    "key": "budget",
+    "detail": "replace /18/"
+   },
+   {
+    "id": "th-14",
+    "kind": "missed",
+    "key": "features|pages.list|blog",
+    "detail": "reinclude /blog/"
+   }
+  ]
  },
  "failures": [
   {

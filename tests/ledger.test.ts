@@ -230,3 +230,17 @@ describe("apply invariants", () => {
     );
   });
 });
+
+describe("rules-only budget updates", () => {
+  it("reads 'Rs 20,000' whole (a thousands comma is not a clause break), so 'Sorry, budget is Rs 25,000' is proposed", async () => {
+    const a = await analyze({ messages: [{ text: "We need a 5 page website for our hotel, budget Rs 20,000." }, { text: "Sorry, budget is Rs 25,000." }], provider: null, mode: "rules" });
+    const budgets = a.requirements.filter((r) => r.decisionKey === "budget");
+    expect(budgets.map((r) => [r.value, r.evidence[0].text])).toEqual([
+      ["20000", "budget Rs 20,000."],
+      ["25000", "budget is Rs 25,000."],
+    ]);
+    expect(a.updates.map((u) => [u.kind, u.recordKey, u.cue.text])).toEqual([["replace", "budget", "Sorry"]]);
+    // rules mode cannot verify the new quote, so the update is shown but cannot be applied yet
+    expect(a.updates[0].applicable).toBe(false);
+  });
+});
