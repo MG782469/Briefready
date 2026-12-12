@@ -22,7 +22,7 @@ export const PAGE_NAMES = [
 ];
 
 const PAGE_RE = new RegExp(`(?<![\\p{L}])(${PAGE_NAMES.map((p) => p.replace(/ /g, "\\s+")).join("|")})(?![\\p{L}])`, "giu");
-const PAGE_COUNT_RE = /(?<![\p{L}\d])(\d{1,2}|one|two|three|four|five|six|seven|eight|nine|ten|ek|do|teen|char|chaar|paanch|panch)\s*-?\s*(?:pages?|page ki|pg)(?![\p{L}])/giu;
+const PAGE_COUNT_RE = /(?<![\p{L}\d])(\d{1,2}|one|two|three|four|five|six|seven|eight|nine|ten|ek|do|teen|char|chaar|paanch|panch)\s*-?\s*(?:pages?|page ki|pg)(?![\p{L}])(?!\s+(?:aur|more|extra|additional|और)(?![\p{L}\p{M}]))/giu;
 
 const TRANSACTION_RE: { re: RegExp; value: string }[] = [
   { re: /(?<![\p{L}])(order(?:s|ing)?(?: online)?|online order(?:s|ing)?|online (?:store|shop|dukaan)|e-?commerce|buy|cart|checkout|khareed\w*|delivery)(?![\p{L}])/giu, value: "ordering" },

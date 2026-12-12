@@ -7,10 +7,12 @@ import { OriginalPane } from "@/components/OriginalPane";
 import { QuestionsPanel } from "@/components/QuestionsPanel";
 import { Inspector, ReviewPanel } from "@/components/ReviewPanel";
 import { Summary, Working } from "@/components/Summary";
+import { ScopeCheck, ScopePanel } from "@/components/ScopeLock";
 import { ClientUpdates, VersionsPanel } from "@/components/Updates";
 import { Button, Logo, Toaster, toast, useCopy } from "@/components/ui";
 import { briefToMarkdown, composeBrief, type Brief } from "@/lib/engine/composer";
 import { applyUpdates } from "@/lib/engine/ledger";
+import { checkScope, type ScopeState } from "@/lib/engine/scope";
 import { mergeBrief, onAnalysis, recordApplied, refreshCurrent, type BriefVersion } from "@/lib/engine/versions";
 import { questionsAsText } from "@/lib/engine/questions";
 import { vagueHits } from "@/lib/engine/rules";
@@ -33,6 +35,7 @@ export default function Home() {
   const [raw, setRaw] = useState<Analysis | null>(null);
   const [applied, setApplied] = useState<string[]>([]);
   const [versions, setVersions] = useState<BriefVersion[]>([]);
+  const [scope, setScope] = useState<ScopeState>({});
   const analysis = useMemo(() => (raw ? applyUpdates(raw, applied) : null), [raw, applied]);
   const [brief, setBrief] = useState<Brief | null>(null);
   const [loading, setLoading] = useState(false);
@@ -52,6 +55,8 @@ export default function Home() {
   appliedRef.current = applied;
   const versionsRef = useRef<BriefVersion[]>([]);
   versionsRef.current = versions;
+  const scopeRef = useRef<ScopeState>({});
+  scopeRef.current = scope;
   const [progress, setProgress] = useState<Progress>(EMPTY_PROGRESS);
   const [historyOn, setHistoryOn] = useState(false);
   const [historyTick, setHistoryTick] = useState(0);
@@ -69,6 +74,7 @@ export default function Home() {
         setRaw(normalize(s.analysis));
         setApplied(s.applied ?? []);
         setVersions(s.versions ?? []);
+        setScope(s.scope ?? {});
         setBrief(s.brief);
         setSampleReply(s.sampleReply);
       }
@@ -80,12 +86,12 @@ export default function Home() {
   useEffect(() => {
     if (raw && brief) {
       try {
-        sessionStorage.setItem(STORE, JSON.stringify({ messages, analysis: raw, brief, sampleReply, applied, versions }));
+        sessionStorage.setItem(STORE, JSON.stringify({ messages, analysis: raw, brief, sampleReply, applied, versions, scope }));
       } catch {
         /* storage full or blocked: the session simply is not restored on refresh */
       }
     }
-  }, [raw, brief, messages, sampleReply, applied, versions]);
+  }, [raw, brief, messages, sampleReply, applied, versions, scope]);
 
   // the current version follows the live brief (edits, applied updates); older versions stay frozen
   useEffect(() => {
@@ -158,11 +164,16 @@ export default function Home() {
       setRaw(a);
       setVersions(nextVersions);
       setMobile("panel");
+      const locked = scopeRef.current.locked;
+      const outOfScope = locked && msgs.length > locked.atMessages ? checkScope(locked, view).filter((f) => f.label === "out_of_scope").length : 0;
       if (a.updates.some((u) => u.applicable && !appliedRef.current.includes(u.id))) {
         setTab("review");
         toast("The client changed an answer: review the update");
+      } else if (outOfScope) {
+        setTab("review");
+        toast(`${outOfScope} change request${outOfScope > 1 ? "s" : ""} outside the locked scope`);
       }
-      if (historyOn) void saveReview({ messages: msgs, analysis: a, brief: merged, applied: appliedRef.current, versions: nextVersions }).then(() => setHistoryTick((t) => t + 1));
+      if (historyOn) void saveReview({ messages: msgs, analysis: a, brief: merged, applied: appliedRef.current, versions: nextVersions, scope: scopeRef.current }).then(() => setHistoryTick((t) => t + 1));
     } catch (e) {
       if (!guard.current.isActive(id)) return;
       guard.current.cancel();
@@ -203,6 +214,7 @@ export default function Home() {
     setRaw(normalize(e.analysis));
     setApplied(e.applied ?? []);
     setVersions(e.versions ?? onAnalysis([], e.messages, e.brief, e.analysis.readiness));
+    setScope(e.scope ?? {});
     setBrief(e.brief);
     setSampleReply(undefined);
     setTab("review");
@@ -218,6 +230,7 @@ export default function Home() {
     setRaw(null);
     setApplied([]);
     setVersions([]);
+    setScope({});
     setBrief(null);
     setMessages([]);
     setError(null);
@@ -230,6 +243,7 @@ export default function Home() {
   const msgObjs: Msg[] = useMemo(() => messages.map((t, i) => ({ id: `m${i + 1}`, role: "client", version: i + 1, originalText: t })), [messages]);
   const provisional = useMemo(() => (loading ? msgObjs.flatMap((m) => vagueHits(m).map((h) => h.span)) : []), [loading, msgObjs]);
   const inspected = analysis?.requirements.find((r) => r.id === inspect);
+  const scopeFindings = useMemo(() => (scope.locked && analysis ? checkScope(scope.locked, analysis) : []), [scope.locked, analysis]);
 
   // ------------------------------------------------------------------ input screen
   if (messages.length === 0) {
@@ -391,11 +405,17 @@ export default function Home() {
                 <div key={tab} className="fade-in">
                   {tab === "review" && (
                     <div className="flex flex-col gap-4">
+                      {scope.locked && <ScopeCheck locked={scope.locked} findings={scopeFindings} />}
                       <ClientUpdates updates={analysis.updates} onApply={(id) => setUpdate(id, false)} onUndo={(id) => setUpdate(id, true)} />
                       <ReviewPanel a={analysis} hovered={hovered} onHover={setHovered} onInspect={setInspect} />
                     </div>
                   )}
-                  {tab === "brief" && <BriefEditor brief={brief} setBrief={setBrief} messages={analysis.messages} />}
+                  {tab === "brief" && (
+                    <div className="flex flex-col gap-4">
+                      <ScopePanel brief={brief} ver={Math.max(1, versions.length)} messagesCount={messages.length} scope={scope} setScope={setScope} />
+                      <BriefEditor brief={brief} setBrief={setBrief} messages={analysis.messages} />
+                    </div>
+                  )}
                   {tab === "questions" && (
                     <QuestionsPanel brief={brief} setBrief={setBrief} ranked={analysis.questions} pendingUpdates={analysis.updates.filter((u) => u.applicable && !u.applied).length} onReviewUpdates={() => setTab("review")} />
                   )}

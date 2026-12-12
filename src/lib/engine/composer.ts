@@ -80,7 +80,7 @@ export function describe(r: Requirement): string {
       base = `${cap(v.replace(/\s*pages?$/i, ""))} page`;
       break;
     case "pages.count":
-      base = `${v} pages in total`;
+      base = `${v} ${/^(1|one|ek)$/i.test(v.trim()) ? "page" : "pages"} in total`;
       break;
     case "features":
       base = cap(v);
@@ -153,13 +153,24 @@ export function reasonText(reason: Reason | undefined, term?: string, note?: str
   }
 }
 
+const isSet = (key: string) => key !== "pages.count" && DECISION_BY_KEY[decisionOf(key)]?.valueType === "set";
+
+/** Stable identity of a client item: the same claim gets the same key on every re-check. */
+export function itemKey(r: Pick<Requirement, "decisionKey" | "value" | "polarity" | "modality">): string {
+  return `c:${r.decisionKey}:${normValue(r.value)}:${r.polarity}:${r.modality}`;
+}
+
+/** One slot per single-valued decision ("5 pages" and "3 pages" share it), one per set member. */
+export function itemSlot(r: Pick<Requirement, "decisionKey" | "value">): string {
+  return isSet(r.decisionKey) ? `c:${r.decisionKey}:${normValue(r.value)}` : `c:${r.decisionKey}`;
+}
+
 export function composeBrief(a: Analysis): Brief {
   const items: BriefItem[] = [];
   const byId = new Map(a.requirements.map((r) => [r.id, r]));
   const usable = a.requirements.filter(
     (r) => r.provenance === "client" && r.status === "confirmed" && r.active && r.context === "current" && !r.conflicted && !META_KEYS.includes(r.decisionKey as (typeof META_KEYS)[number]),
   );
-  const isSet = (key: string) => key !== "pages.count" && DECISION_BY_KEY[decisionOf(key)]?.valueType === "set";
   for (const r of usable) {
     let section: Section;
     if (r.modality === "preferred" || r.modality === "optional" || r.modality === "conditional" || r.modality === "unknown") section = "decide";
@@ -168,8 +179,8 @@ export function composeBrief(a: Analysis): Brief {
     const u = r.appliedUpdate ? a.updates?.find((x) => x.id === r.appliedUpdate) : undefined;
     items.push({
       id: `b-${r.id}`,
-      key: `c:${r.decisionKey}:${normValue(r.value)}:${r.polarity}:${r.modality}`,
-      slot: isSet(r.decisionKey) ? `c:${r.decisionKey}:${normValue(r.value)}` : `c:${r.decisionKey}`,
+      key: itemKey(r),
+      slot: itemSlot(r),
       section,
       text: describe(r),
       provenance: "client",

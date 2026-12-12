@@ -321,6 +321,32 @@ export const CHANGE_CUE = build([
   "नहीं,",
 ]);
 
+/** Additive wording in a later message: "add one more page", "ek page aur", "logo bhi", "एक और पेज" (Scope Lock). */
+export const ADD_CUE = build([
+  "add",
+  "adding",
+  "also",
+  "extra",
+  "one more",
+  "another",
+  "plus",
+  "as well",
+  "in addition",
+  "aur",
+  "ek aur",
+  "bhi",
+  "jod do",
+  "jodo",
+  "daal do",
+  "dal do",
+  "add kar(?:o| do| dena| dijiye)?",
+  "और",
+  "एक और",
+  "भी",
+  "जोड़ दो",
+  "जोड़ दीजिए",
+]);
+
 /** "only / just / bas / sirf" marks a list as complete. */
 export const COMPLETE_LIST = build(["only", "just", "bas", "sirf", "that'?s all", "itna hi", "itne hi", "keval"]);
 
