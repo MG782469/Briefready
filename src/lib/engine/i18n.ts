@@ -1,5 +1,6 @@
 /**
- * Improvement 2: client questions in the client's own language and script.
+ * Improvement 2: client questions in the client's own language and script
+ * (English, Hinglish in Latin script, Hindi, Marathi, Tamil).
  *
  * The brief stays in English for the freelancer; every brief line keeps the client's
  * original-language quote as its receipt. Only the questions that go back to the client
@@ -12,9 +13,9 @@
 
 export type ClientLang = "en" | "hinglish" | "hi" | "mr" | "ta";
 /** Languages a question list can be sent in. */
-export type QLang = "en" | "hi" | "mr" | "ta";
-export const QLANGS: QLang[] = ["en", "hi", "mr", "ta"];
-export const QLANG_NAME: Record<QLang, string> = { en: "English", hi: "हिन्दी", mr: "मराठी", ta: "தமிழ்" };
+export type QLang = "en" | "hinglish" | "hi" | "mr" | "ta";
+export const QLANGS: QLang[] = ["en", "hinglish", "hi", "mr", "ta"];
+export const QLANG_NAME: Record<QLang, string> = { en: "English", hinglish: "Hinglish", hi: "हिन्दी", mr: "मराठी", ta: "தமிழ்" };
 export const CLIENT_LANG_NAME: Record<ClientLang, string> = { en: "English", hinglish: "Hinglish", hi: "Hindi", mr: "Marathi", ta: "Tamil" };
 
 export interface Localized {
@@ -46,9 +47,9 @@ export function detectLanguage(texts: string[]): ClientLang {
   return count(HINGLISH, s) >= 2 ? "hinglish" : "en";
 }
 
-/** The language the question list starts in: the client's own, when we have a translation for it. */
+/** The language the question list starts in: the client's own (Hinglish in, Hinglish out). */
 export function defaultQLang(lang: ClientLang | undefined): QLang {
-  return lang === "hi" || lang === "mr" || lang === "ta" ? lang : "en";
+  return lang ?? "en";
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -57,7 +58,44 @@ export function defaultQLang(lang: ClientLang | undefined): QLang {
 
 type Row = Record<Exclude<QLang, "en">, [string, string[]]>;
 
-export const QUESTION_TR: Record<string, Row> = {
+/** Romanised Hindi, the way most clients write on WhatsApp ("Hinglish in, Hinglish out"). */
+const HINGLISH_Q: Record<string, [string, string[]]> = {
+  goal: ["Website se aapke business ka sabse zaroori kaam kya hona chahiye?", ["Jaankari dikhana", "Enquiry / call paana", "Saaman bechna ya order lena", "Booking lena"]],
+  "pages.list": ["Aapko kaun-kaun se pages chahiye?", ["Home", "About", "Services / Menu", "Gallery", "Contact", "Aur koi"]],
+  features: ["Kaun se features zaroor hone chahiye?", ["Contact form", "WhatsApp button", "Map", "Reviews", "Login", "Aur koi"]],
+  deadline: ["Website kis date tak live honi chahiye, aur kya woh date pakki hai?", ["Ek hafte mein", "2-4 hafte", "Fixed date: __", "Koi jaldi nahi"]],
+  budget: ["Aapke liye kaunsa budget range theek hai?", ["₹5k se kam", "₹5k-15k", "₹15k-40k", "₹40k+"]],
+  "content.text.owner": ["Website ka text kaun dega?", ["Aap", "Main (alag charge)", "Dono milke"]],
+  "content.images.owner": ["Photos / images kaun dega?", ["Aap", "Main (stock / shoot, alag charge)", "Dono milke"]],
+  "content.logo.owner": ["Kya aapke paas pehle se logo hai, ya main bana doon?", ["Mere paas hai", "Bana dijiye (alag charge)"]],
+  definition_of_done: ["Project kab poora maana jayega?", ["Aapke final approval ke baad", "Tay rounds ke changes ke baad", "Live hone par"]],
+  transactions: ["Kya site sirf jaankari dikhayegi, ya customers online order, payment ya booking bhi karenge? (jo lagu ho, sab chuniye)", ["Sirf jaankari", "Online order", "Online payment", "Booking", "Pakka nahi"]],
+  "design.style": ["Please 2-3 websites ya Instagram pages bhejiye jinka look aapko pasand hai.", []],
+  audience: ["Website pe zyada tar kaun aayega? (local customers, tourists, businesses...)", ["Local customers", "Businesses", "Students", "Aur koi"]],
+  revisions: ["Price mein changes ke kitne rounds shamil hone chahiye?", ["1", "2", "3"]],
+  domain_hosting: ["Kya aapke paas pehle se domain aur hosting hai, ya main aapke liye khareed doon?", ["Mere paas hai", "Aap khareed dijiye", "Pata nahi"]],
+  platform: ["Platform (WordPress, Shopify, custom code) ki koi pasand hai, ya main chunoon?", ["Aap chuniye", "WordPress", "Shopify", "Custom"]],
+  languages: ["Website kin languages mein honi chahiye?", ["English", "Hindi", "Dono", "Aur koi"]],
+  maintenance: ["Launch ke baad site kaun update karega — aap, ya main maintenance plan doon?", ["Hum khud karenge", "Maintenance plan"]],
+  "ordering.catalogue": ["Lagbhag kitne products / menu items online bikenge?", ["20 se kam", "20-100", "100+"]],
+  "ordering.delivery": ["Orders ki delivery hogi, customer khud lene aayenge, ya dono?", ["Delivery", "Khud lene aayenge", "Dono"]],
+  "ordering.notifications": ["Naye order ki jaankari aapko kaise mile?", ["WhatsApp", "Email", "SMS"]],
+  "ordering.invoices": ["Kya customers ko GST bill chahiye?", ["Haan", "Nahi"]],
+  "payment.provider": ["Kya aapke paas payment gateway account (Razorpay, PhonePe, Stripe...) hai, ya main set kar doon?", ["Mere paas hai", "Set kar dijiye"]],
+  "payment.refunds": ["Kya refund online hone chahiye?", ["Haan", "Nahi, manually"]],
+  "booking.calendar": ["Aap abhi apna schedule kahan rakhte hain (Google Calendar, register, app)?", ["Google Calendar", "Kaagaz / register", "Koi aur app"]],
+  "booking.cancellation": ["Kya customers online booking cancel ya change kar sakte hain, aur kab tak?", ["Haan, 24 ghante pehle tak", "Online cancel nahi"]],
+  "booking.reminders": ["Kya customers ko booking se pehle reminder milna chahiye?", ["WhatsApp", "Email", "Nahi"]],
+  "booking.resources": ["Booking kisi khaas staff, room ya class ke liye hogi?", ["Staff", "Rooms", "Classes", "Sirf time slots"]],
+  "blog.writer": ["Blog posts kaun likhega?", ["Aap", "Main (alag charge)"]],
+  "blog.frequency": ["Nayi posts kitni baar daali jayengi?", ["Har hafte", "Har mahine", "Kabhi-kabhi"]],
+  "blog.categories": ["Blog kin topics / categories pe hoga?", []],
+  "blog.cms_training": ["Kya aap khud post daalne ke liye chhoti training chahte hain?", ["Haan", "Nahi"]],
+  "multilingual.translator": ["Content ka doosri language(s) mein translation kaun karega?", ["Aap", "Main (alag charge)"]],
+  "multilingual.switcher": ["Kya har page pe language badalne ka option hona chahiye?", ["Haan", "Nahi"]],
+};
+
+const ROWS: Record<string, Omit<Row, "hinglish">> = {
   goal: {
     hi: ["वेबसाइट से आपके बिज़नेस का सबसे ज़रूरी काम क्या होना चाहिए?", ["जानकारी दिखाना", "पूछताछ / कॉल पाना", "सामान बेचना या ऑर्डर लेना", "बुकिंग लेना"]],
     mr: ["वेबसाइटचे तुमच्या व्यवसायासाठी मुख्य काम काय असावे?", ["माहिती दाखवणे", "चौकशी / कॉल मिळवणे", "विक्री किंवा ऑर्डर घेणे", "बुकिंग घेणे"]],
@@ -225,15 +263,17 @@ export const QUESTION_TR: Record<string, Row> = {
   },
 };
 
+export const QUESTION_TR: Record<string, Row> = Object.fromEntries(Object.entries(ROWS).map(([k, r]) => [k, { ...r, hinglish: HINGLISH_Q[k] }]));
+
 // ---------------------------------------------------------------------------------------------
 // Question variants (the client's own words are quoted as written)
 // ---------------------------------------------------------------------------------------------
 
 type L = Exclude<QLang, "en">;
-const LIST_AND: Record<L, string> = { hi: "और", mr: "आणि", ta: "மற்றும்" };
+const LIST_AND: Record<L, string> = { hinglish: "aur", hi: "और", mr: "आणि", ta: "மற்றும்" };
 const joinList = (xs: string[], lang: L) => (xs.length < 2 ? xs.join("") : `${xs.slice(0, -1).join(", ")} ${LIST_AND[lang]} ${xs[xs.length - 1]}`);
 
-const PAGE_NAME: Record<string, Record<L, string>> = {
+const PAGE_NAME: Record<string, Record<Exclude<L, "hinglish">, string>> = {
   home: { hi: "होम", mr: "होम", ta: "முகப்பு" },
   about: { hi: "अबाउट", mr: "आमच्याबद्दल", ta: "எங்களைப் பற்றி" },
   "about us": { hi: "अबाउट", mr: "आमच्याबद्दल", ta: "எங்களைப் பற்றி" },
@@ -243,7 +283,7 @@ const PAGE_NAME: Record<string, Record<L, string>> = {
   menu: { hi: "मेनू", mr: "मेनू", ta: "மெனு" },
   services: { hi: "सर्विसेज़", mr: "सेवा", ta: "சேவைகள்" },
 };
-const pageName = (p: string, lang: L) => PAGE_NAME[p.trim().toLowerCase()]?.[lang] ?? p.trim();
+const pageName = (p: string, lang: L) => (lang === "hinglish" ? p.trim() : PAGE_NAME[p.trim().toLowerCase()]?.[lang] ?? p.trim());
 
 export type QuestionSpec =
   | { kind: "default"; key: string }
@@ -254,11 +294,13 @@ export type QuestionSpec =
   | { kind: "content"; keys: string[]; parts: ("text" | "photos" | "logo")[] };
 
 const OWNER_OPTS: Record<L, string[]> = {
+  hinglish: ["Aap", "Main (alag charge)", "Dono milke"],
   hi: ["आप", "मैं (अलग चार्ज)", "दोनों मिलकर"],
   mr: ["तुम्ही", "मी (वेगळा खर्च)", "दोघे मिळून"],
   ta: ["நீங்கள்", "நான் (கூடுதல் கட்டணம்)", "இருவரும்"],
 };
 const PART: Record<L, Record<"text" | "photos" | "logo", string>> = {
+  hinglish: { text: "Text", photos: "photos", logo: "logo" },
   hi: { text: "टेक्स्ट", photos: "फ़ोटो", logo: "लोगो" },
   mr: { text: "मजकूर", photos: "फोटो", logo: "लोगो" },
   ta: { text: "எழுத்து உள்ளடக்கம்", photos: "புகைப்படங்கள்", logo: "லோகோ" },
@@ -267,7 +309,7 @@ const PART: Record<L, Record<"text" | "photos" | "logo", string>> = {
 function one(spec: QuestionSpec, lang: L): Localized | null {
   if (spec.kind === "content") {
     const list = joinList(spec.parts.map((p) => PART[lang][p]), lang);
-    const text = { hi: `${list} कौन देगा?`, mr: `${list} कोण देणार?`, ta: `${list} யார் தருவார்கள்?` }[lang];
+    const text = { hinglish: `${list} kaun dega?`, hi: `${list} कौन देगा?`, mr: `${list} कोण देणार?`, ta: `${list} யார் தருவார்கள்?` }[lang];
     return { text, options: OWNER_OPTS[lang] };
   }
   const row = QUESTION_TR[spec.key]?.[lang];
@@ -279,6 +321,7 @@ function one(spec: QuestionSpec, lang: L): Localized | null {
     case "deadline_vague":
       return {
         text: {
+          hinglish: `Aapne "${spec.term}" likha tha — website kis date tak live honi chahiye, aur kya woh date pakki hai?`,
           hi: `आपने "${spec.term}" लिखा था — वेबसाइट किस तारीख तक लाइव होनी चाहिए, और क्या वह तारीख पक्की है?`,
           mr: `तुम्ही "${spec.term}" असे लिहिले होते — वेबसाइट कोणत्या तारखेपर्यंत लाइव्ह व्हायला हवी, आणि ती तारीख नक्की आहे का?`,
           ta: `நீங்கள் "${spec.term}" என்று குறிப்பிட்டீர்கள் — வெப்சைட் எந்த தேதிக்குள் லைவ் ஆக வேண்டும்? அந்த தேதி உறுதியானதா?`,
@@ -288,6 +331,7 @@ function one(spec: QuestionSpec, lang: L): Localized | null {
     case "deadline_pref":
       return {
         text: {
+          hinglish: "Kya yeh time pakki deadline hai ya sirf pasand? Sabse last kaunsi date chalegi?",
           hi: "क्या यह समय पक्की डेडलाइन है या सिर्फ़ पसंद? सबसे आख़िरी कौन-सी तारीख चलेगी?",
           mr: "ही वेळ पक्की डेडलाइन आहे की फक्त पसंती? जास्तीत जास्त कोणती तारीख चालेल?",
           ta: "இந்த நேரம் உறுதியான கெடுவா, அல்லது விருப்பம் மட்டுமா? கடைசியாக எந்த தேதி வரை சரி?",
@@ -297,6 +341,7 @@ function one(spec: QuestionSpec, lang: L): Localized | null {
     case "budget_vague":
       return {
         text: {
+          hinglish: `Aapne budget ke liye "${spec.term}" likha tha — aapke liye kaunsa range theek hai?`,
           hi: `आपने बजट के लिए "${spec.term}" लिखा था — आपके लिए कौन-सी रेंज ठीक है?`,
           mr: `तुम्ही बजेटबद्दल "${spec.term}" असे लिहिले होते — तुमच्यासाठी कोणती रेंज योग्य आहे?`,
           ta: `பட்ஜெட் பற்றி "${spec.term}" என்று குறிப்பிட்டீர்கள் — எந்த வரம்பு உங்களுக்குச் சரியாக இருக்கும்?`,
@@ -306,6 +351,7 @@ function one(spec: QuestionSpec, lang: L): Localized | null {
     case "style_vague":
       return {
         text: {
+          hinglish: `"${spec.term}" ke kai matlab ho sakte hain — please 2-3 websites ya Instagram pages bhejiye jinka look aapko pasand hai.`,
           hi: `"${spec.term}" के कई मतलब हो सकते हैं — कृपया 2-3 वेबसाइट या Instagram पेज भेजें जिनका लुक आपको पसंद है।`,
           mr: `"${spec.term}" चे अनेक अर्थ होऊ शकतात — कृपया तुम्हाला आवडणाऱ्या 2-3 वेबसाइट किंवा Instagram पेज पाठवा.`,
           ta: `"${spec.term}" என்பதற்குப் பல அர்த்தங்கள் இருக்கலாம் — உங்களுக்குப் பிடித்த தோற்றம் கொண்ட 2-3 வெப்சைட் அல்லது Instagram பக்கங்களை அனுப்புங்கள்.`,
@@ -315,6 +361,7 @@ function one(spec: QuestionSpec, lang: L): Localized | null {
     case "features_vague":
       return {
         text: {
+          hinglish: `Aapne "${spec.term}" likha tha — kaun se features zaroor hone chahiye?`,
           hi: `आपने "${spec.term}" लिखा था — कौन से फ़ीचर ज़रूर होने चाहिए?`,
           mr: `तुम्ही "${spec.term}" असे लिहिले होते — कोणती फीचर्स नक्की हवी आहेत?`,
           ta: `நீங்கள் "${spec.term}" என்று குறிப்பிட்டீர்கள் — எந்த வசதிகள் கட்டாயம் வேண்டும்?`,
@@ -325,8 +372,9 @@ function one(spec: QuestionSpec, lang: L): Localized | null {
       const list = joinList(spec.pages.map((p) => pageName(p, lang)), lang);
       const add = spec.add.map((p) => pageName(p, lang));
       return {
-        text: { hi: `पेज: सिर्फ़ ${list}, या और भी?`, mr: `पाने: फक्त ${list}, की आणखी?`, ta: `பக்கங்கள்: ${list} மட்டுமா, அல்லது வேறு ஏதாவது?` }[lang],
+        text: { hinglish: `Pages: sirf ${list}, ya aur bhi?`, hi: `पेज: सिर्फ़ ${list}, या और भी?`, mr: `पाने: फक्त ${list}, की आणखी?`, ta: `பக்கங்கள்: ${list} மட்டுமா, அல்லது வேறு ஏதாவது?` }[lang],
         options: {
+          hinglish: ["Sirf yahi", ...add.map((p) => `${p} bhi add karein`), "Aur koi"],
           hi: ["सिर्फ़ यही", ...add.map((p) => `${p} भी जोड़ें`), "अन्य"],
           mr: ["फक्त हीच", ...add.map((p) => `${p} पण जोडा`), "इतर"],
           ta: ["இவை மட்டும்", ...add.map((p) => `${p} சேர்க்கவும்`), "மற்றவை"],
@@ -336,6 +384,7 @@ function one(spec: QuestionSpec, lang: L): Localized | null {
     case "conflict":
       return {
         text: {
+          hinglish: `Is baare mein do alag jawab mile hain — kaunsa final hai? ${base}`,
           hi: `इस बारे में दो अलग जवाब मिले हैं — कौन-सा फ़ाइनल है? ${base}`,
           mr: `याबद्दल दोन वेगळी उत्तरे मिळाली आहेत — कोणते अंतिम आहे? ${base}`,
           ta: `இதற்கு இரண்டு வெவ்வேறு பதில்கள் வந்துள்ளன — எது இறுதியானது? ${base}`,
@@ -345,10 +394,10 @@ function one(spec: QuestionSpec, lang: L): Localized | null {
   }
 }
 
-/** Hindi, Marathi and Tamil versions of one question (missing when there is no fixed translation). */
+/** Hinglish, Hindi, Marathi and Tamil versions of one question (missing when there is no fixed translation). */
 export function translateQuestion(spec: QuestionSpec): Translations {
   const out: Translations = {};
-  for (const lang of ["hi", "mr", "ta"] as const) {
+  for (const lang of ["hinglish", "hi", "mr", "ta"] as const) {
     const t = one(spec, lang);
     if (t) out[lang] = t;
   }
@@ -367,6 +416,15 @@ export const MESSAGE_TEXT: Record<QLang, { waIntro: string; waOutro: string; hi:
     emailIntro: "Thank you for reaching out. Before I prepare a quote, could you help me with a few details?",
     emailOutro: "Once I have these, I will send a clear scope and quote.",
     signoff: "Best regards,",
+    options: "Options",
+  },
+  hinglish: {
+    waIntro: "Namaste! Details ke liye thanks. Quote bhejne se pehle kuch chhote sawaal:",
+    waOutro: "Thank you!",
+    hi: "Namaste,",
+    emailIntro: "Contact karne ke liye dhanyavaad. Quote banane se pehle, kya aap yeh thodi jaankari de sakte hain?",
+    emailOutro: "Yeh jawab milte hi saaf scope aur quote bhej diya jayega.",
+    signoff: "Dhanyavaad,",
     options: "Options",
   },
   hi: {

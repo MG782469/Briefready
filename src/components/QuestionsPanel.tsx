@@ -44,7 +44,7 @@ function QuestionCard({
             rows={2}
             autoFocus={q.added && !q.text}
             placeholder="Type your question…"
-            lang={lang}
+            lang={lang === "hinglish" ? "hi-Latn" : lang}
             onChange={(e) => edit({ text: e.target.value })}
             className="-mx-1 w-full resize-none rounded-md border border-transparent bg-transparent px-1 py-0.5 text-[14.5px] font-medium leading-snug outline-none hover:border-line focus:border-brand focus:bg-white focus:ring-2 focus:ring-brand/15"
             aria-label={`Question ${i + 1}`}
@@ -179,7 +179,7 @@ export function QuestionsPanel({
               key={l}
               role="radio"
               aria-checked={lang === l}
-              lang={l}
+              lang={l === "hinglish" ? "hi-Latn" : l}
               onClick={() => setBrief({ ...brief, lang: l })}
               className={`rounded-md px-2.5 py-1 transition ${lang === l ? "bg-white text-ink shadow-card" : "text-muted hover:text-ink"}`}
             >
@@ -189,8 +189,7 @@ export function QuestionsPanel({
         </div>
         {clientLang && clientLang !== "en" && (
           <span className="text-[12px] text-muted">
-            Client writes in {CLIENT_LANG_NAME[clientLang]}
-            {clientLang === "hinglish" ? " (questions go in English or Hindi)" : ""}. The brief stays in English.
+            Client writes in {CLIENT_LANG_NAME[clientLang]}. The brief stays in English.
           </span>
         )}
       </div>
@@ -236,13 +235,13 @@ export function QuestionsPanel({
           </div>
           {style === "whatsapp" ? (
             <div className="grid-dots flex justify-end bg-[#efeae2] p-4">
-              <div lang={lang} className="max-w-[88%] whitespace-pre-wrap rounded-[18px_4px_18px_18px] bg-[#d9fdd3] px-3.5 py-2.5 text-[13.5px] leading-relaxed text-ink shadow-card">
+              <div lang={lang === "hinglish" ? "hi-Latn" : lang} className="max-w-[88%] whitespace-pre-wrap rounded-[18px_4px_18px_18px] bg-[#d9fdd3] px-3.5 py-2.5 text-[13.5px] leading-relaxed text-ink shadow-card">
                 <WhatsAppText text={preview} />
                 <span className="mt-1 block text-right text-[10px] text-[#5d7a5a]">now ✓✓</span>
               </div>
             </div>
           ) : (
-            <pre lang={lang} className="whitespace-pre-wrap bg-white p-4 font-sans text-[13.5px] leading-relaxed text-ink-2">{preview}</pre>
+            <pre lang={lang === "hinglish" ? "hi-Latn" : lang} className="whitespace-pre-wrap bg-white p-4 font-sans text-[13.5px] leading-relaxed text-ink-2">{preview}</pre>
           )}
         </section>
       )}
