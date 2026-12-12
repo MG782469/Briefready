@@ -26,6 +26,11 @@ function Provenance({ i }: { i: BriefItem }) {
             <Pencil size={10} /> wording edited by you
           </span>
         )}
+        {i.replaces && (
+          <span className="block w-full text-[11px] text-muted" title="The client changed this answer in a later message; you applied the update.">
+            Client update (“{i.replaces.cue}”) applied by you · replaces {i.replaces.messageId}: <span className="font-mono line-through decoration-slate-300">“{i.replaces.quote}”</span>
+          </span>
+        )}
       </span>
     );
   if (i.provenance === "user_added")
@@ -151,7 +156,12 @@ export function BriefEditor({ brief, setBrief, messages }: { brief: Brief; setBr
   const copy = useCopy();
   const [allOpen, setAllOpen] = useState(false);
   const update = (id: string, patch: Partial<BriefItem>) => setBrief({ ...brief, items: brief.items.map((x) => (x.id === id ? { ...x, ...patch } : x)) });
-  const remove = (id: string) => setBrief({ ...brief, items: brief.items.filter((x) => x.id !== id) });
+  // a deleted client or open item is remembered, so a re-check after a reply does not bring it back
+  const remove = (id: string) => {
+    const it = brief.items.find((x) => x.id === id);
+    const removed = it?.key && (it.provenance === "client" || it.provenance === "open") ? [...new Set([...(brief.removed ?? []), it.key])] : brief.removed;
+    setBrief({ ...brief, items: brief.items.filter((x) => x.id !== id), removed });
+  };
   const add = (section: Section, text: string) => setBrief({ ...brief, items: [...brief.items, { id: `u-${Date.now()}`, section, text, provenance: "user_added" }] });
   const attest = (id: string, how: string, note: string) => {
     const date = new Date().toLocaleDateString("en-IN", { day: "numeric", month: "short" });

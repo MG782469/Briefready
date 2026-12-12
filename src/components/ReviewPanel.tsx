@@ -11,7 +11,7 @@ const MOD_TONE: Record<string, "slate" | "brand" | "warn" | "violet"> = { requir
 
 function RecordRow({ r, hovered, onHover, onInspect }: { r: Requirement; hovered: string | null; onHover: (id: string | null) => void; onInspect: (id: string) => void }) {
   const hot = hovered === r.id;
-  const past = r.context === "past" || r.context === "example";
+  const past = r.context === "past" || r.context === "example" || !!r.supersededBy;
   const m = STATUS_META[r.status];
   return (
     <li
@@ -29,7 +29,9 @@ function RecordRow({ r, hovered, onHover, onInspect }: { r: Requirement; hovered
           </Tag>
         )}
         {r.modality !== "required" && r.modality !== "unknown" && <Tag tone={MOD_TONE[r.modality]}>{r.modality}</Tag>}
-        {r.conflicted && <Tag tone="bad">conflict</Tag>}
+        {r.conflicted && !r.supersededBy && (r.pendingUpdate ? <Tag tone="brand">update pending</Tag> : <Tag tone="bad">conflict</Tag>)}
+        {r.supersededBy && <Tag tone="slate">replaced by a later answer</Tag>}
+        {r.appliedUpdate && <Tag tone="ok">update applied by you</Tag>}
         {r.verified && (
           <Tag tone="ok" title="Passed the final semantic verification (V9)">
             <Check size={10} strokeWidth={3} /> verified
@@ -53,7 +55,7 @@ function RecordRow({ r, hovered, onHover, onInspect }: { r: Requirement; hovered
             <span className="text-[10px] text-muted">{e.messageId}</span>
           </span>
         ))}
-        {r.status !== "confirmed" && r.reason && <span className="text-warn">{reasonText(r.reason, r.vagueTerm)}</span>}
+        {r.supersededBy ? <span className="text-muted">kept as history</span> : r.status !== "confirmed" && r.reason && <span className="text-warn">{reasonText(r.reason, r.vagueTerm)}</span>}
       </div>
     </li>
   );
@@ -86,7 +88,7 @@ function DecisionCard({ d, reqs, hovered, onHover, onInspect, i }: { d: Decision
           </span>
         </div>
         <p className={`mt-0.5 text-[13px] ${d.settled ? "text-ok" : "text-muted"}`}>
-          {d.reason === "conflict" ? "The client gave two different answers. Ask which one is final." : reason}
+          {d.reason === "conflict" ? "The client gave two different answers. Ask which one is final." : d.reason === "update" ? "The client changed this answer. Apply the update at the top to settle it." : reason}
           {d.note && d.reason !== "partial" && !d.settled && <span className="block text-muted">{d.note}</span>}
         </p>
         {d.reason === "conflict" && <ConflictCallout recs={recs.filter((r) => r.conflicted)} />}

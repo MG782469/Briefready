@@ -1,14 +1,17 @@
 "use client";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { BriefEditor } from "@/components/BriefEditor";
-import { Copy, FileText, Info, Layers, ListChecks, Message, Plus, Sparkles, X } from "@/components/icons";
+import { Clock, Copy, FileText, Info, Layers, ListChecks, Message, Plus, Sparkles, X } from "@/components/icons";
 import { Landing, type ProviderStatus } from "@/components/Landing";
 import { OriginalPane } from "@/components/OriginalPane";
 import { QuestionsPanel } from "@/components/QuestionsPanel";
 import { Inspector, ReviewPanel } from "@/components/ReviewPanel";
 import { Summary, Working } from "@/components/Summary";
+import { ClientUpdates, VersionsPanel } from "@/components/Updates";
 import { Button, Logo, Toaster, toast, useCopy } from "@/components/ui";
 import { briefToMarkdown, composeBrief, type Brief } from "@/lib/engine/composer";
+import { applyUpdates } from "@/lib/engine/ledger";
+import { mergeBrief, onAnalysis, recordApplied, refreshCurrent, type BriefVersion } from "@/lib/engine/versions";
 import { questionsAsText } from "@/lib/engine/questions";
 import { vagueHits } from "@/lib/engine/rules";
 import { SAMPLES } from "@/lib/engine/samples";
@@ -17,13 +20,20 @@ import { historyEnabled, saveReview, type SavedReview } from "@/lib/history";
 import { Lifecycle } from "@/lib/lifecycle";
 import { EMPTY_PROGRESS, type Progress } from "@/components/Summary";
 
-const STORE = "briefready.session.v1";
-type Tab = "review" | "brief" | "questions";
+const STORE = "briefready.session.v2";
+type Tab = "review" | "brief" | "questions" | "versions";
+
+/** Reviews saved before Round 3 have no `updates`. */
+const normalize = (a: Analysis): Analysis => ({ ...a, updates: a.updates ?? [] });
 
 export default function Home() {
   const [text, setText] = useState("");
   const [messages, setMessages] = useState<string[]>([]);
-  const [analysis, setAnalysis] = useState<Analysis | null>(null);
+  /** the server's review, before any update the freelancer applied */
+  const [raw, setRaw] = useState<Analysis | null>(null);
+  const [applied, setApplied] = useState<string[]>([]);
+  const [versions, setVersions] = useState<BriefVersion[]>([]);
+  const analysis = useMemo(() => (raw ? applyUpdates(raw, applied) : null), [raw, applied]);
   const [brief, setBrief] = useState<Brief | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -38,6 +48,10 @@ export default function Home() {
   const ctrl = useRef<AbortController | null>(null);
   const briefRef = useRef<Brief | null>(null);
   briefRef.current = brief;
+  const appliedRef = useRef<string[]>([]);
+  appliedRef.current = applied;
+  const versionsRef = useRef<BriefVersion[]>([]);
+  versionsRef.current = versions;
   const [progress, setProgress] = useState<Progress>(EMPTY_PROGRESS);
   const [historyOn, setHistoryOn] = useState(false);
   const [historyTick, setHistoryTick] = useState(0);
@@ -52,7 +66,9 @@ export default function Home() {
       const s = JSON.parse(sessionStorage.getItem(STORE) ?? "null");
       if (s?.analysis && s?.brief) {
         setMessages(s.messages);
-        setAnalysis(s.analysis);
+        setRaw(normalize(s.analysis));
+        setApplied(s.applied ?? []);
+        setVersions(s.versions ?? []);
         setBrief(s.brief);
         setSampleReply(s.sampleReply);
       }
@@ -62,8 +78,19 @@ export default function Home() {
   }, []);
 
   useEffect(() => {
-    if (analysis && brief) sessionStorage.setItem(STORE, JSON.stringify({ messages, analysis, brief, sampleReply }));
-  }, [analysis, brief, messages, sampleReply]);
+    if (raw && brief) {
+      try {
+        sessionStorage.setItem(STORE, JSON.stringify({ messages, analysis: raw, brief, sampleReply, applied, versions }));
+      } catch {
+        /* storage full or blocked: the session simply is not restored on refresh */
+      }
+    }
+  }, [raw, brief, messages, sampleReply, applied, versions]);
+
+  // the current version follows the live brief (edits, applied updates); older versions stay frozen
+  useEffect(() => {
+    if (brief && analysis) setVersions((v) => refreshCurrent(v, brief, analysis.readiness));
+  }, [brief, analysis]);
 
   async function run(msgs: string[]) {
     ctrl.current?.abort();
@@ -119,23 +146,28 @@ export default function Home() {
       if (verdict !== "accept") {
         if (verdict === "expired") {
           setError("The review took too long and was discarded. Try again, or switch on rules-only mode.");
-          setMessages(analysis ? prevMessages : []);
+          setMessages(raw ? prevMessages : []);
         }
         return;
       }
-      const fresh = composeBrief(a);
-      const prev = briefRef.current;
-      const mine = prev ? prev.items.filter((i) => i.provenance === "user_added" || i.provenance === "user_attested") : [];
-      const merged: Brief = prev ? { ...fresh, items: [...fresh.items, ...mine], notes: prev.notes, questions: [...fresh.questions, ...prev.questions.filter((q) => q.added)] } : fresh;
+      // the freelancer's applied updates and edits carry over; a new client message adds a brief version
+      const view = applyUpdates(a, appliedRef.current);
+      const merged = mergeBrief(composeBrief(view), briefRef.current);
+      const nextVersions = onAnalysis(versionsRef.current, msgs, merged, view.readiness);
       setBrief(merged);
-      setAnalysis(a);
+      setRaw(a);
+      setVersions(nextVersions);
       setMobile("panel");
-      if (historyOn) void saveReview({ messages: msgs, analysis: a, brief: merged }).then(() => setHistoryTick((t) => t + 1));
+      if (a.updates.some((u) => u.applicable && !appliedRef.current.includes(u.id))) {
+        setTab("review");
+        toast("The client changed an answer: review the update");
+      }
+      if (historyOn) void saveReview({ messages: msgs, analysis: a, brief: merged, applied: appliedRef.current, versions: nextVersions }).then(() => setHistoryTick((t) => t + 1));
     } catch (e) {
       if (!guard.current.isActive(id)) return;
       guard.current.cancel();
       setError(ac.signal.aborted ? "Cancelled or timed out. Try again, or switch on rules-only mode." : e instanceof Error ? e.message : "Network error.");
-      setMessages(analysis ? prevMessages : []);
+      setMessages(raw ? prevMessages : []);
     } finally {
       clearTimeout(timer);
       if (guard.current.owns(id)) setLoading(false);
@@ -146,15 +178,31 @@ export default function Home() {
     ctrl.current?.abort();
     guard.current.cancel();
     setLoading(false);
-    if (!analysis) setMessages([]);
-    else setMessages(analysis.messages.map((m) => m.originalText));
+    if (!raw) setMessages([]);
+    else setMessages(raw.messages.map((m) => m.originalText));
+  }
+
+  /** One click: the client's newer answer replaces the older one (only if it passed the Gate). */
+  function setUpdate(id: string, undo: boolean) {
+    if (!raw || !brief) return;
+    const u = raw.updates.find((x) => x.id === id);
+    if (!u || (!undo && !u.applicable)) return;
+    const next = undo ? applied.filter((x) => x !== id) : [...new Set([...applied, id])];
+    const view = applyUpdates(raw, next);
+    const merged = mergeBrief(composeBrief(view), brief);
+    setApplied(next);
+    setBrief(merged);
+    setVersions((v) => recordApplied(refreshCurrent(v, merged, view.readiness), { id, text: `${u.from.text} → ${u.to.text}` }, undo));
+    toast(undo ? "Update undone" : "Update applied: brief and questions refreshed");
   }
 
   function openSaved(e: SavedReview) {
     ctrl.current?.abort();
     guard.current.reset();
     setMessages(e.messages);
-    setAnalysis(e.analysis);
+    setRaw(normalize(e.analysis));
+    setApplied(e.applied ?? []);
+    setVersions(e.versions ?? onAnalysis([], e.messages, e.brief, e.analysis.readiness));
     setBrief(e.brief);
     setSampleReply(undefined);
     setTab("review");
@@ -167,7 +215,9 @@ export default function Home() {
     ctrl.current?.abort();
     guard.current.reset();
     setLoading(false);
-    setAnalysis(null);
+    setRaw(null);
+    setApplied([]);
+    setVersions([]);
     setBrief(null);
     setMessages([]);
     setError(null);
@@ -321,6 +371,7 @@ export default function Home() {
                         ["review", "Review", openCount, Layers],
                         ["brief", "Brief", brief.items.length, FileText],
                         ["questions", "Questions", brief.questions.length, ListChecks],
+                        ["versions", "Versions", versions.length, Clock],
                       ] as const
                     ).map(([k, label, n, Icon]) => (
                       <button
@@ -328,19 +379,27 @@ export default function Home() {
                         role="tab"
                         aria-selected={tab === k}
                         onClick={() => setTab(k as Tab)}
-                        className={`flex flex-1 items-center justify-center gap-1.5 rounded-lg px-2 py-2 text-sm font-semibold transition sm:px-3 ${tab === k ? "bg-ink text-white shadow-card" : "text-ink-2 hover:bg-slate-50"}`}
+                        className={`flex min-w-0 flex-1 flex-col items-center justify-center gap-0.5 rounded-lg px-1 py-1.5 text-[12.5px] font-semibold leading-tight transition sm:flex-row sm:gap-1.5 sm:px-3 sm:py-2 sm:text-sm ${tab === k ? "bg-ink text-white shadow-card" : "text-ink-2 hover:bg-slate-50"}`}
                       >
                         <Icon size={15} className="hidden sm:block" />
                         {label}
-                        <span className={`rounded-full px-1.5 text-[11px] tabular-nums ${tab === k ? "bg-white/15" : "bg-slate-100 text-muted"}`}>{n}</span>
+                        <span className={`rounded-full px-1.5 text-[10.5px] tabular-nums sm:text-[11px] ${tab === k ? "bg-white/15" : "bg-slate-100 text-muted"}`}>{n}</span>
                       </button>
                     ))}
                   </div>
                 </div>
                 <div key={tab} className="fade-in">
-                  {tab === "review" && <ReviewPanel a={analysis} hovered={hovered} onHover={setHovered} onInspect={setInspect} />}
+                  {tab === "review" && (
+                    <div className="flex flex-col gap-4">
+                      <ClientUpdates updates={analysis.updates} onApply={(id) => setUpdate(id, false)} onUndo={(id) => setUpdate(id, true)} />
+                      <ReviewPanel a={analysis} hovered={hovered} onHover={setHovered} onInspect={setInspect} />
+                    </div>
+                  )}
                   {tab === "brief" && <BriefEditor brief={brief} setBrief={setBrief} messages={analysis.messages} />}
-                  {tab === "questions" && <QuestionsPanel brief={brief} setBrief={setBrief} ranked={analysis.questions} />}
+                  {tab === "questions" && (
+                    <QuestionsPanel brief={brief} setBrief={setBrief} ranked={analysis.questions} pendingUpdates={analysis.updates.filter((u) => u.applicable && !u.applied).length} onReviewUpdates={() => setTab("review")} />
+                  )}
+                  {tab === "versions" && <VersionsPanel versions={versions} />}
                 </div>
                 {meta && (
                   <p className="mt-8 flex flex-wrap gap-x-3 gap-y-1 font-mono text-[11px] text-muted">

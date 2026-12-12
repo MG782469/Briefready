@@ -170,7 +170,7 @@ export function OriginalPane({
             </span>
             <span>
               <span className="block text-sm font-semibold text-ink">Client replied?</span>
-              <span className="block text-xs text-muted">Paste it to re-check the brief. Changed answers show up as conflicts.</span>
+              <span className="block text-xs text-muted">Paste it to re-check the brief. If the client changed an answer, you approve the update in one click.</span>
             </span>
           </button>
         ) : (

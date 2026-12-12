@@ -106,7 +106,19 @@ function WhatsAppText({ text }: { text: string }) {
   );
 }
 
-export function QuestionsPanel({ brief, setBrief, ranked }: { brief: Brief; setBrief: (b: Brief) => void; ranked: Question[] }) {
+export function QuestionsPanel({
+  brief,
+  setBrief,
+  ranked,
+  pendingUpdates = 0,
+  onReviewUpdates,
+}: {
+  brief: Brief;
+  setBrief: (b: Brief) => void;
+  ranked: Question[];
+  pendingUpdates?: number;
+  onReviewUpdates?: () => void;
+}) {
   const copy = useCopy();
   const [style, setStyle] = useState<"whatsapp" | "email">("whatsapp");
   const qs = brief.questions;
@@ -123,6 +135,16 @@ export function QuestionsPanel({ brief, setBrief, ranked }: { brief: Brief; setB
 
   return (
     <div className="flex flex-col gap-3">
+      {pendingUpdates > 0 && (
+        <p className="flex flex-wrap items-center gap-2 rounded-xl bg-brand-soft px-3.5 py-2 text-[13px] text-brand ring-1 ring-brand/15" role="status">
+          <Info size={15} /> The client changed {pendingUpdates === 1 ? "an answer" : `${pendingUpdates} answers`}. Apply {pendingUpdates === 1 ? "it" : "them"} first so these questions are up to date.
+          {onReviewUpdates && (
+            <button className="font-semibold underline underline-offset-2" onClick={onReviewUpdates}>
+              Review updates
+            </button>
+          )}
+        </p>
+      )}
       <div className="flex flex-wrap items-center gap-2">
         <Button variant="primary" disabled={!usable.length} onClick={async () => (await copy(questionsAsText(usable, "whatsapp"))) && toast("Copied for WhatsApp")}>
           <Message size={15} /> Copy for WhatsApp

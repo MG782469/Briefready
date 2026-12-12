@@ -7,6 +7,7 @@
  */
 import type { Brief } from "./engine/composer";
 import type { Analysis } from "./engine/types";
+import type { BriefVersion } from "./engine/versions";
 import { hash } from "./engine/text";
 
 const FLAG = "briefready.history.optin";
@@ -22,6 +23,9 @@ export interface SavedReview {
   messages: string[];
   analysis: Analysis;
   brief: Brief;
+  /** Round 3: updates the freelancer applied, and the brief versions of this thread */
+  applied?: string[];
+  versions?: BriefVersion[];
 }
 
 export function historyEnabled(): boolean {
@@ -65,7 +69,7 @@ export async function setHistoryEnabled(on: boolean): Promise<void> {
   }
 }
 
-export async function saveReview(e: { messages: string[]; analysis: Analysis; brief: Brief }): Promise<void> {
+export async function saveReview(e: { messages: string[]; analysis: Analysis; brief: Brief; applied?: string[]; versions?: BriefVersion[] }): Promise<void> {
   if (!historyEnabled()) return;
   const thread = hash(e.messages[0]);
   const version = e.messages.length;

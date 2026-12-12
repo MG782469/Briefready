@@ -111,6 +111,10 @@ summary,
   background: #fde8c3;
   box-shadow: inset 0 -2px 0 #f59e0b;
 }
+.mark-brand {
+  background: #e4e6ff;
+  box-shadow: inset 0 -2px 0 var(--color-brand);
+}
 .mark-grey {
   background: #eceef3;
   box-shadow: inset 0 -2px 0 #9aa3b5;
