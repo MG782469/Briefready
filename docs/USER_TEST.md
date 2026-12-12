@@ -1,4 +1,4 @@
-# Usability test kit: 3 users (plan 16, Round 2)
+# Usability test kit: 3 users (plan 16; updated for Round 3)
 
 **Status: not run yet.** This kit is ready to use. Fill in the results table only with what real participants did and said. Do not estimate or invent results.
 
@@ -20,8 +20,11 @@ Three people who quote for client work. At least one should get requests over Wh
 | T2 | "Is this project ready to quote? Why not?" | Points to the verdict and names at least one blocker |
 | T3 | "Which details did the client actually give you? Show me where they said it." | Hovers or opens a Confirmed item and finds the client's words |
 | T4 | "Send the client the questions you need answered." | Copies the questions, with WhatsApp or email chosen |
-| T5 | "The client replies: *Actually make it 3 pages. Also add a gallery page.* Update the brief." (Use the trap sample.) | Adds the reply and notices the 5 vs 3 conflict |
+| T5 | "The client replies: *Actually make it 3 pages. Also add a gallery page.* Update the brief." (Use the trap sample.) | Adds the reply, finds the update card and applies it; can say what changed in *Versions* |
 | T6 | "Add a deliverable you would include yourself, then export the brief." | The item is labelled "added by you" and they download or copy the brief |
+| T7 | "Get the client to sign off on this brief before you quote." Then play the client on a second phone. | Creates the sign-off link, the "client" ticks the lines and sends the reply, and they lock the scope |
+| T8 | "The client now writes: *Ek page aur add kar do, testimonials ke liye.* Is that in the price?" | Finds the out-of-scope label and the change-request message |
+| T9 | "This client writes in Hindi." Hand them the Hindi sample from `DEMO.md`. "Send them your questions." | Sends questions in Hindi without help; can switch language if asked |
 
 ## Measures for each task
 
@@ -43,11 +46,11 @@ Then ask: *"What would stop you from using this tomorrow?"*
 
 ## Results
 
-| Participant | Role, experience | Device | T1 | T2 | T3 | T4 | T5 | T6 | Q1–Q4 | Biggest problem | Quote |
-|---|---|---|---|---|---|---|---|---|---|---|---|
-| P1 | | | | | | | | | | | |
-| P2 | | | | | | | | | | | |
-| P3 | | | | | | | | | | | |
+| Participant | Role, experience | Device | T1 | T2 | T3 | T4 | T5 | T6 | T7 | T8 | T9 | Q1–Q4 | Biggest problem | Quote |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| P1 | | | | | | | | | | | | | | |
+| P2 | | | | | | | | | | | | | | |
+| P3 | | | | | | | | | | | | | | |
 
 ## What we changed because of it
 
