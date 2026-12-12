@@ -28,6 +28,16 @@ type Tab = "review" | "brief" | "questions" | "versions";
 /** Reviews saved before Round 3 have no `updates`. */
 const normalize = (a: Analysis): Analysis => ({ ...a, updates: a.updates ?? [] });
 
+/** A refusal from our own API, with its HTTP status (4xx = fix the input, 5xx / 429 = fall back). */
+class HttpError extends Error {
+  constructor(
+    readonly status: number,
+    message: string,
+  ) {
+    super(message);
+  }
+}
+
 export default function Home() {
   const [text, setText] = useState("");
   const [messages, setMessages] = useState<string[]>([]);
@@ -110,7 +120,13 @@ export default function Home() {
     setMobile("original");
     setProgress(EMPTY_PROGRESS);
     window.scrollTo({ top: 0 });
-    const timer = setTimeout(() => ac.abort(), 30000);
+    let timedOut = false;
+    const timer = setTimeout(() => {
+      timedOut = true;
+      ac.abort();
+    }, 30000);
+    let a: Analysis | null = null;
+    let fallback: string | null = null;
     try {
       const res = await fetch("/api/analyze", {
         method: "POST",
@@ -118,10 +134,9 @@ export default function Home() {
         body: JSON.stringify({ messages: msgs, mode: rulesOnly ? "rules" : "ai", analysisId: id }),
         signal: ac.signal,
       });
-      let a: Analysis | null = null;
       if (!res.ok || !res.body || !(res.headers.get("content-type") ?? "").includes("ndjson")) {
-        const json = await res.json();
-        if (!res.ok) throw new Error(json.error ?? "Something went wrong.");
+        const json = await res.json().catch(() => ({}));
+        if (!res.ok) throw new HttpError(res.status, json.error ?? "Something went wrong.");
         a = json as Analysis;
       } else {
         // progressive rendering: stage timings and gated items arrive before the result
@@ -147,6 +162,36 @@ export default function Home() {
         }
         if (!a) throw new Error("The connection closed before the review finished. Try again.");
       }
+    } catch (e) {
+      if (!guard.current.isActive(id)) return;
+      const status = e instanceof HttpError ? e.status : 0;
+      // your own cancel, or input the server refused (empty, too long): say so and stop
+      if ((ac.signal.aborted && !timedOut) || (status >= 400 && status < 500 && status !== 429)) {
+        guard.current.cancel();
+        setError(ac.signal.aborted ? "Cancelled. Try again, or switch on rules-only mode." : e instanceof Error ? e.message : "Something went wrong.");
+        setMessages(raw ? prevMessages : []);
+        clearTimeout(timer);
+        if (guard.current.owns(id)) setLoading(false);
+        return;
+      }
+      // the server could not be reached, failed or was too slow: the rules run in this browser instead,
+      // so a result still appears (labelled rules-only; nothing is sent anywhere)
+      fallback = timedOut ? "The server took too long" : status === 429 ? "Too many reviews right now" : status ? "The server had a problem" : "No connection to the server";
+      guard.current.extend(id, 10000);
+      try {
+        const { analyze } = await import("@/lib/engine/pipeline");
+        a = await analyze({ messages: msgs.map((text) => ({ text })), provider: null, mode: "rules" });
+      } catch {
+        guard.current.cancel();
+        setError(`${fallback}. Try again in a moment.`);
+        setMessages(raw ? prevMessages : []);
+        clearTimeout(timer);
+        if (guard.current.owns(id)) setLoading(false);
+        return;
+      }
+    }
+    try {
+      if (!a) return;
       // lifecycle guard: only the active, unexpired analysis of the current revision may land
       const verdict = guard.current.settle(id, msgs.length);
       if (verdict !== "accept") {
@@ -174,11 +219,7 @@ export default function Home() {
         toast(`${outOfScope} change request${outOfScope > 1 ? "s" : ""} outside the locked scope`);
       }
       if (historyOn) void saveReview({ messages: msgs, analysis: a, brief: merged, applied: appliedRef.current, versions: nextVersions, scope: scopeRef.current }).then(() => setHistoryTick((t) => t + 1));
-    } catch (e) {
-      if (!guard.current.isActive(id)) return;
-      guard.current.cancel();
-      setError(ac.signal.aborted ? "Cancelled or timed out. Try again, or switch on rules-only mode." : e instanceof Error ? e.message : "Network error.");
-      setMessages(raw ? prevMessages : []);
+      if (fallback) toast(`${fallback}: showing a rules-only result worked out in your browser. Try again later for the full check.`);
     } finally {
       clearTimeout(timer);
       if (guard.current.owns(id)) setLoading(false);

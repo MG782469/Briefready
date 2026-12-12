@@ -46,6 +46,11 @@ export class Lifecycle {
     return v;
   }
 
+  /** More time for the active run (used when the browser falls back to rules-only after a timeout). */
+  extend(id: string, ms: number): void {
+    if (this.run?.id === id && this.run.state === "running") this.run.deadline = Math.max(this.run.deadline, this.now() + ms);
+  }
+
   cancel(): void {
     if (this.run && this.run.state === "running") this.run.state = "cancelled";
   }

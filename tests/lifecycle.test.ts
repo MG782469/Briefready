@@ -59,3 +59,21 @@ describe("lifecycle guard", () => {
     expect(g.settle(id, 2)).toBe("cancelled");
   });
 });
+
+describe("extend (browser fallback after a timeout)", () => {
+  it("gives the active run more time, never a cancelled or replaced one", () => {
+    let t = 0;
+    const g = new Lifecycle(() => t);
+    const id = g.start(1, 100);
+    t = 150;
+    g.extend(id, 50);
+    expect(g.settle(id, 1)).toBe("accept");
+    const id2 = g.start(1, 100);
+    g.cancel();
+    t = 300;
+    g.extend(id2, 1000);
+    expect(g.settle(id2, 1)).toBe("cancelled");
+    g.extend("other", 1000);
+    expect(g.check("other", 1)).toBe("stale_id");
+  });
+});

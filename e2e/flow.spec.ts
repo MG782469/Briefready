@@ -128,3 +128,13 @@ test("too-long input is refused with a clear message", async ({ request }) => {
   expect(res.status()).toBe(413);
   expect((await res.json()).error).toMatch(/limit is 6000/);
 });
+
+for (const fail of ["abort", "500"] as const) {
+  test(`${fail === "abort" ? "no connection" : "a server error"} still gives a rules-only result, worked out in the browser`, async ({ page }) => {
+    await page.route("**/api/analyze**", (r) => (fail === "abort" ? r.abort("internetdisconnected") : r.fulfill({ status: 500, body: "{}" })));
+    await page.locator("#req").fill("Need a website with Home and Contact pages by 10 January.");
+    await page.getByRole("button", { name: /Build the brief/ }).click();
+    await expect(page.getByText(/Partial analysis/).first()).toBeVisible();
+    await expect(page.getByText(fail === "abort" ? /No connection to the server: showing a rules-only result/ : /The server had a problem: showing a rules-only result/)).toBeVisible();
+  });
+}

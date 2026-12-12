@@ -95,8 +95,9 @@ export function ScopeView() {
             <Shield size={14} className="mt-0.5 shrink-0" /> No account and no database: the scope is inside this link, and nothing you tick leaves your phone until you send the reply yourself.
           </p>
           {!preview && (
-            <Button size="sm" className="mt-3" onClick={() => setAnswers(doc.lines.map(() => "y"))} aria-label="Mark every line as right">
-              <CheckCircle size={14} /> Everything is right
+            <Button size="sm" className="mt-3" onClick={() => setAnswers(doc.lines.map((_, i) => (answers[i] === "c" ? "c" : "y")))}>
+              {/* a line already marked "Change" keeps its change and its note */}
+              <CheckCircle size={14} /> {answers.some((a) => a === "c") ? "Mark the rest as right" : "Everything is right"}
             </Button>
           )}
         </div>
