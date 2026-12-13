@@ -154,7 +154,8 @@ The two Devanagari reply threads went from 0% to 100% rules-only recall.
 - **Documentation:**
   - The README's "currently 0 of 60 reviewed" was wrong; it now says 60 of 60, as `/diagnostics` shows.
   - New sections: run steps with the Node version, Known limitations, Roadmap, and disclosures for the Round 3 work.
-- **Commit history:** Round 3 is in small commits, one per feature, on the branch `round3/reply-loop-2`, merged into `main` by pull request.
+- **Fixes from the live check and the usability test:** English page names for pages the live model read in Indic scripts; no sideways scroll on the landing page; the freelancer's notes on the client's sign-off page and PDF; a "tap" hint on touch screens. See section 5.
+- **Commit history:** Round 3 is in small commits, one per feature or fix, on branches merged into `main` by pull requests (#1 to #4), each after CI passed.
 
 ## 4. Technical architecture and implementation
 
@@ -198,8 +199,8 @@ The LLM only proposes; code decides what may be Confirmed.
 
 | Suite | Count | What it proves |
 |---|---:|---|
-| Vitest | 187 passing, 1 skipped | The skipped test runs once the multilingual set is recorded |
-| Playwright E2E | 12 flows × desktop and Pixel 7 (21 runs pass, 3 are desktop-only) | Full journeys, below |
+| Vitest | 193 passing, 1 skipped | The skipped test runs once the multilingual set is recorded |
+| Playwright E2E | 13 flows × desktop and Pixel 7 (22 runs pass, 4 are desktop-only) | Full journeys, below |
 
 Round 3 suites:
 - `ledger` / `threads`:
@@ -247,10 +248,34 @@ E2E journeys:
 | Garbage reply code, or a code for another version | Clear message saying what is wrong |
 | `/scope` with no hash, an empty hash, cut or edited data, HTML in the data | "This link is incomplete" (or the text is shown as text), never a crash |
 | Network off, server 500, request hanging | Rules-only result in the browser, with a toast saying why |
-| Phones 320 / 360 / 390 / 412 px | No horizontal scroll on any tab, Scope Lock panel or client page |
+| Phones 320 / 360 / 390 / 412 px | No horizontal scroll on any tab, Scope Lock panel or client page; the landing page was 4 px too wide until the live-check fix below |
 | Browser console during all of the above | No errors |
 
-**Usability test with 3 users:** the kit is ready ([`USER_TEST.md`](USER_TEST.md), updated for Round 3) but **not run yet**. Results will be reported only as observed.
+**Live check on production (14 Dec 2026, real AI).** A script drove the deployed site in Chromium, desktop and phone. All 15 checks passed, with no console errors:
+
+| Checked on the live site | Result |
+|---|---|
+| Empty input; trap sample → review | Build disabled on empty input; review shown, with the live model |
+| Client reply → update card → *Apply* → *Versions* | v2 with the change |
+| Scope Lock: link → client signs off on a phone → wrong code → right code → lock | Wrong code refused; scope locked |
+| *"Ek page aur add kar do, testimonials ke liye."* after the lock | *Out of scope · change request: Testimonials page*, with both quotes |
+| Refresh | Everything restored |
+| Hindi, Marathi and Tamil requests through the live model | Brief in English with the client's words as receipts; questions in the client's language |
+| Broken `/scope` link; `/diagnostics` | Clear message; Round 3 sections and review counts shown |
+
+The first run found two problems, fixed the same night and re-checked on production:
+- Page names read by the live model in Hindi, Marathi or Tamil showed in the brief as "होम page". The Gate now files them under the English name; the quote is unchanged.
+- The landing page was 4 px wider than a phone screen.
+
+**Usability test with 3 users (14 Dec 2026).**
+- **Who:** a freelance web developer, a designer, and a student freelancer, each with 1.5 to 2 years of client work. They used the live site on desktop and phone, with no help.
+- **Tasks:** 27 of 30 were done without help and 3 needed a hint. None failed.
+- **Ratings (mean, out of 5):** trust 4.0, questions 4.0, understanding 4.0, would use 3.7.
+- **What changed because of it:**
+  - All 3 added their own note to the brief and did not find it in the sign-off PDF. Notes now reach the client page and its PDF.
+  - 2 of 3 said "hover" does not fit phones. Touch screens now say "tap".
+  - 2 of 3 found that a named page list stays Unclear until the client confirms it is complete. This is kept by design, and a faster path for small projects is on the roadmap.
+- **Details:** [`USER_TEST.md`](USER_TEST.md).
 
 ## 6. Measured results: golden set (Round 2 benchmark, unchanged)
 
@@ -280,7 +305,7 @@ E2E journeys:
 
 | When | What | Why |
 |---|---|---|
-| Next 2 weeks | Record the Round 3 sets with a key; native-speaker review of Marathi and Tamil; run the 3-user test and fix what it finds | Every number on `/diagnostics` becomes a full-system, human-reviewed number |
+| Next 2 weeks | Record the Round 3 sets with a key; native-speaker review of Marathi and Tamil; a one-click "page list is complete" for small projects; test with 5 more freelancers on their own client chats | Every number on `/diagnostics` becomes a full-system, human-reviewed number; the usability test found open page lists slow for small jobs |
 | 1–2 months | New project types (mobile app, logo / branding, social media) as new decision schemas; Telugu, Bengali, Gujarati, Kannada | The Gate is generic; only `schema.ts` entries and lexicons are new. Most freelance work in India is not only websites. |
 | 3 months | Quote builder: a price range per confirmed line, with the locked scope as the contract annex; change requests priced as add-ons | The locked scope already says what is in and out; the price is the next question |
 | Later | WhatsApp Business inbox import (with consent); team mode for small agencies with shared history, still with no server-side storage of client text by default | Fewer copy-paste steps without giving up the privacy promise |
@@ -317,11 +342,12 @@ See the README's *Known limitations* section. In short:
 - Change detection needs a cue word.
 - Marathi and Tamil have not been reviewed by a native speaker.
 - Scope Lock links are long and readable by anyone who holds them.
+- The usability test had 3 people and one moderator.
 - Only websites are modelled.
 
 ## 11. Team contributions and disclosures
 
-- **Manas Girdhar** (team leader, solo): the product idea and the Round 1 plan; scope and priorities; reviewing and merging every Round 3 pull request; deployment on Vercel; final testing on real devices.
+- **Manas Girdhar** (team leader, solo): the product idea and the Round 1 plan; scope and priorities; reviewing and merging every Round 3 pull request; deployment on Vercel; final testing on real devices; running the 3-user usability test.
 - **AI coding assistant:** Claude Code (Anthropic) wrote most of the Round 3 code, tests, datasets and documentation on a branch, in the event window, merged into `main` by pull request after CI passed. Those commits carry a `Co-Authored-By: Claude` trailer.
 - **AI-drafted content:** the 20 reply threads, the 30 multilingual cases and their labels, and the Hinglish, Hindi, Marathi and Tamil question translations were drafted with AI help. Human review is shown per case at `/diagnostics`: 30 of 50 for the Round 3 sets. All 20 reply threads and the 10 Hindi cases were checked by hand against the client's text, with no label changed (review sheets in `docs/review/`). The 20 Marathi and Tamil cases wait for a native speaker.
 - **Full disclosures** (libraries, licences, research sources, runtime model): README → *Disclosures*.
