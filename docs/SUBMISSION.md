@@ -28,6 +28,7 @@ The Round 2 write-up is kept unchanged in [`SUBMISSION_ROUND2.md`](SUBMISSION_RO
    - **Missing:** the client never mentioned it.
    - **Not analysed:** shown instead of Missing when the AI check could not run.
 3. **Readiness verdict:** Ready / Not ready to quote, with coverage, clarity and the critical decisions still open.
+   - New in Round 3: **Agreed with the client elsewhere?** on the Review card of an open critical decision. Pick how it was agreed (call, meeting, voice note, other chat) and write what was agreed. The brief line is marked *confirmed by you* with the date, its question is dropped, and the verdict counts it apart: "1 confirmed by you, not in the client's messages". **Undo** puts everything back.
 4. **Evidence Lens and Inspector.** The client's words stay on screen, read-only. Hover a brief line to light up its words; click to see the receipt (message, character offsets) and every check it passed or failed.
 5. **Editable brief** with three sections: Deliverables, Decide with client and Out of scope.
    - Each line shows where it came from: *client said*, *wording edited by you*, *added by you*, *confirmed by you* or *applied by you*.
@@ -41,6 +42,7 @@ The Round 2 write-up is kept unchanged in [`SUBMISSION_ROUND2.md`](SUBMISSION_RO
    - Paste the client's reply. An explicit change ("Actually make it 3 pages", "uski jagah", "की जगह", "ऐवजी", "பதிலாக") becomes an **update card** showing the old quote and the new quote side by side.
    - **Apply** it in one click, or **Undo**. Nothing changes until you apply it.
    - A plain second answer with no change word stays a conflict to ask the client about.
+   - A reply that closes the page list ("Yes, that's the full list", "Haan bas yahi pages", "हाँ, बस इतने ही पेज") settles *Pages*, with that sentence as the receipt. A question ("Is that the full list?") or "That's not the full list" does not.
 9. **Brief versions.** v1 → v2 → v3, each with a diff (added / changed / removed) and the client message that caused it. Your own edits and added lines survive every re-check.
 10. **Five client languages** (Improvement 2).
     - The rules read Hindi (Devanagari), Marathi and Tamil:
@@ -160,8 +162,9 @@ The two Devanagari reply threads went from 0% to 100% rules-only recall.
   - The README's "currently 0 of 60 reviewed" was wrong; it now says 60 of 60, as `/diagnostics` shows.
   - New sections: run steps with the Node version, Known limitations, Roadmap, and disclosures for the Round 3 work.
 - **Fixes from the live check and the usability test:** English page names for pages the live model read in Indic scripts; no sideways scroll on the landing page; the freelancer's notes on the client's sign-off page and PDF; a "tap" hint on touch screens. See section 5.
+- **Second round of fixes from the usability test:** a client reply that closes the page list now settles it; **Agreed with the client elsewhere?** settles an open critical decision from its Review card in one step, counted apart in the verdict; the start screen marks the paste box *Start here* and the example *Read-only*. See section 5.
 - **Found by recording the Round 3 sets with the live model:** a client's change could skip the update card when the model settled it by itself. Fixed in the Gate (see Improvement 1).
-- **Commit history:** Round 3 is in small commits, one per feature or fix, on branches merged into `main` by pull requests (#1 to #5), each after CI passed.
+- **Commit history:** Round 3 is in small commits, one per feature or fix, on branches merged into `main` by pull requests (#1 to #6), each after CI passed.
 
 ## 4. Technical architecture and implementation
 
@@ -205,8 +208,8 @@ The LLM only proposes; code decides what may be Confirmed.
 
 | Suite | Count | What it proves |
 |---|---:|---|
-| Vitest | 198 passing | Includes the full-system checks on the 20 recorded threads and 30 recorded multilingual cases |
-| Playwright E2E | 13 flows × desktop and Pixel 7 (22 runs pass, 4 are desktop-only) | Full journeys, below |
+| Vitest | 212 passing | Includes the full-system checks on the 20 recorded threads and 30 recorded multilingual cases |
+| Playwright E2E | 14 flows × desktop and Pixel 7 (24 runs pass, 4 are desktop-only) | Full journeys, below |
 
 Round 3 suites:
 - `ledger` / `threads`:
@@ -230,6 +233,8 @@ Round 3 suites:
   - property round trip
   - XSS rendered as text
 - `lifecycle`: the browser fallback is not discarded after a timeout.
+- `ledger` (page list): the client's "that's the full list" reply settles *Pages* in English, Hinglish and Hindi; a question, "not the full list", "that's all for now" or a closing sentence sent before the pages does not.
+- `attest`: *Agreed elsewhere* closes the decision and drops its question; Undo restores both; an empty note is refused; it survives a client reply; it never raises Clarity.
 
 The Round 2 golden-set floors are unchanged and still pass: precision ≥ 97%, recall ≥ 88%, Missing recall ≥ 98%, unsupported 0.
 
@@ -238,6 +243,7 @@ E2E journeys:
 2. **Scope Lock** with the client on a separate phone context: sign-off, refresh, wrong code refused, lock, then a later message labelled out of scope, also after a reload.
 3. A *Change* line stays out of the lock, with the client's note.
 4. Broken sign-off links.
+5. **Agreed elsewhere:** close *Pages* from its Review card; the verdict shows it as yours; Undo.
 5. **A Hindi request:** questions in Hindi, switching to English and Tamil, a Tamil edit not touching English, and the language kept after a reload.
 6. No connection / server error → rules-only result in the browser.
 7. `/diagnostics` shows the reply-thread and multilingual sections.
@@ -258,7 +264,7 @@ E2E journeys:
 | Phones 320 / 360 / 390 / 412 px | No horizontal scroll on any tab, Scope Lock panel or client page; the landing page was 4 px too wide until the live-check fix below |
 | Browser console during all of the above | No errors |
 
-**Live check on production (14 Dec 2026, real AI).** A script drove the deployed site in Chromium, desktop and phone. All 15 checks passed, with no console errors:
+**Live check on production (14 Dec 2026, real AI).** A script drove the deployed site in Chromium, desktop and phone. All 18 checks passed, with no console errors:
 
 | Checked on the live site | Result |
 |---|---|
@@ -266,6 +272,8 @@ E2E journeys:
 | Client reply → update card → *Apply* → *Versions* | v2 with the change |
 | Scope Lock: link → client signs off on a phone → wrong code → right code → lock | Wrong code refused; scope locked |
 | *"Ek page aur add kar do, testimonials ke liye."* after the lock | *Out of scope · change request: Testimonials page*, with both quotes |
+| The client changes the deadline ("Scratch that…") and drops a feature ("On second thought, drop the online payments") | Update card with both quotes each time; the brief changed only after *Apply* |
+| The freelancer's note under *To be confirmed*; the hint on a phone | Note on the client's page and in its PDF; phones say "Tap a brief item" |
 | Refresh | Everything restored |
 | Hindi, Marathi and Tamil requests through the live model | Brief in English with the client's words as receipts; questions in the client's language |
 | Broken `/scope` link; `/diagnostics` | Clear message; Round 3 sections and review counts shown |
@@ -281,7 +289,9 @@ The first run found two problems, fixed the same night and re-checked on product
 - **What changed because of it:**
   - All 3 added their own note to the brief and did not find it in the sign-off PDF. Notes now reach the client page and its PDF.
   - 2 of 3 said "hover" does not fit phones. Touch screens now say "tap".
-  - 2 of 3 found that a named page list stays Unclear until the client confirms it is complete. This is kept by design, and a faster path for small projects is on the roadmap.
+  - 2 of 3 found that a named page list stays Unclear until the client confirms it is complete. It still needs the client's words or yours, but a reply like "that's the full list" now settles it, and *Agreed with the client elsewhere?* settles it in one step, marked as yours.
+  - 1 of 3 found the paste box and the example looked like two ways in. The paste box is now marked *Start here* and the example *Read-only*.
+  - These later fixes are covered by tests but have not been re-tested with users.
 - **Details:** [`USER_TEST.md`](USER_TEST.md).
 
 ## 6. Measured results: golden set (Round 2 benchmark, unchanged)
@@ -312,7 +322,7 @@ The first run found two problems, fixed the same night and re-checked on product
 
 | When | What | Why |
 |---|---|---|
-| Next 2 weeks | Native-speaker review of Marathi and Tamil; fix the wrong-decision errors the Round 3 recordings found, measured on new cases; a one-click "page list is complete" for small projects; test with 5 more freelancers on their own client chats | Every number on `/diagnostics` is now a full-system number; next, every label reviewed by a person and a blind test set; the usability test found open page lists slow for small jobs |
+| Next 2 weeks | Native-speaker review of Marathi and Tamil; fix the wrong-decision errors the Round 3 recordings found, measured on new cases; test with 5 more freelancers on their own client chats, including the new page-list and *Agreed elsewhere* fixes | Every number on `/diagnostics` is now a full-system number; next, every label reviewed by a person and a blind test set; 3 testers is a small sample, and the fixes they led to are not re-tested with users yet |
 | 1–2 months | New project types (mobile app, logo / branding, social media) as new decision schemas; Telugu, Bengali, Gujarati, Kannada | The Gate is generic; only `schema.ts` entries and lexicons are new. Most freelance work in India is not only websites. |
 | 3 months | Quote builder: a price range per confirmed line, with the locked scope as the contract annex; change requests priced as add-ons | The locked scope already says what is in and out; the price is the next question |
 | Later | WhatsApp Business inbox import (with consent); team mode for small agencies with shared history, still with no server-side storage of client text by default | Fewer copy-paste steps without giving up the privacy promise |
@@ -354,7 +364,7 @@ See the README's *Known limitations* section. In short:
 
 ## 11. Team contributions and disclosures
 
-- **Manas Girdhar** (team leader, solo): the product idea and the Round 1 plan; scope and priorities; reviewing and merging every Round 3 pull request; deployment on Vercel; final testing on real devices; running the 3-user usability test.
+- **Manas Girdhar** (team leader, solo): the product idea and the Round 1 plan; scope and priorities; reviewing and merging every Round 3 pull request; deployment on Vercel; final testing on real devices; running the 3-user usability test; checking 30 of the 50 Round 3 test labels by hand.
 - **AI coding assistant:** Claude Code (Anthropic) wrote most of the Round 3 code, tests, datasets and documentation on a branch, in the event window, merged into `main` by pull request after CI passed. Those commits carry a `Co-Authored-By: Claude` trailer.
 - **AI-drafted content:** the 20 reply threads, the 30 multilingual cases and their labels, and the Hinglish, Hindi, Marathi and Tamil question translations were drafted with AI help. Human review is shown per case at `/diagnostics`: 30 of 50 for the Round 3 sets. All 20 reply threads and the 10 Hindi cases were checked by hand against the client's text, with no label changed (review sheets in `docs/review/`). The 20 Marathi and Tamil cases wait for a native speaker.
 - **Full disclosures** (libraries, licences, research sources, runtime model): README → *Disclosures*.
