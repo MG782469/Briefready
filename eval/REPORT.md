@@ -1,6 +1,6 @@
 # BriefReady benchmark report
 
-Generated 2026-12-12 18:31 UTC · website-1.0 · extract-v2 · gate-2.1-r3
+Generated 2026-12-13 20:05 UTC · website-1.0 · extract-v2 · gate-2.1-r3
 
 Dataset: 60 briefs, 194 gold-eligible claims, 18 held out. Recorded live: 60 briefs (2026-12-06T05:18 to 2026-12-06T05:31 UTC). Models answering: gemini-3.1-flash-lite (112 calls).
 
@@ -82,7 +82,7 @@ Cost per review (tokens, in + out): A/B 1541, C 2088.
 
 ## Reply Loop 2.0: update detection on reply threads
 
-Dataset: 20 multi-message threads (eval/threads.ts), 14 labelled client updates, 6 trap threads where no update may be proposed, 6 held out. Recorded live: 4 of 20. Labels reviewed by a human: 0 of 20.
+Dataset: 20 multi-message threads (eval/threads.ts), 14 labelled client updates, 6 trap threads where no update may be proposed, 6 held out. Recorded live: 4 of 20. Labels reviewed by a human: 20 of 20.
 
 **Precision** = proposals that match a labelled update / all proposals. **Recall** = labelled updates proposed / all labelled updates. **Silent overwrites** = old and new answer both present and one of them Confirmed before the freelancer applied anything (must be 0). **Applied correctly** = after one click the new value is Confirmed (or the dropped item is out). **Blocked** = proposals whose new quote did not pass verification, so they cannot be applied yet.
 
@@ -109,7 +109,7 @@ Not a blind test for Devanagari: th-11 and th-12 were written before the Hindi n
 
 ## Multilingual set: Hindi, Marathi, Tamil
 
-Dataset: 30 requests (eval/multilingual.ts): 10 Hindi (Devanagari), 10 Marathi, 10 Tamil; 89 gold-eligible claims, 9 held out. Recorded live: 0 of 30. Labels reviewed by a human: 0 of 30.
+Dataset: 30 requests (eval/multilingual.ts): 10 Hindi (Devanagari), 10 Marathi, 10 Tamil; 89 gold-eligible claims, 9 held out. Recorded live: 0 of 30. Labels reviewed by a human: 10 of 30.
 
 Honesty notes: requests and labels were drafted with an AI coding assistant; the Marathi and Tamil text has not been checked by a native speaker yet. The rule lexicons for these languages were written by the same author shortly before these cases, so rules-only numbers here are not a blind test; the held-out rows are the fairer read.
 

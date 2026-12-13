@@ -128,7 +128,7 @@ The two Devanagari reply threads went from 0% to 100% rules-only recall.
 
 **Honesty notes:**
 - The rules for these languages were written in the same work session as the cases, so these rules-only numbers are not a blind test; the held-out row is the fairer read.
-- The Marathi and Tamil text, the 30 cases and all translations were drafted with an AI coding assistant and have **not** been reviewed by a native speaker.
+- The 30 cases and all translations were drafted with an AI coding assistant. The labels of the 10 Hindi cases have been checked by hand against the client's text; the Marathi and Tamil text has **not** been reviewed by a native speaker.
 - Full-system numbers need one recording run with a key.
 
 ### Improvement 3: Scope Lock
@@ -323,5 +323,5 @@ See the README's *Known limitations* section. In short:
 
 - **Manas Girdhar** (team leader, solo): the product idea and the Round 1 plan; scope and priorities; reviewing and merging every Round 3 pull request; deployment on Vercel; final testing on real devices.
 - **AI coding assistant:** Claude Code (Anthropic) wrote most of the Round 3 code, tests, datasets and documentation on a branch, in the event window, merged into `main` by pull request after CI passed. Those commits carry a `Co-Authored-By: Claude` trailer.
-- **AI-drafted content:** the 20 reply threads, the 30 multilingual cases and their labels, and the Hinglish, Hindi, Marathi and Tamil question translations were drafted with AI help. Human review is shown per case at `/diagnostics` (0 of 50 for the Round 3 sets so far).
+- **AI-drafted content:** the 20 reply threads, the 30 multilingual cases and their labels, and the Hinglish, Hindi, Marathi and Tamil question translations were drafted with AI help. Human review is shown per case at `/diagnostics`: 30 of 50 for the Round 3 sets. All 20 reply threads and the 10 Hindi cases were checked by hand against the client's text, with no label changed (review sheets in `docs/review/`). The 20 Marathi and Tamil cases wait for a native speaker.
 - **Full disclosures** (libraries, licences, research sources, runtime model): README → *Disclosures*.

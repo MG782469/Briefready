@@ -10,7 +10,7 @@
  *    changed answer. Any proposal there is a false positive.
  *
  * Inputs and first-pass labels were drafted with AI help (disclosed in the README) and are open to
- * human review (reviewed: false until the author re-checks them). th-01..th-04 are the four
+ * human review (reviewed: false until a person re-checks them; ids go in THREADS_REVIEWED). th-01..th-04 are the four
  * conflict cases of the golden set and replay their existing recordings.
  * split: every third thread is held out and never used to tune the change-cue lexicon.
  *
@@ -188,5 +188,10 @@ const DRAFTS: Draft[] = [
   },
 ];
 
+/** Ids a person has re-checked by hand against the client's text (docs/review/THREADS_REVIEW.md). */
+export const THREADS_REVIEWED: string[] = [
+  "th-01", "th-02", "th-03", "th-04", "th-05", "th-06", "th-07", "th-08", "th-09", "th-10", "th-11", "th-12", "th-13", "th-14", "th-15", "th-16", "th-17", "th-18", "th-19", "th-20",
+];
+
 /** Every third thread is held out (never used to tune the cue lexicon). */
-export const THREADS: ThreadCase[] = DRAFTS.map((d, i) => ({ ...d, split: i % 3 === 2 ? "heldout" : "tune", reviewed: false }));
+export const THREADS: ThreadCase[] = DRAFTS.map((d, i) => ({ ...d, split: i % 3 === 2 ? "heldout" : "tune", reviewed: THREADS_REVIEWED.includes(d.id) }));

@@ -368,7 +368,9 @@ const TA: Draft[] = [
 ];
 
 /** Ids the author has re-checked by hand (none of the Marathi or Tamil text is native-speaker reviewed). */
-export const MULTILINGUAL_REVIEWED: string[] = [];
+export const MULTILINGUAL_REVIEWED: string[] = [
+  "hi-m01", "hi-m02", "hi-m03", "hi-m04", "hi-m05", "hi-m06", "hi-m07", "hi-m08", "hi-m09", "hi-m10",
+];
 
 export const MULTILINGUAL: GoldCase[] = [HI, MR, TA].flatMap((list) =>
   list.map((d, i) => ({ ...d, split: i % 3 === 2 ? ("heldout" as const) : ("tune" as const), reviewed: MULTILINGUAL_REVIEWED.includes(d.id) })),
