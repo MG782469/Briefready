@@ -127,7 +127,7 @@ Each promise is quoted from the Round 2 submission, followed by what was deliver
 The two Devanagari reply threads went from 0% to 100% rules-only recall.
 
 **Honesty notes:**
-- The rules for these languages were written by the same author shortly before the cases, so these rules-only numbers are not a blind test; the held-out row is the fairer read.
+- The rules for these languages were written in the same work session as the cases, so these rules-only numbers are not a blind test; the held-out row is the fairer read.
 - The Marathi and Tamil text, the 30 cases and all translations were drafted with an AI coding assistant and have **not** been reviewed by a native speaker.
 - Full-system numbers need one recording run with a key.
 
@@ -322,6 +322,6 @@ See the README's *Known limitations* section. In short:
 ## 11. Team contributions and disclosures
 
 - **Manas Girdhar** (team leader, solo): the product idea and the Round 1 plan; scope and priorities; reviewing and merging every Round 3 pull request; deployment on Vercel; final testing on real devices.
-- **AI coding assistant:** Claude Code (Anthropic) wrote most of the Round 3 code, tests, datasets and documentation on a branch, in the event window. Its commits carry a `Co-Authored-By: Claude` trailer.
+- **AI coding assistant:** Claude Code (Anthropic) wrote most of the Round 3 code, tests, datasets and documentation on a branch, in the event window, merged into `main` by pull request after CI passed. Those commits carry a `Co-Authored-By: Claude` trailer.
 - **AI-drafted content:** the 20 reply threads, the 30 multilingual cases and their labels, and the Hinglish, Hindi, Marathi and Tamil question translations were drafted with AI help. Human review is shown per case at `/diagnostics` (0 of 50 for the Round 3 sets so far).
 - **Full disclosures** (libraries, licences, research sources, runtime model): README → *Disclosures*.

@@ -114,7 +114,7 @@ The brief in a Scope Lock link lives only in the part of the URL after `#`. Brow
 | R · rules only (all 30) | 100% | 30.3% | 100% / 26.7% | 100% / 34.4% | 100% / 29.6% |
 | R · rules only, held-out (9) | 100% | 15.2% | | | |
 
-**What these numbers do not show yet:** 16 of the 20 threads and all 30 multilingual cases have no recorded live AI output, so full-system (C) numbers for them are not reported. They will appear at `/diagnostics` after `npm run eval:record` is run with a key; they are not estimated here. The rules for these languages were written by the same author shortly before these cases, so rules-only numbers on them are not a blind test. Of the 4 recorded threads, 3 updates are shown but cannot be applied yet, because those recordings date from Round 2 and contain no verification verdict for the new quote.
+**What these numbers do not show yet:** 16 of the 20 threads and all 30 multilingual cases have no recorded live AI output, so full-system (C) numbers for them are not reported. They will appear at `/diagnostics` after `npm run eval:record` is run with a key; they are not estimated here. The rules for these languages were written in the same work session as these cases, so rules-only numbers on them are not a blind test. Of the 4 recorded threads, 3 updates are shown but cannot be applied yet, because those recordings date from Round 2 and contain no verification verdict for the new quote.
 
 ## How it works
 
@@ -266,7 +266,7 @@ e2e/                   Playwright flow tests
 <details>
 <summary><b>Disclosures (CodeAstra rules 6 and 7)</b></summary>
 
-- **AI coding assistant:** Claude Code (Anthropic) helped write code, tests and documentation in Rounds 2 and 3, inside the event windows. In Round 3 it wrote most of the code for the three improvements on a branch; the author reviewed and merged each pull request. Commits it made carry a `Co-Authored-By: Claude` trailer. In Round 1, AI assistants (Claude, ChatGPT) helped with research summaries, drafting the plan and design review.
+- **AI coding assistant:** Claude Code (Anthropic) helped write code, tests and documentation in Rounds 2 and 3, inside the event windows. In Round 3 it wrote most of the code, tests, datasets and documentation for the three improvements on a branch, which was merged into `main` by pull request after CI passed. Those commits carry a `Co-Authored-By: Claude` trailer. In Round 1, AI assistants (Claude, ChatGPT) helped with research summaries, drafting the plan and design review.
 - **Golden set:** the 60 inputs and their first-pass labels were drafted with AI help against the status contract in this repo. Human review is tracked per case (`reviewed` in `eval/golden.ts`): 60 of 60 have been checked by the author, as `/diagnostics` shows. Review sheets: [`docs/review/`](docs/review/HELDOUT_REVIEW.md), regenerated with `npm run review:sheet`.
 - **Round 3 datasets:** the 20 reply threads and 30 Hindi / Marathi / Tamil requests, and their labels, were drafted with AI help; human review is 0 of 50 so far and is shown at `/diagnostics`. The Marathi and Tamil text has not been checked by a native speaker.
 - **Translations:** the Hinglish, Hindi, Marathi and Tamil versions of the client questions (`src/lib/engine/i18n.ts`) and the Indic lexicon entries were drafted with an AI coding assistant. They are fixed text, not generated at run time. Marathi and Tamil have not been reviewed by a native speaker.
