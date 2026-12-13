@@ -50,7 +50,7 @@ function HeroPreview({ onTry }: { onTry: () => void }) {
   const d = (ms: number) => ({ animationDelay: `${ms}ms` });
   return (
     <div className="relative">
-      <div className="absolute -inset-6 -z-10 rounded-[32px] bg-linear-to-br from-brand/10 via-violet-400/10 to-emerald-300/10 blur-2xl" aria-hidden />
+      <div className="absolute -inset-y-6 inset-x-0 -z-10 rounded-[32px] sm:-inset-6 bg-linear-to-br from-brand/10 via-violet-400/10 to-emerald-300/10 blur-2xl" aria-hidden />
       <div className="card overflow-hidden shadow-lift">
         <div className="flex items-center justify-between border-b border-line bg-slate-50/70 px-4 py-2.5">
           <span className="flex items-center gap-2 text-xs font-semibold text-muted">
@@ -244,7 +244,7 @@ export function Landing({
                       key={s.id}
                       type="button"
                       onClick={() => onSample(i)}
-                      className={`group flex items-center gap-3 rounded-xl border bg-white/80 px-3 py-2.5 text-left transition hover:-translate-y-px hover:border-brand/40 hover:bg-white hover:shadow-card ${active ? "border-brand ring-2 ring-brand/15" : "border-line"}`}
+                      className={`group flex min-w-0 items-center gap-3 rounded-xl border bg-white/80 px-3 py-2.5 text-left transition hover:-translate-y-px hover:border-brand/40 hover:bg-white hover:shadow-card ${active ? "border-brand ring-2 ring-brand/15" : "border-line"}`}
                     >
                       <span className={`flex h-9 w-9 items-center justify-center rounded-lg transition ${active ? "bg-brand text-white" : "bg-brand-soft text-brand group-hover:bg-brand group-hover:text-white"}`}>
                         <Icon size={17} />

@@ -46,6 +46,21 @@ const INDIC_PAGES: { re: RegExp; value: string }[] = [
   { re: /(?<![\p{L}\p{M}])(ब्लॉग|வலைப்பதிவு|பிளாக்)[\p{L}\p{M}]*/gu, value: "blog" },
 ];
 
+/**
+ * The English name of a page the AI named in Hindi, Marathi or Tamil ("होम" -> "Home",
+ * "संपर्क पेज" -> "Contact"), so the brief stays in English while the quote stays as written.
+ * Returns null for a Latin-script value or a name with no known English page.
+ */
+export function englishPageName(value: string): string | null {
+  const v = value.trim().replace(/\s*(?:पेज|पेजेस|पृष्ठ|पान|पाने|பக்கம்|பக்கங்கள்)$/u, "");
+  if (!v || /[A-Za-z]/.test(v)) return null;
+  for (const p of INDIC_PAGES) {
+    const hit = matches(p.re, v)[0];
+    if (hit && hit.index === 0 && hit.text.length >= v.length - 1) return p.value.charAt(0).toUpperCase() + p.value.slice(1);
+  }
+  return null;
+}
+
 /** True when a page name (English, or its Hindi / Marathi / Tamil name) appears in the text. */
 export function pageNamedIn(text: string, value: string): boolean {
   const v = value.trim().toLowerCase();
