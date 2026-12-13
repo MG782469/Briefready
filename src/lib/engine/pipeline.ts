@@ -150,6 +150,7 @@ function unresolvedHint(h: Hint): Requirement {
     needsVerify: false,
     active: true,
     revision: 1,
+    labelDoubt: true, // the extractor left it out
   };
 }
 
@@ -257,7 +258,7 @@ export async function analyze(input: AnalyzeInput): Promise<Analysis> {
   reqs.push(...missingHints.map(unresolvedHint));
 
   // V7 conflicts, then the ledger: which of them did the client explicitly call a change?
-  resolveConflicts(reqs);
+  resolveConflicts(reqs, messages);
   const updates = detectUpdates(reqs, messages);
 
   // 6. V9 batched semantic verification — always the last provider call. A newer answer that

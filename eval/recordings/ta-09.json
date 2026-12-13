@@ -1,0 +1,40 @@
+{
+ "id": "ta-09",
+ "recordedAt": "2026-12-13T21:27:13.528Z",
+ "provider": "gemini",
+ "calls": [
+  {
+   "purpose": "extract",
+   "ok": true,
+   "ms": 2173,
+   "model": "gemini-3.1-flash-lite",
+   "tokensIn": 810,
+   "tokensOut": 467,
+   "user": "HINTS (found by rules; make sure each is represented if it is a requirement, exclusion or past context):\n- date in m1: \"பிப்ரவரி 10\"\n- transaction in m1: \"முன்பதிவு\"\n\n<message id=\"m1\">\nமுன்பதிவு வசதி வேண்டாம். தகவல் மட்டும் காட்டினால் போதும். பிப்ரவரி 10க்குள் லைவ் ஆக வேண்டும்.\n</message>",
+   "response": "{\n  \"requirements\": [\n    {\n      \"decisionKey\": \"booking.calendar\",\n      \"subject\": \"booking facility\",\n      \"value\": \"முன்பதிவு\",\n      \"unit\": null,\n      \"owner\": null,\n      \"modality\": \"required\",\n      \"polarity\": \"exclude\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"முன்பதிவு வசதி வேண்டாம்\"\n        }\n      ]\n    },\n    {\n      \"decisionKey\": \"transactions\",\n      \"subject\": \"transaction type\",\n      \"value\": \"info_only\",\n      \"unit\": null,\n      \"owner\": null,\n      \"modality\": \"required\",\n      \"polarity\": \"include\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"தகவல் மட்டும் காட்டினால் போதும்\"\n        }\n      ]\n    },\n    {\n      \"decisionKey\": \"deadline\",\n      \"subject\": \"project deadline\",\n      \"value\": \"பிப்ரவரி 10\",\n      \"unit\": null,\n      \"owner\": null,\n      \"modality\": \"required\",\n      \"polarity\": \"include\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"பிப்ரவரி 10க்குள் லைவ் ஆக வேண்டும்\"\n        }\n      ]\n    }\n  ]\n}"
+  },
+  {
+   "purpose": "verify",
+   "ok": true,
+   "ms": 1596,
+   "model": "gemini-3.1-flash-lite",
+   "tokensIn": 285,
+   "tokensOut": 253,
+   "user": "ID: r1\nCLAIM: The client requires: No calendar source: முன்பதிவு (this is an EXCLUSION: the client does NOT want it). This is about the current project.\nQUOTE: \"முன்பதிவு வசதி வேண்டாம்\"\n<context>முன்பதிவு வசதி வேண்டாம். தகவல் மட்டும் காட்டினால் போதும்.</context>\n\nID: r2\nCLAIM: The client requires: Information-only website. This is about the current project.\nQUOTE: \"தகவல் மட்டும் காட்டினால் போதும்\"\n<context>முன்பதிவு வசதி வேண்டாம். தகவல் மட்டும் காட்டினால் போதும். பிப்ரவரி 10க்குள் லைவ் ஆக வேண்டும்.</context>",
+   "response": "{\n  \"results\": [\n    {\n      \"id\": \"r1\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The text explicitly states 'முன்பதிவு வசதி வேண்டாம்' (Booking facility is not wanted), which confirms the exclusion.\"\n    },\n    {\n      \"id\": \"r2\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The text explicitly states 'தகவல் மட்டும் காட்டினால் போதும்' (It is enough to show information only), confirming the requirement for an information-only website.\"\n    }\n  ]\n}"
+  }
+ ],
+ "live": {
+  "mode": "ai",
+  "complete": true,
+  "totalMs": 3784,
+  "calls": 2,
+  "rejections": []
+ },
+ "attempts": [
+  {
+   "at": "2026-12-13T21:27:13.528Z",
+   "complete": true
+  }
+ ]
+}

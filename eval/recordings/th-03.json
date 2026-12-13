@@ -1,0 +1,44 @@
+{
+ "id": "th-03",
+ "recordedAt": "2026-12-13T21:27:59.595Z",
+ "provider": "gemini",
+ "calls": [
+  {
+   "purpose": "extract",
+   "ok": true,
+   "ms": 1631,
+   "model": "gemini-3.1-flash-lite",
+   "tokensIn": 837,
+   "tokensOut": 659,
+   "user": "HINTS (found by rules; make sure each is represented if it is a requirement, exclusion or past context):\n- date in m1: \"10 January.\"\n- page in m1: \"Home\"\n- page in m1: \"Contact\"\n- date in m2: \"20 January\"\n\n<message id=\"m1\">\nDeadline is 10 January. Pages: Home, Rooms, Contact.\n</message>\n<message id=\"m2\">\nDeadline 20 January kar do please.\n</message>",
+   "response": "{\n  \"requirements\": [\n    {\n      \"decisionKey\": \"deadline\",\n      \"subject\": \"deadline\",\n      \"value\": \"10 January\",\n      \"unit\": null,\n      \"owner\": null,\n      \"modality\": \"required\",\n      \"polarity\": \"include\",\n      \"context\": \"past\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"Deadline is 10 January.\"\n        }\n      ]\n    },\n    {\n      \"decisionKey\": \"pages.list\",\n      \"subject\": \"pages\",\n      \"value\": \"Home\",\n      \"unit\": null,\n      \"owner\": null,\n      \"modality\": \"required\",\n      \"polarity\": \"include\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"Pages: Home\"\n        }\n      ]\n    },\n    {\n      \"decisionKey\": \"pages.list\",\n      \"subject\": \"pages\",\n      \"value\": \"Rooms\",\n      \"unit\": null,\n      \"owner\": null,\n      \"modality\": \"required\",\n      \"polarity\": \"include\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"Rooms\"\n        }\n      ]\n    },\n    {\n      \"decisionKey\": \"pages.list\",\n      \"subject\": \"pages\",\n      \"value\": \"Contact\",\n      \"unit\": null,\n      \"owner\": null,\n      \"modality\": \"required\",\n      \"polarity\": \"include\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"Contact\"\n        }\n      ]\n    },\n    {\n      \"decisionKey\": \"deadline\",\n      \"subject\": \"deadline\",\n      \"value\": \"20 January\",\n      \"unit\": null,\n      \"owner\": null,\n      \"modality\": \"required\",\n      \"polarity\": \"include\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m2\",\n          \"quote\": \"Deadline 20 January kar do please.\"\n        }\n      ]\n    }\n  ]\n}"
+  },
+  {
+   "purpose": "verify",
+   "ok": true,
+   "ms": 1119,
+   "model": "gemini-3.1-flash-lite",
+   "tokensIn": 198,
+   "tokensOut": 177,
+   "user": "ID: r5\nCLAIM: The client requires: Timing: 20 January. This is about the current project.\nQUOTE: \"Deadline 20 January kar do please.\"\n<context>Deadline 20 January kar do please.</context>",
+   "response": "{\n  \"results\": [\n    {\n      \"id\": \"r5\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The client explicitly requests the deadline to be set to 20 January.\"\n    }\n  ]\n}"
+  }
+ ],
+ "live": {
+  "mode": "ai",
+  "complete": true,
+  "totalMs": 2762,
+  "calls": 2,
+  "rejections": []
+ },
+ "attempts": [
+  {
+   "at": "2026-12-13T21:18:05.848Z",
+   "complete": true
+  },
+  {
+   "at": "2026-12-13T21:27:59.595Z",
+   "complete": true
+  }
+ ]
+}

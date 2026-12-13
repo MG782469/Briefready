@@ -1,0 +1,40 @@
+{
+ "id": "ta-07",
+ "recordedAt": "2026-12-13T21:26:50.272Z",
+ "provider": "gemini",
+ "calls": [
+  {
+   "purpose": "extract",
+   "ok": true,
+   "ms": 1277,
+   "model": "gemini-3.1-flash-lite",
+   "tokensIn": 818,
+   "tokensOut": 454,
+   "user": "HINTS (found by rules; make sure each is represented if it is a requirement, exclusion or past context):\n- transaction in m1: \"முன்பதிவு\"\n- transaction in m2: \"முன்பதிவு\"\n\n<message id=\"m1\">\nஎனக்கு ஆன்லைன் முன்பதிவு வேண்டும்.\n</message>\n<message id=\"m2\">\nஆன்லைன் முன்பதிவு வேண்டாம், அழைப்பு பட்டன் மட்டும் போதும்.\n</message>",
+   "response": "{\n  \"requirements\": [\n    {\n      \"decisionKey\": \"transactions\",\n      \"subject\": \"online booking\",\n      \"value\": \"booking\",\n      \"unit\": null,\n      \"owner\": null,\n      \"modality\": \"required\",\n      \"polarity\": \"include\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"எனக்கு ஆன்லைன் முன்பதிவு வேண்டும்.\"\n        }\n      ]\n    },\n    {\n      \"decisionKey\": \"transactions\",\n      \"subject\": \"online booking\",\n      \"value\": \"booking\",\n      \"unit\": null,\n      \"owner\": null,\n      \"modality\": \"required\",\n      \"polarity\": \"exclude\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m2\",\n          \"quote\": \"ஆன்லைன் முன்பதிவு வேண்டாம்\"\n        }\n      ]\n    },\n    {\n      \"decisionKey\": \"features\",\n      \"subject\": \"call button\",\n      \"value\": \"அழைப்பு பட்டன்\",\n      \"unit\": null,\n      \"owner\": null,\n      \"modality\": \"required\",\n      \"polarity\": \"include\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m2\",\n          \"quote\": \"அழைப்பு பட்டன் மட்டும் போதும்.\"\n        }\n      ]\n    }\n  ]\n}"
+  },
+  {
+   "purpose": "verify",
+   "ok": true,
+   "ms": 1120,
+   "model": "gemini-3.1-flash-lite",
+   "tokensIn": 268,
+   "tokensOut": 225,
+   "user": "ID: r2\nCLAIM: The client requires: No online bookings (this is an EXCLUSION: the client does NOT want it). This is about the current project.\nQUOTE: \"ஆன்லைன் முன்பதிவு வேண்டாம்\"\n<context>ஆன்லைன் முன்பதிவு வேண்டாம், அழைப்பு பட்டன் மட்டும் போதும்.</context>\n\nID: r3\nCLAIM: The client requires: அழைப்பு பட்டன். This is about the current project.\nQUOTE: \"அழைப்பு பட்டன் மட்டும் போதும்.\"\n<context>ஆன்லைன் முன்பதிவு வேண்டாம், அழைப்பு பட்டன் மட்டும் போதும்.</context>",
+   "response": "{\n  \"results\": [\n    {\n      \"id\": \"r2\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The text explicitly states 'ஆன்லைன் முன்பதிவு வேண்டாம்' which translates to 'No online booking'.\"\n    },\n    {\n      \"id\": \"r3\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The text explicitly states 'அழைப்பு பட்டன் மட்டும் போதும்' which translates to 'Call button is enough'.\"\n    }\n  ]\n}"
+  }
+ ],
+ "live": {
+  "mode": "ai",
+  "complete": true,
+  "totalMs": 2728,
+  "calls": 2,
+  "rejections": []
+ },
+ "attempts": [
+  {
+   "at": "2026-12-13T21:26:50.272Z",
+   "complete": true
+  }
+ ]
+}

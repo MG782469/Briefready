@@ -10,8 +10,8 @@
  *    changed answer. Any proposal there is a false positive.
  *
  * Inputs and first-pass labels were drafted with AI help (disclosed in the README) and are open to
- * human review (reviewed: false until a person re-checks them; ids go in THREADS_REVIEWED). th-01..th-04 are the four
- * conflict cases of the golden set and replay their existing recordings.
+ * human review (reviewed: false until a person re-checks them; ids go in THREADS_REVIEWED). th-01..th-04 use the messages of
+ * the four conflict cases of the golden set (cf-01..cf-04) and have their own recordings, made in Round 3.
  * split: every third thread is held out and never used to tune the change-cue lexicon.
  *
  * Not a blind test for Devanagari: th-11 and th-12 were written first, and the Hindi number, money
@@ -43,7 +43,6 @@ const DRAFTS: Draft[] = [
   {
     id: "th-01",
     lang: "en",
-    recording: "cf-01",
     messages: ["I need a website with 5 pages. I do not want online payments. My previous website cost Rs 20,000.", "Actually make it 3 pages. Also add a gallery page."],
     updates: [{ key: "pages.count", kind: "replace", match: "\\b3\\b" }],
     note: "Page count 5 -> 3 with 'Actually'. The gallery is an addition, not an update.",
@@ -51,7 +50,6 @@ const DRAFTS: Draft[] = [
   {
     id: "th-02",
     lang: "en",
-    recording: "cf-02",
     messages: ["We need a 5 page website for our hotel, budget Rs 20,000.", "Sorry, budget is Rs 25,000."],
     updates: [{ key: "budget", kind: "replace", match: "25,?000" }],
     note: "Budget corrected with 'Sorry,'.",
@@ -59,7 +57,6 @@ const DRAFTS: Draft[] = [
   {
     id: "th-03",
     lang: "hinglish",
-    recording: "cf-03",
     messages: ["Deadline is 10 January. Pages: Home, Rooms, Contact.", "Deadline 20 January kar do please."],
     updates: [{ key: "deadline", kind: "replace", match: "20" }],
     note: "Deadline moved with 'kar do'.",
@@ -67,7 +64,6 @@ const DRAFTS: Draft[] = [
   {
     id: "th-04",
     lang: "hinglish",
-    recording: "cf-04",
     messages: ["Mujhe online booking chahiye.", "Online booking nahi chahiye, sirf call button."],
     updates: [{ key: "transactions|features|booking", kind: "remove", match: "book" }],
     note: "Booking asked for, then dropped ('nahi chahiye').",

@@ -7,7 +7,7 @@ import { EXAMPLE, INSTRUCTION, MODALITY, NEGATION, PAST, VAGUE, type VagueCatego
 import { datesIn, numbersIn, rangesIn, sameNumber, valueToNumber } from "./normalize";
 import { ALLOWED_KEYS, DECISION_BY_KEY, META_KEYS, decisionOf } from "./schema";
 import { englishPageName, pageNamedIn } from "./rules";
-import { clauses, neighbourhood, locateExact } from "./text";
+import { clauses, neighbourhood, locateExact, sentences } from "./text";
 import { CandidateSchema, type Candidate, type Check, type Message, type Modality, type Requirement, type Span } from "./types";
 
 export interface GateResult {
@@ -241,6 +241,7 @@ function applyPolarity(r: Requirement, text: string, span: Span) {
   const a = anchorIn(r, span);
   const neg = negationNear(text, a.start, a.end);
   if (NOT_EXCLUDABLE.has(r.decisionKey) && (neg || r.polarity === "exclude")) {
+    if (!neg) r.labelDoubt = true; // only the extractor's label says "excluded"
     r.polarity = "include";
     r.fastPath = undefined;
     r.needsVerify = false;
@@ -259,6 +260,8 @@ function applyPolarity(r: Requirement, text: string, span: Span) {
   } else if (r.polarity === "exclude" && !neg) {
     r.checks.push({ name: "V4 Polarity", result: "uncertain", detail: "Marked as an exclusion but no negation cue was found; must pass semantic verification." });
     r.forceVerify = true;
+    // a single answer ("dark theme") the extractor calls excluded is often one it thinks a later message replaced
+    if (DECISION_BY_KEY[decisionOf(r.decisionKey)]?.valueType !== "set" || r.decisionKey === "pages.count") r.labelDoubt = true;
   } else {
     r.checks.push({ name: "V4 Polarity", result: "pass", detail: neg ? `Exclusion supported by "${neg}".` : "No negation near the quote." });
   }
@@ -539,8 +542,22 @@ export function dedupe(reqs: Requirement[]): Requirement[] {
 // V7 conflicts (typed by value) ---------------------------------------------------
 const unconditional = (r: Requirement) => r.modality === "required" || r.modality === "unknown";
 
-export function resolveConflicts(reqs: Requirement[]) {
+/**
+ * How the client's own words read at a span, whatever the extractor said: null when the sentence is about
+ * a past project, gives an example, or states a condition or an option; otherwise asked for or excluded.
+ */
+export function plainReading(text: string, span: Span): "include" | "exclude" | null {
+  const s = sentences(text).find((x) => x.start <= span.start && span.start < x.end);
+  const sentence = s ? s.text : text.slice(span.start, span.end);
+  if (matches(PAST, sentence).length || matches(EXAMPLE, sentence).length) return null;
+  const { modality } = lexModality(text, span.start);
+  if (modality === "conditional" || modality === "optional") return null;
+  return negationNear(text, span.start, span.end) ? "exclude" : "include";
+}
+
+export function resolveConflicts(reqs: Requirement[], msgs?: Message[]) {
   const live = reqs.filter((r) => r.active && r.context === "current" && r.provenance === "client" && r.status === "confirmed");
+  if (msgs) laterAnswers(reqs, msgs, live);
   const byKey = new Map<string, Requirement[]>();
   for (const r of live) byKey.set(r.decisionKey, [...(byKey.get(r.decisionKey) ?? []), r]);
   for (const [key, list] of byKey) {
@@ -559,6 +576,54 @@ export function resolveConflicts(reqs: Requirement[]) {
       const values = new Set(firm.map((g) => normValue(g.value)));
       if (values.size > 1) for (const g of firm) markConflict(g, `Different values for the same decision: ${[...values].join(" vs ")}.`);
     }
+  }
+}
+
+/**
+ * Reply Loop 2.0: the extractor sometimes settles a change by itself. It leaves the earlier answer out, or calls
+ * it "excluded" with no negation in the text, so the later answer would be Confirmed without the freelancer
+ * ever seeing that the client changed it. Code reads that earlier quote as the client wrote it: if it is a plain
+ * answer and a later message holds a confirmed, different one, both become a conflict. The ledger then proposes
+ * the update when the client used a change cue, and asks the client otherwise.
+ */
+function laterAnswers(reqs: Requirement[], msgs: Message[], live: Requirement[]) {
+  const at = (r: Requirement) => msgs.findIndex((m) => m.id === r.evidence[0]?.messageId);
+  for (const d of reqs) {
+    if (!d.labelDoubt || !d.active || d.provenance !== "client" || d.conflicted || !unconditional(d)) continue;
+    const m = msgs[at(d)];
+    const reading = m ? plainReading(m.originalText, d.evidence[0]) : null;
+    if (!reading) continue;
+    const setLike = DECISION_BY_KEY[decisionOf(d.decisionKey)]?.valueType === "set" && d.decisionKey !== "pages.count";
+    const later = live.filter(
+      (c) =>
+        c !== d &&
+        c.decisionKey === d.decisionKey &&
+        at(c) > at(d) &&
+        unconditional(c) &&
+        (setLike
+          ? normValue(c.value) === normValue(d.value) && c.polarity !== reading
+          : reading === "include" && c.polarity === "include" && c.value !== null && d.value !== null && normValue(c.value) !== normValue(d.value)),
+    );
+    if (!later.length) continue;
+    // the extractor may give one statement twice ("online payments" and "payment" from "drop the online payments"):
+    // an overlapping twin in the same message is the same answer, so it joins the same update
+    if (setLike)
+      for (const c of [...later]) {
+        const e = c.evidence[0];
+        for (const t of live) {
+          const te = t.evidence[0];
+          if (later.includes(t) || t === d || t.decisionKey !== c.decisionKey || t.polarity !== c.polarity || te.messageId !== e.messageId) continue;
+          if (te.start >= e.end || e.start >= te.end || !c.value || !te.text.toLowerCase().includes(c.value.toLowerCase())) continue;
+          t.checks.push({ name: "V7 Conflict", result: "uncertain", detail: `Same statement as "${e.text}" (overlapping quote): grouped with "${c.value}".` });
+          t.value = c.value;
+          later.push(t);
+        }
+      }
+    d.polarity = reading;
+    d.context = "current";
+    d.vagueTerm = undefined;
+    d.checks.push({ name: "V7 Conflict", result: "uncertain", detail: `Read as the client wrote it ("${d.evidence[0].text}"), not as the extractor labelled it, because ${later[0].evidence[0].messageId} answers differently.` });
+    for (const g of [d, ...later]) markConflict(g, `The client answered this differently in a later message (${later[0].evidence[0].messageId}).`);
   }
 }
 

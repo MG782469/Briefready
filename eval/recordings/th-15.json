@@ -1,0 +1,34 @@
+{
+ "id": "th-15",
+ "recordedAt": "2026-12-13T21:31:53.112Z",
+ "provider": "gemini",
+ "calls": [
+  {
+   "purpose": "extract",
+   "ok": true,
+   "ms": 1288,
+   "model": "gemini-3.1-flash-lite",
+   "tokensIn": 825,
+   "tokensOut": 374,
+   "user": "HINTS (found by rules; make sure each is represented if it is a requirement, exclusion or past context):\n- money in m1: \"Rs 40,000\"\n- money in m2: \"Rs 45,000\"\n\n<message id=\"m1\">\nBudget is Rs 40,000.\n</message>\n<message id=\"m2\">\nBudget is Rs 45,000.\n</message>",
+   "response": "{\n  \"requirements\": [\n    {\n      \"decisionKey\": \"budget\",\n      \"subject\": \"budget\",\n      \"value\": \"Rs 40,000\",\n      \"unit\": null,\n      \"owner\": null,\n      \"modality\": \"required\",\n      \"polarity\": \"exclude\",\n      \"context\": \"past\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"Budget is Rs 40,000.\"\n        }\n      ]\n    },\n    {\n      \"decisionKey\": \"budget\",\n      \"subject\": \"budget\",\n      \"value\": \"Rs 45,000\",\n      \"unit\": null,\n      \"owner\": null,\n      \"modality\": \"required\",\n      \"polarity\": \"include\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m2\",\n          \"quote\": \"Budget is Rs 45,000.\"\n        }\n      ]\n    }\n  ]\n}"
+  }
+ ],
+ "live": {
+  "mode": "ai",
+  "complete": true,
+  "totalMs": 1289,
+  "calls": 1,
+  "rejections": []
+ },
+ "attempts": [
+  {
+   "at": "2026-12-13T21:20:32.478Z",
+   "complete": true
+  },
+  {
+   "at": "2026-12-13T21:31:53.112Z",
+   "complete": true
+  }
+ ]
+}

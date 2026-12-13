@@ -1,0 +1,40 @@
+{
+ "id": "hi-m02",
+ "recordedAt": "2026-12-13T21:22:01.162Z",
+ "provider": "gemini",
+ "calls": [
+  {
+   "purpose": "extract",
+   "ok": true,
+   "ms": 1794,
+   "model": "gemini-3.1-flash-lite",
+   "tokensIn": 826,
+   "tokensOut": 684,
+   "user": "HINTS (found by rules; make sure each is represented if it is a requirement, exclusion or past context):\n- date in m1: \"1 नवंबर\"\n- money in m1: \"18 हज़ार\"\n- page_count in m1: \"4 पेज\"\n\n<message id=\"m1\">\nमेरी बेकरी है। 4 पेज की वेबसाइट चाहिए। बजट 18 हज़ार है। 1 नवंबर तक तैयार होनी चाहिए। लोगो मेरे पास पहले से है।\n</message>",
+   "response": "{\n  \"requirements\": [\n    {\n      \"decisionKey\": \"business\",\n      \"subject\": \"business type\",\n      \"value\": \"बेकरी\",\n      \"unit\": null,\n      \"owner\": null,\n      \"modality\": \"required\",\n      \"polarity\": \"include\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"मेरी बेकरी है\"\n        }\n      ]\n    },\n    {\n      \"decisionKey\": \"pages.count\",\n      \"subject\": \"page count\",\n      \"value\": \"4\",\n      \"unit\": \"पेज\",\n      \"owner\": null,\n      \"modality\": \"required\",\n      \"polarity\": \"include\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"4 पेज की वेबसाइट चाहिए\"\n        }\n      ]\n    },\n    {\n      \"decisionKey\": \"budget\",\n      \"subject\": \"budget\",\n      \"value\": \"18 हज़ार\",\n      \"unit\": null,\n      \"owner\": null,\n      \"modality\": \"required\",\n      \"polarity\": \"include\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"बजट 18 हज़ार है\"\n        }\n      ]\n    },\n    {\n      \"decisionKey\": \"deadline\",\n      \"subject\": \"deadline\",\n      \"value\": \"1 नवंबर\",\n      \"unit\": null,\n      \"owner\": null,\n      \"modality\": \"required\",\n      \"polarity\": \"include\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"1 नवंबर तक तैयार होनी चाहिए\"\n        }\n      ]\n    },\n    {\n      \"decisionKey\": \"content.logo.owner\",\n      \"subject\": \"logo\",\n      \"value\": \"client\",\n      \"unit\": null,\n      \"owner\": \"client\",\n      \"modality\": \"required\",\n      \"polarity\": \"include\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"लोगो मेरे पास पहले से है\"\n        }\n      ]\n    }\n  ]\n}"
+  },
+  {
+   "purpose": "verify",
+   "ok": true,
+   "ms": 2749,
+   "model": "gemini-3.1-flash-lite",
+   "tokensIn": 275,
+   "tokensOut": 217,
+   "user": "ID: r3\nCLAIM: The client requires: Budget: 18,000 (currency not stated). This is about the current project.\nQUOTE: \"बजट 18 हज़ार है\"\n<context>4 पेज की वेबसाइट चाहिए। बजट 18 हज़ार है। 1 नवंबर तक तैयार होनी चाहिए।</context>\n\nID: r5\nCLAIM: The client requires: Client provides the logo. This is about the current project.\nQUOTE: \"लोगो मेरे पास पहले से है\"\n<context>1 नवंबर तक तैयार होनी चाहिए। लोगो मेरे पास पहले से है।</context>",
+   "response": "{\n  \"results\": [\n    {\n      \"id\": \"r3\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The text explicitly states the budget is 18,000 for the current project.\"\n    },\n    {\n      \"id\": \"r5\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The text explicitly states the client already has the logo for the current project.\"\n    }\n  ]\n}"
+  }
+ ],
+ "live": {
+  "mode": "ai",
+  "complete": true,
+  "totalMs": 5119,
+  "calls": 2,
+  "rejections": []
+ },
+ "attempts": [
+  {
+   "at": "2026-12-13T21:22:01.162Z",
+   "complete": true
+  }
+ ]
+}

@@ -1,0 +1,40 @@
+{
+ "id": "ta-02",
+ "recordedAt": "2026-12-13T21:25:55.147Z",
+ "provider": "gemini",
+ "calls": [
+  {
+   "purpose": "extract",
+   "ok": true,
+   "ms": 1656,
+   "model": "gemini-3.1-flash-lite",
+   "tokensIn": 817,
+   "tokensOut": 582,
+   "user": "HINTS (found by rules; make sure each is represented if it is a requirement, exclusion or past context):\n- money in m1: \"20 ஆயிரம்\"\n- page_count in m1: \"4 பக்க\"\n\n<message id=\"m1\">\nஎனக்கு 4 பக்க வெப்சைட் வேண்டும். பட்ஜெட் 20 ஆயிரம். லோகோ என்னிடம் ஏற்கனவே உள்ளது. எழுத்து உள்ளடக்கத்தை நானே தருகிறேன்.\n</message>",
+   "response": "{\n  \"requirements\": [\n    {\n      \"decisionKey\": \"pages.count\",\n      \"subject\": \"website\",\n      \"value\": \"4\",\n      \"unit\": \"பக்க\",\n      \"owner\": \"freelancer\",\n      \"modality\": \"required\",\n      \"polarity\": \"include\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"4 பக்க வெப்சைட் வேண்டும்\"\n        }\n      ]\n    },\n    {\n      \"decisionKey\": \"budget\",\n      \"subject\": \"website\",\n      \"value\": \"20 ஆயிரம்\",\n      \"unit\": null,\n      \"owner\": \"freelancer\",\n      \"modality\": \"required\",\n      \"polarity\": \"include\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"பட்ஜெட் 20 ஆயிரம்\"\n        }\n      ]\n    },\n    {\n      \"decisionKey\": \"content.logo.owner\",\n      \"subject\": \"logo\",\n      \"value\": \"client\",\n      \"unit\": null,\n      \"owner\": \"client\",\n      \"modality\": \"required\",\n      \"polarity\": \"include\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"லோகோ என்னிடம் ஏற்கனவே உள்ளது\"\n        }\n      ]\n    },\n    {\n      \"decisionKey\": \"content.text.owner\",\n      \"subject\": \"text content\",\n      \"value\": \"client\",\n      \"unit\": null,\n      \"owner\": \"client\",\n      \"modality\": \"required\",\n      \"polarity\": \"include\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"எழுத்து உள்ளடக்கத்தை நானே தருகிறேன்\"\n        }\n      ]\n    }\n  ]\n}"
+  },
+  {
+   "purpose": "verify",
+   "ok": true,
+   "ms": 1403,
+   "model": "gemini-3.1-flash-lite",
+   "tokensIn": 352,
+   "tokensOut": 274,
+   "user": "ID: r2\nCLAIM: The client requires: Budget: 20,000 (currency not stated). This is about the current project.\nQUOTE: \"பட்ஜெட் 20 ஆயிரம்\"\n<context>எனக்கு 4 பக்க வெப்சைட் வேண்டும். பட்ஜெட் 20 ஆயிரம். லோகோ என்னிடம் ஏற்கனவே உள்ளது.</context>\n\nID: r3\nCLAIM: The client requires: Client provides the logo. This is about the current project.\nQUOTE: \"லோகோ என்னிடம் ஏற்கனவே உள்ளது\"\n<context>பட்ஜெட் 20 ஆயிரம். லோகோ என்னிடம் ஏற்கனவே உள்ளது. எழுத்து உள்ளடக்கத்தை நானே தருகிறேன்.</context>\n\nID: r4\nCLAIM: The client requires: Client provides the text. This is about the current project.\nQUOTE: \"எழுத்து உள்ளடக்கத்தை நானே தருகிறேன்\"\n<context>லோகோ என்னிடம் ஏற்கனவே உள்ளது. எழுத்து உள்ளடக்கத்தை நானே தருகிறேன்.</context>",
+   "response": "{\n  \"results\": [\n    {\n      \"id\": \"r2\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The text explicitly states the budget is 20,000 for the current project.\"\n    },\n    {\n      \"id\": \"r3\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The text explicitly states that the client already has the logo.\"\n    },\n    {\n      \"id\": \"r4\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The text explicitly states that the client will provide the text content.\"\n    }\n  ]\n}"
+  }
+ ],
+ "live": {
+  "mode": "ai",
+  "complete": true,
+  "totalMs": 3147,
+  "calls": 2,
+  "rejections": []
+ },
+ "attempts": [
+  {
+   "at": "2026-12-13T21:25:55.147Z",
+   "complete": true
+  }
+ ]
+}

@@ -1,0 +1,40 @@
+{
+ "id": "hi-m07",
+ "recordedAt": "2026-12-13T21:22:58.927Z",
+ "provider": "gemini",
+ "calls": [
+  {
+   "purpose": "extract",
+   "ok": true,
+   "ms": 2359,
+   "model": "gemini-3.1-flash-lite",
+   "tokensIn": 850,
+   "tokensOut": 680,
+   "user": "HINTS (found by rules; make sure each is represented if it is a requirement, exclusion or past context):\n- money in m1: \"20,000 रुपये\"\n- page_count in m1: \"5 पेज\"\n- money in m2: \"25,000 रुपये\"\n\n<message id=\"m1\">\nहमें होटल के लिए 5 पेज की वेबसाइट चाहिए, बजट 20,000 रुपये।\n</message>\n<message id=\"m2\">\nमाफ़ कीजिए, बजट 25,000 रुपये है।\n</message>",
+   "response": "{\n  \"requirements\": [\n    {\n      \"decisionKey\": \"business\",\n      \"subject\": \"business type\",\n      \"value\": \"होटल\",\n      \"unit\": null,\n      \"owner\": null,\n      \"modality\": \"required\",\n      \"polarity\": \"include\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"होटल के लिए\"\n        }\n      ]\n    },\n    {\n      \"decisionKey\": \"pages.count\",\n      \"subject\": \"page count\",\n      \"value\": \"5\",\n      \"unit\": \"पेज\",\n      \"owner\": null,\n      \"modality\": \"required\",\n      \"polarity\": \"include\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"5 पेज\"\n        }\n      ]\n    },\n    {\n      \"decisionKey\": \"project.type\",\n      \"subject\": \"project type\",\n      \"value\": \"वेबसाइट\",\n      \"unit\": null,\n      \"owner\": null,\n      \"modality\": \"required\",\n      \"polarity\": \"include\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"वेबसाइट\"\n        }\n      ]\n    },\n    {\n      \"decisionKey\": \"budget\",\n      \"subject\": \"budget\",\n      \"value\": \"20,000 रुपये\",\n      \"unit\": null,\n      \"owner\": null,\n      \"modality\": \"required\",\n      \"polarity\": \"include\",\n      \"context\": \"past\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"बजट 20,000 रुपये\"\n        }\n      ]\n    },\n    {\n      \"decisionKey\": \"budget\",\n      \"subject\": \"budget\",\n      \"value\": \"25,000 रुपये\",\n      \"unit\": null,\n      \"owner\": null,\n      \"modality\": \"required\",\n      \"polarity\": \"include\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m2\",\n          \"quote\": \"बजट 25,000 रुपये\"\n        }\n      ]\n    }\n  ]\n}"
+  },
+  {
+   "purpose": "verify",
+   "ok": true,
+   "ms": 1317,
+   "model": "gemini-3.1-flash-lite",
+   "tokensIn": 211,
+   "tokensOut": 200,
+   "user": "ID: r5\nCLAIM: The client requires: Budget: ₹25,000. This is about the current project.\nQUOTE: \"बजट 25,000 रुपये\"\n<context>माफ़ कीजिए, बजट 25,000 रुपये है।</context>",
+   "response": "{\n  \"results\": [\n    {\n      \"id\": \"r5\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The context explicitly states 'माफ़ कीजिए, बजट 25,000 रुपये है', which confirms the budget requirement for the current project.\"\n    }\n  ]\n}"
+  }
+ ],
+ "live": {
+  "mode": "ai",
+  "complete": true,
+  "totalMs": 4048,
+  "calls": 2,
+  "rejections": []
+ },
+ "attempts": [
+  {
+   "at": "2026-12-13T21:22:58.927Z",
+   "complete": true
+  }
+ ]
+}

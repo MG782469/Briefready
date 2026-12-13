@@ -95,6 +95,9 @@ export interface Requirement {
   fastPath?: string;
   needsVerify: boolean;
   forceVerify?: boolean;
+  /** The extractor's label is not what the text says: it left this answer out (rules found it), or called a single answer
+   *  "excluded" with no negation nearby. V7 reads such a record as the client wrote it when a later message answers differently. */
+  labelDoubt?: boolean;
   verified?: boolean;
   conflicted?: boolean;
   /** What the record was before V7 marked it conflicted (Reply Loop 2.0 uses it to decide if an update may be applied). */

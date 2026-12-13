@@ -1,0 +1,50 @@
+{
+ "id": "hi-m09",
+ "recordedAt": "2026-12-13T21:23:24.743Z",
+ "provider": "gemini",
+ "calls": [
+  {
+   "purpose": "extract",
+   "ok": true,
+   "ms": 2178,
+   "model": "gemini-3.1-flash-lite",
+   "tokensIn": 818,
+   "tokensOut": 654,
+   "user": "HINTS (found by rules; make sure each is represented if it is a requirement, exclusion or past context):\n- page in m1: \"होम\"\n- page in m1: \"संपर्क\"\n- page in m1: \"सर्विसेज़\"\n\n<message id=\"m1\">\nब्लॉग नहीं चाहिए। सिर्फ़ होम, सर्विसेज़ और संपर्क पेज चाहिए। डोमेन और होस्टिंग हमारे पास पहले से है।\n</message>",
+   "response": "[\n  {\n    \"decisionKey\": \"blog.writer\",\n    \"subject\": \"blog\",\n    \"value\": \"no\",\n    \"unit\": null,\n    \"owner\": null,\n    \"modality\": \"required\",\n    \"polarity\": \"exclude\",\n    \"context\": \"current\",\n    \"evidence\": [\n      {\n        \"messageId\": \"m1\",\n        \"quote\": \"ब्लॉग नहीं चाहिए\"\n      }\n    ]\n  },\n  {\n    \"decisionKey\": \"pages.list\",\n    \"subject\": \"page\",\n    \"value\": \"होम\",\n    \"unit\": null,\n    \"owner\": null,\n    \"modality\": \"required\",\n    \"polarity\": \"include\",\n    \"context\": \"current\",\n    \"evidence\": [\n      {\n        \"messageId\": \"m1\",\n        \"quote\": \"होम\"\n      }\n    ]\n  },\n  {\n    \"decisionKey\": \"pages.list\",\n    \"subject\": \"page\",\n    \"value\": \"सर्विसेज़\",\n    \"unit\": null,\n    \"owner\": null,\n    \"modality\": \"required\",\n    \"polarity\": \"include\",\n    \"context\": \"current\",\n    \"evidence\": [\n      {\n        \"messageId\": \"m1\",\n        \"quote\": \"सर्विसेज़\"\n      }\n    ]\n  },\n  {\n    \"decisionKey\": \"pages.list\",\n    \"subject\": \"page\",\n    \"value\": \"संपर्क\",\n    \"unit\": null,\n    \"owner\": null,\n    \"modality\": \"required\",\n    \"polarity\": \"include\",\n    \"context\": \"current\",\n    \"evidence\": [\n      {\n        \"messageId\": \"m1\",\n        \"quote\": \"संपर्क\"\n      }\n    ]\n  },\n  {\n    \"decisionKey\": \"domain_hosting\",\n    \"subject\": \"domain and hosting\",\n    \"value\": \"client\",\n    \"unit\": null,\n    \"owner\": \"client\",\n    \"modality\": \"required\",\n    \"polarity\": \"include\",\n    \"context\": \"current\",\n    \"evidence\": [\n      {\n        \"messageId\": \"m1\",\n        \"quote\": \"डोमेन और होस्टिंग हमारे पास पहले से है\"\n      }\n    ]\n  }\n]"
+  },
+  {
+   "purpose": "extract",
+   "ok": true,
+   "ms": 2329,
+   "model": "gemini-3.1-flash-lite",
+   "tokensIn": 833,
+   "tokensOut": 677,
+   "user": "HINTS (found by rules; make sure each is represented if it is a requirement, exclusion or past context):\n- page in m1: \"होम\"\n- page in m1: \"संपर्क\"\n- page in m1: \"सर्विसेज़\"\n\n<message id=\"m1\">\nब्लॉग नहीं चाहिए। सिर्फ़ होम, सर्विसेज़ और संपर्क पेज चाहिए। डोमेन और होस्टिंग हमारे पास पहले से है।\n</message>\n\nYour previous answer was not valid JSON. Return ONLY the JSON object.",
+   "response": "{\n  \"requirements\": [\n    {\n      \"decisionKey\": \"features\",\n      \"subject\": \"blog\",\n      \"value\": \"ब्लॉग\",\n      \"unit\": null,\n      \"owner\": null,\n      \"modality\": \"required\",\n      \"polarity\": \"exclude\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"ब्लॉग नहीं चाहिए\"\n        }\n      ]\n    },\n    {\n      \"decisionKey\": \"pages.list\",\n      \"subject\": \"page\",\n      \"value\": \"होम\",\n      \"unit\": null,\n      \"owner\": null,\n      \"modality\": \"required\",\n      \"polarity\": \"include\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"होम\"\n        }\n      ]\n    },\n    {\n      \"decisionKey\": \"pages.list\",\n      \"subject\": \"page\",\n      \"value\": \"सर्विसेज़\",\n      \"unit\": null,\n      \"owner\": null,\n      \"modality\": \"required\",\n      \"polarity\": \"include\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"सर्विसेज़\"\n        }\n      ]\n    },\n    {\n      \"decisionKey\": \"pages.list\",\n      \"subject\": \"page\",\n      \"value\": \"संपर्क\",\n      \"unit\": null,\n      \"owner\": null,\n      \"modality\": \"required\",\n      \"polarity\": \"include\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"संपर्क\"\n        }\n      ]\n    },\n    {\n      \"decisionKey\": \"domain_hosting\",\n      \"subject\": \"domain and hosting\",\n      \"value\": \"हमारे पास पहले से है\",\n      \"unit\": null,\n      \"owner\": \"client\",\n      \"modality\": \"required\",\n      \"polarity\": \"include\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"डोमेन और होस्टिंग हमारे पास पहले से है\"\n        }\n      ]\n    }\n  ]\n}"
+  },
+  {
+   "purpose": "verify",
+   "ok": true,
+   "ms": 1624,
+   "model": "gemini-3.1-flash-lite",
+   "tokensIn": 481,
+   "tokensOut": 380,
+   "user": "ID: r1\nCLAIM: The client requires: No ब्लॉग (this is an EXCLUSION: the client does NOT want it). This is about the current project.\nQUOTE: \"ब्लॉग नहीं चाहिए\"\n<context>ब्लॉग नहीं चाहिए। सिर्फ़ होम, सर्विसेज़ और संपर्क पेज चाहिए।</context>\n\nID: r2\nCLAIM: The client requires: Home page. This is about the current project.\nQUOTE: \"होम\"\n<context>ब्लॉग नहीं चाहिए। सिर्फ़ होम, सर्विसेज़ और संपर्क पेज चाहिए। डोमेन और होस्टिंग हमारे पास पहले से है।</context>\n\nID: r3\nCLAIM: The client requires: Services page. This is about the current project.\nQUOTE: \"सर्विसेज़\"\n<context>ब्लॉग नहीं चाहिए। सिर्फ़ होम, सर्विसेज़ और संपर्क पेज चाहिए। डोमेन और होस्टिंग हमारे पास पहले से है।</context>\n\nID: r4\nCLAIM: The client requires: Contact page. This is about the current project.\nQUOTE: \"संपर्क\"\n<context>ब्लॉग नहीं चाहिए। सिर्फ़ होम, सर्विसेज़ और संपर्क पेज चाहिए। डोमेन और होस्टिंग हमारे पास पहले से है।</context>\n\nID: r5\nCLAIM: The client requires: Domain & hosting: हमारे पास पहले से है. This is about the current project.\nQUOTE: \"डोमेन और होस्टिंग हमारे पास पहले से है\"\n<context>सिर्फ़ होम, सर्विसेज़ और संपर्क पेज चाहिए। डोमेन और होस्टिंग हमारे पास पहले से है।</context>",
+   "response": "{\n  \"results\": [\n    {\n      \"id\": \"r1\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The text explicitly states 'ब्लॉग नहीं चाहिए' (Blog not wanted), confirming the exclusion.\"\n    },\n    {\n      \"id\": \"r2\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The text lists 'होम' (Home) as one of the required pages.\"\n    },\n    {\n      \"id\": \"r3\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The text lists 'सर्विसेज़' (Services) as one of the required pages.\"\n    },\n    {\n      \"id\": \"r4\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The text lists 'संपर्क' (Contact) as one of the required pages.\"\n    },\n    {\n      \"id\": \"r5\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The text explicitly states 'डोमेन और होस्टिंग हमारे पास पहले से है' (We already have domain and hosting), confirming the client provides these.\"\n    }\n  ]\n}"
+  }
+ ],
+ "live": {
+  "mode": "ai",
+  "complete": true,
+  "totalMs": 6483,
+  "calls": 3,
+  "rejections": []
+ },
+ "attempts": [
+  {
+   "at": "2026-12-13T21:23:24.743Z",
+   "complete": true
+  }
+ ]
+}

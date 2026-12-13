@@ -1,0 +1,40 @@
+{
+ "id": "hi-m03",
+ "recordedAt": "2026-12-13T21:22:12.128Z",
+ "provider": "gemini",
+ "calls": [
+  {
+   "purpose": "extract",
+   "ok": true,
+   "ms": 1461,
+   "model": "gemini-3.1-flash-lite",
+   "tokensIn": 824,
+   "tokensOut": 460,
+   "user": "HINTS (found by rules; make sure each is represented if it is a requirement, exclusion or past context):\n- money in m1: \"20,000 रुपये\"\n- page_count in m1: \"5 पेज\"\n- transaction in m1: \"ऑनलाइन पेमेंट\"\n\n<message id=\"m1\">\nमुझे 5 पेज की वेबसाइट चाहिए। ऑनलाइन पेमेंट नहीं चाहिए। मेरी पुरानी वेबसाइट 20,000 रुपये में बनी थी।\n</message>",
+   "response": "{\n  \"requirements\": [\n    {\n      \"decisionKey\": \"pages.count\",\n      \"subject\": \"website\",\n      \"value\": \"5\",\n      \"unit\": \"pages\",\n      \"owner\": null,\n      \"modality\": \"required\",\n      \"polarity\": \"include\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"5 पेज की वेबसाइट चाहिए\"\n        }\n      ]\n    },\n    {\n      \"decisionKey\": \"transactions\",\n      \"subject\": \"online payment\",\n      \"value\": \"payment\",\n      \"unit\": null,\n      \"owner\": null,\n      \"modality\": \"required\",\n      \"polarity\": \"exclude\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"ऑनलाइन पेमेंट नहीं चाहिए\"\n        }\n      ]\n    },\n    {\n      \"decisionKey\": \"budget\",\n      \"subject\": \"previous website\",\n      \"value\": \"20,000 रुपये\",\n      \"unit\": null,\n      \"owner\": null,\n      \"modality\": \"required\",\n      \"polarity\": \"include\",\n      \"context\": \"past\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"मेरी पुरानी वेबसाइट 20,000 रुपये में बनी थी\"\n        }\n      ]\n    }\n  ]\n}"
+  },
+  {
+   "purpose": "verify",
+   "ok": true,
+   "ms": 1391,
+   "model": "gemini-3.1-flash-lite",
+   "tokensIn": 280,
+   "tokensOut": 236,
+   "user": "ID: r1\nCLAIM: The client requires: 5 pages in total. This is about the current project.\nQUOTE: \"5 पेज की वेबसाइट चाहिए\"\n<context>मुझे 5 पेज की वेबसाइट चाहिए। ऑनलाइन पेमेंट नहीं चाहिए।</context>\n\nID: r2\nCLAIM: The client requires: No online payments (this is an EXCLUSION: the client does NOT want it). This is about the current project.\nQUOTE: \"ऑनलाइन पेमेंट नहीं चाहिए\"\n<context>मुझे 5 पेज की वेबसाइट चाहिए। ऑनलाइन पेमेंट नहीं चाहिए। मेरी पुरानी वेबसाइट 20,000 रुपये में बनी थी।</context>",
+   "response": "{\n  \"results\": [\n    {\n      \"id\": \"r1\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The client explicitly states 'मुझे 5 पेज की वेबसाइट चाहिए' (I want a 5-page website) in the current context.\"\n    },\n    {\n      \"id\": \"r2\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The client explicitly states 'ऑनलाइन पेमेंट नहीं चाहिए' (I do not want online payment) in the current context.\"\n    }\n  ]\n}"
+  }
+ ],
+ "live": {
+  "mode": "ai",
+  "complete": true,
+  "totalMs": 2942,
+  "calls": 2,
+  "rejections": []
+ },
+ "attempts": [
+  {
+   "at": "2026-12-13T21:22:12.128Z",
+   "complete": true
+  }
+ ]
+}

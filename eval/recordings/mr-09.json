@@ -1,0 +1,40 @@
+{
+ "id": "mr-09",
+ "recordedAt": "2026-12-13T21:25:17.746Z",
+ "provider": "gemini",
+ "calls": [
+  {
+   "purpose": "extract",
+   "ok": true,
+   "ms": 1842,
+   "model": "gemini-3.1-flash-lite",
+   "tokensIn": 794,
+   "tokensOut": 460,
+   "user": "HINTS (found by rules; make sure each is represented if it is a requirement, exclusion or past context):\n- date in m1: \"31 डिसेंबरपर्यंत\"\n\n<message id=\"m1\">\nब्लॉग नको. वेबसाइट मराठी आणि इंग्रजी दोन्ही भाषांमध्ये हवी. 31 डिसेंबरपर्यंत लाइव्ह करा.\n</message>",
+   "response": "{\n  \"requirements\": [\n    {\n      \"decisionKey\": \"blog.writer\",\n      \"subject\": \"blog\",\n      \"value\": \"no\",\n      \"unit\": null,\n      \"owner\": null,\n      \"modality\": \"required\",\n      \"polarity\": \"exclude\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"ब्लॉग नको\"\n        }\n      ]\n    },\n    {\n      \"decisionKey\": \"languages\",\n      \"subject\": \"website languages\",\n      \"value\": \"मराठी आणि इंग्रजी\",\n      \"unit\": null,\n      \"owner\": null,\n      \"modality\": \"required\",\n      \"polarity\": \"include\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"वेबसाइट मराठी आणि इंग्रजी दोन्ही भाषांमध्ये हवी\"\n        }\n      ]\n    },\n    {\n      \"decisionKey\": \"deadline\",\n      \"subject\": \"project deadline\",\n      \"value\": \"31 डिसेंबरपर्यंत\",\n      \"unit\": null,\n      \"owner\": null,\n      \"modality\": \"required\",\n      \"polarity\": \"include\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"31 डिसेंबरपर्यंत लाइव्ह करा\"\n        }\n      ]\n    }\n  ]\n}"
+  },
+  {
+   "purpose": "verify",
+   "ok": true,
+   "ms": 2619,
+   "model": "gemini-3.1-flash-lite",
+   "tokensIn": 290,
+   "tokensOut": 236,
+   "user": "ID: r1\nCLAIM: The client requires: No who writes blog posts: no (this is an EXCLUSION: the client does NOT want it). This is about the current project.\nQUOTE: \"ब्लॉग नको\"\n<context>ब्लॉग नको. वेबसाइट मराठी आणि इंग्रजी दोन्ही भाषांमध्ये हवी.</context>\n\nID: r2\nCLAIM: The client requires: Languages: मराठी आणि इंग्रजी. This is about the current project.\nQUOTE: \"वेबसाइट मराठी आणि इंग्रजी दोन्ही भाषांमध्ये हवी\"\n<context>ब्लॉग नको. वेबसाइट मराठी आणि इंग्रजी दोन्ही भाषांमध्ये हवी. 31 डिसेंबरपर्यंत लाइव्ह करा.</context>",
+   "response": "{\n  \"results\": [\n    {\n      \"id\": \"r1\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The text explicitly states 'ब्लॉग नको' (Blog not wanted), which confirms the exclusion.\"\n    },\n    {\n      \"id\": \"r2\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The text explicitly states 'वेबसाइट मराठी आणि इंग्रजी दोन्ही भाषांमध्ये हवी' (Website should be in both Marathi and English).\"\n    }\n  ]\n}"
+  }
+ ],
+ "live": {
+  "mode": "ai",
+  "complete": true,
+  "totalMs": 4668,
+  "calls": 2,
+  "rejections": []
+ },
+ "attempts": [
+  {
+   "at": "2026-12-13T21:25:17.746Z",
+   "complete": true
+  }
+ ]
+}

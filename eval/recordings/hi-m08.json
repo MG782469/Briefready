@@ -1,0 +1,40 @@
+{
+ "id": "hi-m08",
+ "recordedAt": "2026-12-13T21:23:10.240Z",
+ "provider": "gemini",
+ "calls": [
+  {
+   "purpose": "extract",
+   "ok": true,
+   "ms": 1946,
+   "model": "gemini-3.1-flash-lite",
+   "tokensIn": 782,
+   "tokensOut": 582,
+   "user": "HINTS (found by rules; make sure each is represented if it is a requirement, exclusion or past context):\n- none\n\n<message id=\"m1\">\nटेक्स्ट और फ़ोटो हम देंगे। लोगो आप बना दीजिए। वेबसाइट हिंदी और अंग्रेज़ी दोनों में होनी चाहिए।\n</message>",
+   "response": "{\n  \"requirements\": [\n    {\n      \"decisionKey\": \"content.text.owner\",\n      \"subject\": \"text content\",\n      \"value\": \"client\",\n      \"unit\": null,\n      \"owner\": \"client\",\n      \"modality\": \"required\",\n      \"polarity\": \"include\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"टेक्स्ट और फ़ोटो हम देंगे\"\n        }\n      ]\n    },\n    {\n      \"decisionKey\": \"content.images.owner\",\n      \"subject\": \"photo content\",\n      \"value\": \"client\",\n      \"unit\": null,\n      \"owner\": \"client\",\n      \"modality\": \"required\",\n      \"polarity\": \"include\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"टेक्स्ट और फ़ोटो हम देंगे\"\n        }\n      ]\n    },\n    {\n      \"decisionKey\": \"content.logo.owner\",\n      \"subject\": \"logo\",\n      \"value\": \"freelancer\",\n      \"unit\": null,\n      \"owner\": \"freelancer\",\n      \"modality\": \"required\",\n      \"polarity\": \"include\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"लोगो आप बना दीजिए\"\n        }\n      ]\n    },\n    {\n      \"decisionKey\": \"languages\",\n      \"subject\": \"website languages\",\n      \"value\": \"हिंदी और अंग्रेज़ी\",\n      \"unit\": null,\n      \"owner\": \"freelancer\",\n      \"modality\": \"required\",\n      \"polarity\": \"include\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"वेबसाइट हिंदी और अंग्रेज़ी दोनों में होनी चाहिए\"\n        }\n      ]\n    }\n  ]\n}"
+  },
+  {
+   "purpose": "verify",
+   "ok": true,
+   "ms": 1324,
+   "model": "gemini-3.1-flash-lite",
+   "tokensIn": 386,
+   "tokensOut": 285,
+   "user": "ID: r1\nCLAIM: The client requires: Client provides the text. This is about the current project.\nQUOTE: \"टेक्स्ट और फ़ोटो हम देंगे\"\n<context>टेक्स्ट और फ़ोटो हम देंगे। लोगो आप बना दीजिए।</context>\n\nID: r2\nCLAIM: The client requires: Client provides the images. This is about the current project.\nQUOTE: \"टेक्स्ट और फ़ोटो हम देंगे\"\n<context>टेक्स्ट और फ़ोटो हम देंगे। लोगो आप बना दीजिए।</context>\n\nID: r3\nCLAIM: The client requires: Freelancer provides the logo. This is about the current project.\nQUOTE: \"लोगो आप बना दीजिए\"\n<context>टेक्स्ट और फ़ोटो हम देंगे। लोगो आप बना दीजिए। वेबसाइट हिंदी और अंग्रेज़ी दोनों में होनी चाहिए।</context>\n\nID: r4\nCLAIM: The client requires: Languages: हिंदी और अंग्रेज़ी. This is about the current project.\nQUOTE: \"वेबसाइट हिंदी और अंग्रेज़ी दोनों में होनी चाहिए\"\n<context>लोगो आप बना दीजिए। वेबसाइट हिंदी और अंग्रेज़ी दोनों में होनी चाहिए।</context>",
+   "response": "{\n  \"results\": [\n    {\n      \"id\": \"r1\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The client explicitly states in Hindi that they will provide the text.\"\n    },\n    {\n      \"id\": \"r2\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The client explicitly states in Hindi that they will provide the photos.\"\n    },\n    {\n      \"id\": \"r3\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The client explicitly asks the freelancer to create the logo.\"\n    },\n    {\n      \"id\": \"r4\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The client explicitly states the website should be in both Hindi and English.\"\n    }\n  ]\n}"
+  }
+ ],
+ "live": {
+  "mode": "ai",
+  "complete": true,
+  "totalMs": 3294,
+  "calls": 2,
+  "rejections": []
+ },
+ "attempts": [
+  {
+   "at": "2026-12-13T21:23:10.240Z",
+   "complete": true
+  }
+ ]
+}

@@ -1,0 +1,44 @@
+{
+ "id": "th-10",
+ "recordedAt": "2026-12-13T21:30:58.222Z",
+ "provider": "gemini",
+ "calls": [
+  {
+   "purpose": "extract",
+   "ok": true,
+   "ms": 1750,
+   "model": "gemini-3.1-flash-lite",
+   "tokensIn": 819,
+   "tokensOut": 558,
+   "user": "HINTS (found by rules; make sure each is represented if it is a requirement, exclusion or past context):\n- transaction in m1: \"Online payment\"\n- transaction in m1: \"Razorpay\"\n- transaction in m2: \"Payment\"\n\n<message id=\"m1\">\nOnline payment chahiye Razorpay se.\n</message>\n<message id=\"m2\">\nPayment wala hata do, sirf enquiry form rakho.\n</message>",
+   "response": "{\n  \"requirements\": [\n    {\n      \"decisionKey\": \"transactions\",\n      \"subject\": \"online payment\",\n      \"value\": \"payment\",\n      \"unit\": null,\n      \"owner\": null,\n      \"modality\": \"required\",\n      \"polarity\": \"include\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"Online payment chahiye\"\n        }\n      ]\n    },\n    {\n      \"decisionKey\": \"payment.provider\",\n      \"subject\": \"Razorpay\",\n      \"value\": \"Razorpay\",\n      \"unit\": null,\n      \"owner\": null,\n      \"modality\": \"required\",\n      \"polarity\": \"include\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"Razorpay se\"\n        }\n      ]\n    },\n    {\n      \"decisionKey\": \"transactions\",\n      \"subject\": \"online payment\",\n      \"value\": \"payment\",\n      \"unit\": null,\n      \"owner\": null,\n      \"modality\": \"required\",\n      \"polarity\": \"exclude\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m2\",\n          \"quote\": \"Payment wala hata do\"\n        }\n      ]\n    },\n    {\n      \"decisionKey\": \"features\",\n      \"subject\": \"enquiry form\",\n      \"value\": \"enquiry form\",\n      \"unit\": null,\n      \"owner\": null,\n      \"modality\": \"required\",\n      \"polarity\": \"include\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m2\",\n          \"quote\": \"sirf enquiry form rakho\"\n        }\n      ]\n    }\n  ]\n}"
+  },
+  {
+   "purpose": "verify",
+   "ok": true,
+   "ms": 1101,
+   "model": "gemini-3.1-flash-lite",
+   "tokensIn": 304,
+   "tokensOut": 240,
+   "user": "ID: r2\nCLAIM: The client requires: Payment provider account: Razorpay. This is about the current project.\nQUOTE: \"Razorpay se\"\n<context>Online payment chahiye Razorpay se.</context>\n\nID: r3\nCLAIM: The client requires: No online payments (this is an EXCLUSION: the client does NOT want it). This is about the current project.\nQUOTE: \"Payment wala hata do\"\n<context>Payment wala hata do, sirf enquiry form rakho.</context>\n\nID: r4\nCLAIM: The client requires: Enquiry form. This is about the current project.\nQUOTE: \"sirf enquiry form rakho\"\n<context>Payment wala hata do, sirf enquiry form rakho.</context>",
+   "response": "{\n  \"results\": [\n    {\n      \"id\": \"r2\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The context explicitly states the requirement for online payment via Razorpay.\"\n    },\n    {\n      \"id\": \"r3\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The context explicitly requests to remove the payment feature.\"\n    },\n    {\n      \"id\": \"r4\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The context explicitly requests to keep only the enquiry form.\"\n    }\n  ]\n}"
+  }
+ ],
+ "live": {
+  "mode": "ai",
+  "complete": true,
+  "totalMs": 2872,
+  "calls": 2,
+  "rejections": []
+ },
+ "attempts": [
+  {
+   "at": "2026-12-13T21:19:32.970Z",
+   "complete": true
+  },
+  {
+   "at": "2026-12-13T21:30:58.222Z",
+   "complete": true
+  }
+ ]
+}

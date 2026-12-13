@@ -1,0 +1,40 @@
+{
+ "id": "hi-m06",
+ "recordedAt": "2026-12-13T21:22:46.860Z",
+ "provider": "gemini",
+ "calls": [
+  {
+   "purpose": "extract",
+   "ok": true,
+   "ms": 2629,
+   "model": "gemini-3.1-flash-lite",
+   "tokensIn": 860,
+   "tokensOut": 889,
+   "user": "HINTS (found by rules; make sure each is represented if it is a requirement, exclusion or past context):\n- page_count in m1: \"10 पेज\"\n- page_count in m1: \"4 पेज\"\n- page in m1: \"होम\"\n- page in m1: \"संपर्क\"\n- page in m1: \"मेनू\"\n- transaction in m1: \"ऑर्डर\"\n\n<message id=\"m1\">\nहमारी पुरानी वेबसाइट में 10 पेज थे और वो बहुत धीमी थी। नई वेबसाइट में सिर्फ़ 4 पेज चाहिए: होम, मेनू, ऑर्डर और संपर्क।\n</message>",
+   "response": "{\n  \"requirements\": [\n    {\n      \"decisionKey\": \"pages.count\",\n      \"subject\": \"website\",\n      \"value\": \"10\",\n      \"unit\": \"पेज\",\n      \"owner\": null,\n      \"modality\": \"required\",\n      \"polarity\": \"include\",\n      \"context\": \"past\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"हमारी पुरानी वेबसाइट में 10 पेज थे\"\n        }\n      ]\n    },\n    {\n      \"decisionKey\": \"pages.count\",\n      \"subject\": \"website\",\n      \"value\": \"4\",\n      \"unit\": \"पेज\",\n      \"owner\": null,\n      \"modality\": \"required\",\n      \"polarity\": \"include\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"नई वेबसाइट में सिर्फ़ 4 पेज चाहिए\"\n        }\n      ]\n    },\n    {\n      \"decisionKey\": \"pages.list\",\n      \"subject\": \"page\",\n      \"value\": \"होम\",\n      \"unit\": null,\n      \"owner\": null,\n      \"modality\": \"required\",\n      \"polarity\": \"include\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"होम\"\n        }\n      ]\n    },\n    {\n      \"decisionKey\": \"pages.list\",\n      \"subject\": \"page\",\n      \"value\": \"मेनू\",\n      \"unit\": null,\n      \"owner\": null,\n      \"modality\": \"required\",\n      \"polarity\": \"include\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"मेनू\"\n        }\n      ]\n    },\n    {\n      \"decisionKey\": \"pages.list\",\n      \"subject\": \"page\",\n      \"value\": \"ऑर्डर\",\n      \"unit\": null,\n      \"owner\": null,\n      \"modality\": \"required\",\n      \"polarity\": \"include\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"ऑर्डर\"\n        }\n      ]\n    },\n    {\n      \"decisionKey\": \"pages.list\",\n      \"subject\": \"page\",\n      \"value\": \"संपर्क\",\n      \"unit\": null,\n      \"owner\": null,\n      \"modality\": \"required\",\n      \"polarity\": \"include\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"संपर्क\"\n        }\n      ]\n    },\n    {\n      \"decisionKey\": \"transactions\",\n      \"subject\": \"ordering\",\n      \"value\": \"ordering\",\n      \"unit\": null,\n      \"owner\": null,\n      \"modality\": \"required\",\n      \"polarity\": \"include\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"ऑर्डर\"\n        }\n      ]\n    }\n  ]\n}"
+  },
+  {
+   "purpose": "verify",
+   "ok": true,
+   "ms": 1536,
+   "model": "gemini-3.1-flash-lite",
+   "tokensIn": 573,
+   "tokensOut": 446,
+   "user": "ID: r2\nCLAIM: The client requires: 4 pages in total. This is about the current project.\nQUOTE: \"नई वेबसाइट में सिर्फ़ 4 पेज चाहिए\"\n<context>हमारी पुरानी वेबसाइट में 10 पेज थे और वो बहुत धीमी थी। नई वेबसाइट में सिर्फ़ 4 पेज चाहिए: होम, मेनू, ऑर्डर और संपर्क।</context>\n\nID: r3\nCLAIM: The client requires: Home page. This is about the current project.\nQUOTE: \"होम\"\n<context>हमारी पुरानी वेबसाइट में 10 पेज थे और वो बहुत धीमी थी। नई वेबसाइट में सिर्फ़ 4 पेज चाहिए: होम, मेनू, ऑर्डर और संपर्क।</context>\n\nID: r4\nCLAIM: The client requires: Menu page. This is about the current project.\nQUOTE: \"मेनू\"\n<context>हमारी पुरानी वेबसाइट में 10 पेज थे और वो बहुत धीमी थी। नई वेबसाइट में सिर्फ़ 4 पेज चाहिए: होम, मेनू, ऑर्डर और संपर्क।</context>\n\nID: r5\nCLAIM: The client requires: ऑर्डर page. This is about the current project.\nQUOTE: \"ऑर्डर\"\n<context>हमारी पुरानी वेबसाइट में 10 पेज थे और वो बहुत धीमी थी। नई वेबसाइट में सिर्फ़ 4 पेज चाहिए: होम, मेनू, ऑर्डर और संपर्क।</context>\n\nID: r6\nCLAIM: The client requires: Contact page. This is about the current project.\nQUOTE: \"संपर्क\"\n<context>हमारी पुरानी वेबसाइट में 10 पेज थे और वो बहुत धीमी थी। नई वेबसाइट में सिर्फ़ 4 पेज चाहिए: होम, मेनू, ऑर्डर और संपर्क।</context>\n\nID: r7\nCLAIM: The client requires: Online ordering. This is about the current project.\nQUOTE: \"ऑर्डर\"\n<context>हमारी पुरानी वेबसाइट में 10 पेज थे और वो बहुत धीमी थी। नई वेबसाइट में सिर्फ़ 4 पेज चाहिए: होम, मेनू, ऑर्डर और संपर्क।</context>",
+   "response": "{\n  \"results\": [\n    {\n      \"id\": \"r2\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The text explicitly states that the new website requires only 4 pages.\"\n    },\n    {\n      \"id\": \"r3\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The text lists 'होम' (Home) as one of the 4 required pages for the new website.\"\n    },\n    {\n      \"id\": \"r4\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The text lists 'मेनू' (Menu) as one of the 4 required pages for the new website.\"\n    },\n    {\n      \"id\": \"r5\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The text lists 'ऑर्डर' (Order) as one of the 4 required pages for the new website.\"\n    },\n    {\n      \"id\": \"r6\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The text lists 'संपर्क' (Contact) as one of the 4 required pages for the new website.\"\n    },\n    {\n      \"id\": \"r7\",\n      \"verdict\": \"unclear\",\n      \"reason\": \"The text lists 'ऑर्डर' as a page name, but it does not explicitly specify that 'online ordering' functionality is required.\"\n    }\n  ]\n}"
+  }
+ ],
+ "live": {
+  "mode": "ai",
+  "complete": true,
+  "totalMs": 4699,
+  "calls": 2,
+  "rejections": []
+ },
+ "attempts": [
+  {
+   "at": "2026-12-13T21:22:46.860Z",
+   "complete": true
+  }
+ ]
+}

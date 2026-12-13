@@ -1,0 +1,40 @@
+{
+ "id": "ta-05",
+ "recordedAt": "2026-12-13T21:26:26.725Z",
+ "provider": "gemini",
+ "calls": [
+  {
+   "purpose": "extract",
+   "ok": true,
+   "ms": 1343,
+   "model": "gemini-3.1-flash-lite",
+   "tokensIn": 814,
+   "tokensOut": 465,
+   "user": "HINTS (found by rules; make sure each is represented if it is a requirement, exclusion or past context):\n- page in m1: \"முகப்பு\"\n- page in m1: \"தொடர்பு\"\n- page in m1: \"வலைப்பதிவு\"\n\n<message id=\"m1\">\nமுடிந்தால் ஒரு வலைப்பதிவு பக்கமும் சேர்க்கவும். முகப்பு மற்றும் தொடர்பு பக்கங்கள் கட்டாயம் வேண்டும்.\n</message>",
+   "response": "{\n  \"requirements\": [\n    {\n      \"decisionKey\": \"pages.list\",\n      \"subject\": \"page\",\n      \"value\": \"வலைப்பதிவு\",\n      \"unit\": null,\n      \"owner\": null,\n      \"modality\": \"optional\",\n      \"polarity\": \"include\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"முடிந்தால் ஒரு வலைப்பதிவு பக்கமும் சேர்க்கவும்\"\n        }\n      ]\n    },\n    {\n      \"decisionKey\": \"pages.list\",\n      \"subject\": \"page\",\n      \"value\": \"முகப்பு\",\n      \"unit\": null,\n      \"owner\": null,\n      \"modality\": \"required\",\n      \"polarity\": \"include\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"முகப்பு மற்றும் தொடர்பு பக்கங்கள் கட்டாயம் வேண்டும்\"\n        }\n      ]\n    },\n    {\n      \"decisionKey\": \"pages.list\",\n      \"subject\": \"page\",\n      \"value\": \"தொடர்பு\",\n      \"unit\": null,\n      \"owner\": null,\n      \"modality\": \"required\",\n      \"polarity\": \"include\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"முகப்பு மற்றும் தொடர்பு பக்கங்கள் கட்டாயம் வேண்டும்\"\n        }\n      ]\n    }\n  ]\n}"
+  },
+  {
+   "purpose": "verify",
+   "ok": true,
+   "ms": 1076,
+   "model": "gemini-3.1-flash-lite",
+   "tokensIn": 217,
+   "tokensOut": 196,
+   "user": "ID: r1\nCLAIM: The client would like, if possible,: Blog page (if possible). This is about the current project.\nQUOTE: \"முடிந்தால் ஒரு வலைப்பதிவு பக்கமும் சேர்க்கவும்\"\n<context>முடிந்தால் ஒரு வலைப்பதிவு பக்கமும் சேர்க்கவும். முகப்பு மற்றும் தொடர்பு பக்கங்கள் கட்டாயம் வேண்டும்.</context>",
+   "response": "{\n  \"results\": [\n    {\n      \"id\": \"r1\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The quote 'முடிந்தால் ஒரு வலைப்பதிவு பக்கமும் சேர்க்கவும்' directly translates to 'If possible, add a blog page too', which matches the claim.\"\n    }\n  ]\n}"
+  }
+ ],
+ "live": {
+  "mode": "ai",
+  "complete": true,
+  "totalMs": 2436,
+  "calls": 2,
+  "rejections": []
+ },
+ "attempts": [
+  {
+   "at": "2026-12-13T21:26:26.725Z",
+   "complete": true
+  }
+ ]
+}

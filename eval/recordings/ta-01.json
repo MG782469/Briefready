@@ -1,0 +1,40 @@
+{
+ "id": "ta-01",
+ "recordedAt": "2026-12-13T21:25:43.981Z",
+ "provider": "gemini",
+ "calls": [
+  {
+   "purpose": "extract",
+   "ok": true,
+   "ms": 5010,
+   "model": "gemini-3.1-flash-lite",
+   "tokensIn": 897,
+   "tokensOut": 924,
+   "user": "HINTS (found by rules; make sure each is represented if it is a requirement, exclusion or past context):\n- date in m1: \"ஜனவரி 15\"\n- money in m1: \"40,000 ரூபாய்\"\n- page in m1: \"முகப்பு\"\n- page in m1: \"தொடர்பு\"\n- page in m1: \"மெனு\"\n- transaction in m1: \"ஆர்டர்\"\n\n<message id=\"m1\">\nநாங்கள் சென்னையில் ஒரு உணவகம் நடத்துகிறோம். முகப்பு, மெனு, தொடர்பு பக்கங்கள் கொண்ட வெப்சைட் வேண்டும். வாடிக்கையாளர்கள் ஆன்லைனில் ஆர்டர் செய்ய வேண்டும். ஜனவரி 15க்குள் வெப்சைட் தயாராக வேண்டும். பட்ஜெட் 40,000 ரூபாய்.\n</message>",
+   "response": "{\n  \"requirements\": [\n    {\n      \"decisionKey\": \"business\",\n      \"subject\": \"business type\",\n      \"value\": \"உணவகம்\",\n      \"unit\": null,\n      \"owner\": null,\n      \"modality\": \"required\",\n      \"polarity\": \"include\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"நாங்கள் சென்னையில் ஒரு உணவகம் நடத்துகிறோம்\"\n        }\n      ]\n    },\n    {\n      \"decisionKey\": \"pages.list\",\n      \"subject\": \"page\",\n      \"value\": \"முகப்பு\",\n      \"unit\": null,\n      \"owner\": null,\n      \"modality\": \"required\",\n      \"polarity\": \"include\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"முகப்பு\"\n        }\n      ]\n    },\n    {\n      \"decisionKey\": \"pages.list\",\n      \"subject\": \"page\",\n      \"value\": \"மெனு\",\n      \"unit\": null,\n      \"owner\": null,\n      \"modality\": \"required\",\n      \"polarity\": \"include\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"மெனு\"\n        }\n      ]\n    },\n    {\n      \"decisionKey\": \"pages.list\",\n      \"subject\": \"page\",\n      \"value\": \"தொடர்பு\",\n      \"unit\": null,\n      \"owner\": null,\n      \"modality\": \"required\",\n      \"polarity\": \"include\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"தொடர்பு\"\n        }\n      ]\n    },\n    {\n      \"decisionKey\": \"transactions\",\n      \"subject\": \"online ordering\",\n      \"value\": \"ordering\",\n      \"unit\": null,\n      \"owner\": null,\n      \"modality\": \"required\",\n      \"polarity\": \"include\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"வாடிக்கையாளர்கள் ஆன்லைனில் ஆர்டர் செய்ய வேண்டும்\"\n        }\n      ]\n    },\n    {\n      \"decisionKey\": \"deadline\",\n      \"subject\": \"project deadline\",\n      \"value\": \"ஜனவரி 15\",\n      \"unit\": null,\n      \"owner\": null,\n      \"modality\": \"required\",\n      \"polarity\": \"include\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"ஜனவரி 15க்குள் வெப்சைட் தயாராக வேண்டும்\"\n        }\n      ]\n    },\n    {\n      \"decisionKey\": \"budget\",\n      \"subject\": \"project budget\",\n      \"value\": \"40,000 ரூபாய்\",\n      \"unit\": null,\n      \"owner\": null,\n      \"modality\": \"required\",\n      \"polarity\": \"include\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"பட்ஜெட் 40,000 ரூபாய்\"\n        }\n      ]\n    }\n  ]\n}"
+  },
+  {
+   "purpose": "verify",
+   "ok": true,
+   "ms": 978,
+   "model": "gemini-3.1-flash-lite",
+   "tokensIn": 306,
+   "tokensOut": 237,
+   "user": "ID: r5\nCLAIM: The client requires: Online ordering. This is about the current project.\nQUOTE: \"வாடிக்கையாளர்கள் ஆன்லைனில் ஆர்டர் செய்ய வேண்டும்\"\n<context>முகப்பு, மெனு, தொடர்பு பக்கங்கள் கொண்ட வெப்சைட் வேண்டும். வாடிக்கையாளர்கள் ஆன்லைனில் ஆர்டர் செய்ய வேண்டும். ஜனவரி 15க்குள் வெப்சைட் தயாராக வேண்டும்.</context>\n\nID: r7\nCLAIM: The client requires: Budget: ₹40,000. This is about the current project.\nQUOTE: \"பட்ஜெட் 40,000 ரூபாய்\"\n<context>ஜனவரி 15க்குள் வெப்சைட் தயாராக வேண்டும். பட்ஜெட் 40,000 ரூபாய்.</context>",
+   "response": "{\n  \"results\": [\n    {\n      \"id\": \"r5\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The context explicitly states that customers need to order online for the website being requested.\"\n    },\n    {\n      \"id\": \"r7\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The context explicitly states the budget is 40,000 rupees for the project.\"\n    }\n  ]\n}"
+  }
+ ],
+ "live": {
+  "mode": "ai",
+  "complete": true,
+  "totalMs": 6600,
+  "calls": 2,
+  "rejections": []
+ },
+ "attempts": [
+  {
+   "at": "2026-12-13T21:25:43.981Z",
+   "complete": true
+  }
+ ]
+}

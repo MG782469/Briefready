@@ -97,13 +97,16 @@ Each promise is quoted from the Round 2 submission, followed by what was deliver
 
 | System | Threads | Precision | Recall | Silent overwrites | Traps clean |
 |---|---:|---:|---:|---:|---:|
-| Full system, recorded threads | 4 | 100% | 100% | 0 | n/a |
+| Full system, all threads (recorded live) | 20 | 100% | 92.9% | 0 | 6 of 6 |
+| Full system, held-out | 6 | 100% | 100% | 0 | 2 of 2 |
 | Rules only, all threads | 20 | 100% | 64.3% | 0 | 6 of 6 |
 | Rules only, held-out | 6 | 100% | 75.0% | 0 | 2 of 2 |
 
-**Not finished:**
-- 16 of the 20 threads have no recorded live AI output yet, so there are no full-system numbers for them. Recording needs one run of `npm run eval:record` with an API key, and the numbers are not estimated.
-- Of the 4 recorded threads, 3 updates are proposed but cannot be applied in the replay. Those recordings were made in Round 2, before a pending update's new quote was sent for verification, so they contain no verdict for it.
+All 13 proposed updates apply correctly in one click. Live `gemini-3.1-flash-lite` output was recorded for all 20 threads on 14 Dec 2026.
+
+**Found by the recording run, and fixed:** with the live model, 6 of the 14 changes were confirmed without an update card (recall 50%). The model had settled the change itself: it left the earlier answer out, or labelled it "excluded" or "past" with nothing in the text saying so. The Gate now reads that earlier quote as the client wrote it, so the two answers become a conflict and the ledger proposes the update, or asks the client when there is no change cue. Four new tests cover it, and the golden-set numbers did not change.
+
+**Not finished:** one change in 14 is missed (th-14): the model filed *"please add the blog after all"* under the wrong decision.
 
 ### Improvement 2: Hindi (Devanagari), Marathi and Tamil
 
@@ -114,22 +117,24 @@ Each promise is quoted from the Round 2 submission, followed by what was deliver
 | 10 golden cases per language; precision and recall per language | Done: 30 cases (`eval/multilingual.ts`) covering explicit, vague, negation, optional, past-context and conflict requests, 3 held out per language. See the measured table below. |
 | Client questions in the client's own language and script (Hinglish in, Hinglish out); the brief stays English with the original-language quote as the receipt | Done. Language detection (`i18n.ts`) and fixed translations of every question and option in Hinglish, Hindi, Marathi and Tamil, plus the WhatsApp / email wrappers. The client's own words are quoted as written. A **Send in** picker lets you change the language; your edits in one language do not touch the others. |
 
-**Measured, rules only** (the full system has no recordings for this set yet):
+**Measured** (live `gemini-3.1-flash-lite` output recorded for all 30 cases on 14 Dec 2026, replayed by `npm run eval`):
 
-| | Claims | Precision | Recall |
-|---|---:|---:|---:|
-| All 30 | 89 | 100% | 30.3% |
-| Held-out 9 | 33 | 100% | 15.2% |
-| Hindi | 30 | 100% | 26.7% |
-| Marathi | 32 | 100% | 34.4% |
-| Tamil | 27 | 100% | 29.6% |
+| | Claims | Full system: precision | Full system: recall | Rules only: precision | Rules only: recall |
+|---|---:|---:|---:|---:|---:|
+| All 30 | 89 | 94.6% | 92.1% | 100% | 30.3% |
+| Held-out 9 | 33 | 87.9% | 84.8% | 100% | 15.2% |
+| Hindi | 30 | 90.9% | 90.0% | 100% | 26.7% |
+| Marathi | 32 | 96.8% | 93.8% | 100% | 34.4% |
+| Tamil | 27 | 96.4% | 92.6% | 100% | 29.6% |
+
+Full system: 0 unsupported claims, Missing recall 100%, abstention 2.2%. All 5 wrong Confirmed lines are a correct quote filed under the wrong decision, for example *"ब्लॉग नको"* (no blog) filed as *who writes the blog*. This is below the 97% floor of the English / Hinglish set, and it is reported as measured.
 
 The two Devanagari reply threads went from 0% to 100% rules-only recall.
 
 **Honesty notes:**
 - The rules for these languages were written in the same work session as the cases, so these rules-only numbers are not a blind test; the held-out row is the fairer read.
 - The 30 cases and all translations were drafted with an AI coding assistant. The labels of the 10 Hindi cases have been checked by hand against the client's text; the Marathi and Tamil text has **not** been reviewed by a native speaker.
-- Full-system numbers need one recording run with a key.
+- The fixes for the wrong-decision errors above have not been made: tuning on these 30 cases would turn them into a training set. They are measured on new cases first (roadmap).
 
 ### Improvement 3: Scope Lock
 
@@ -155,7 +160,8 @@ The two Devanagari reply threads went from 0% to 100% rules-only recall.
   - The README's "currently 0 of 60 reviewed" was wrong; it now says 60 of 60, as `/diagnostics` shows.
   - New sections: run steps with the Node version, Known limitations, Roadmap, and disclosures for the Round 3 work.
 - **Fixes from the live check and the usability test:** English page names for pages the live model read in Indic scripts; no sideways scroll on the landing page; the freelancer's notes on the client's sign-off page and PDF; a "tap" hint on touch screens. See section 5.
-- **Commit history:** Round 3 is in small commits, one per feature or fix, on branches merged into `main` by pull requests (#1 to #4), each after CI passed.
+- **Found by recording the Round 3 sets with the live model:** a client's change could skip the update card when the model settled it by itself. Fixed in the Gate (see Improvement 1).
+- **Commit history:** Round 3 is in small commits, one per feature or fix, on branches merged into `main` by pull requests (#1 to #5), each after CI passed.
 
 ## 4. Technical architecture and implementation
 
@@ -199,19 +205,20 @@ The LLM only proposes; code decides what may be Confirmed.
 
 | Suite | Count | What it proves |
 |---|---:|---|
-| Vitest | 193 passing, 1 skipped | The skipped test runs once the multilingual set is recorded |
+| Vitest | 198 passing | Includes the full-system checks on the 20 recorded threads and 30 recorded multilingual cases |
 | Playwright E2E | 13 flows × desktop and Pixel 7 (22 runs pass, 4 are desktop-only) | Full journeys, below |
 
 Round 3 suites:
 - `ledger` / `threads`:
   - update proposals, apply and undo
-  - zero silent overwrites
+  - zero silent overwrites, rules-only and on the 20 recorded live threads
+  - the model leaving out or mislabelling an earlier answer still gives an update card
   - traps stay clean
   - rules-only update precision floor of 100%
 - `versions`: diffs, and merges that keep edits.
 - `unicode` (property tests): any returned span is an exact slice on clean letter boundaries, in any Unicode form; masking never shifts offsets.
 - `multilingual`: negation, modality, vagueness, cues, numbers, money, dates, page counts and page names in Hindi, Marathi and Tamil.
-- `multilingual-eval` floors: rules-only precision 100% and 0 unsupported. Recall must be ≥ 30% overall and ≥ 25% in each language.
+- `multilingual-eval` floors: rules-only precision 100% and 0 unsupported; recall ≥ 30% overall and ≥ 25% in each language. Full system on the recorded cases: 0 unsupported and precision ≥ 90%.
 - `i18n`:
   - language detection
   - every question has all four translations in the right script
@@ -305,7 +312,7 @@ The first run found two problems, fixed the same night and re-checked on product
 
 | When | What | Why |
 |---|---|---|
-| Next 2 weeks | Record the Round 3 sets with a key; native-speaker review of Marathi and Tamil; a one-click "page list is complete" for small projects; test with 5 more freelancers on their own client chats | Every number on `/diagnostics` becomes a full-system, human-reviewed number; the usability test found open page lists slow for small jobs |
+| Next 2 weeks | Native-speaker review of Marathi and Tamil; fix the wrong-decision errors the Round 3 recordings found, measured on new cases; a one-click "page list is complete" for small projects; test with 5 more freelancers on their own client chats | Every number on `/diagnostics` is now a full-system number; next, every label reviewed by a person and a blind test set; the usability test found open page lists slow for small jobs |
 | 1–2 months | New project types (mobile app, logo / branding, social media) as new decision schemas; Telugu, Bengali, Gujarati, Kannada | The Gate is generic; only `schema.ts` entries and lexicons are new. Most freelance work in India is not only websites. |
 | 3 months | Quote builder: a price range per confirmed line, with the locked scope as the contract annex; change requests priced as add-ons | The locked scope already says what is in and out; the price is the next question |
 | Later | WhatsApp Business inbox import (with consent); team mode for small agencies with shared history, still with no server-side storage of client text by default | Fewer copy-paste steps without giving up the privacy promise |
@@ -337,7 +344,7 @@ The first run found two problems, fixed the same night and re-checked on product
 
 See the README's *Known limitations* section. In short:
 - Held-out precision is 94%.
-- The Round 3 sets need one recording run for full-system numbers.
+- Hindi, Marathi and Tamil precision is 94.6% (87.9% held-out); the errors are correct quotes filed under the wrong decision.
 - Rules-only mode confirms only tested patterns.
 - Change detection needs a cue word.
 - Marathi and Tamil have not been reviewed by a native speaker.

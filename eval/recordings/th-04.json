@@ -1,0 +1,44 @@
+{
+ "id": "th-04",
+ "recordedAt": "2026-12-13T21:28:09.846Z",
+ "provider": "gemini",
+ "calls": [
+  {
+   "purpose": "extract",
+   "ok": true,
+   "ms": 1199,
+   "model": "gemini-3.1-flash-lite",
+   "tokensIn": 804,
+   "tokensOut": 331,
+   "user": "HINTS (found by rules; make sure each is represented if it is a requirement, exclusion or past context):\n- transaction in m1: \"booking\"\n- transaction in m2: \"booking\"\n\n<message id=\"m1\">\nMujhe online booking chahiye.\n</message>\n<message id=\"m2\">\nOnline booking nahi chahiye, sirf call button.\n</message>",
+   "response": "{\n  \"requirements\": [\n    {\n      \"decisionKey\": \"transactions\",\n      \"subject\": \"online booking\",\n      \"value\": \"booking\",\n      \"unit\": null,\n      \"owner\": null,\n      \"modality\": \"required\",\n      \"polarity\": \"include\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"Mujhe online booking chahiye.\"\n        }\n      ]\n    },\n    {\n      \"decisionKey\": \"transactions\",\n      \"subject\": \"online booking\",\n      \"value\": \"booking\",\n      \"unit\": null,\n      \"owner\": null,\n      \"modality\": \"required\",\n      \"polarity\": \"exclude\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m2\",\n          \"quote\": \"Online booking nahi chahiye\"\n        }\n      ]\n    }\n  ]\n}"
+  },
+  {
+   "purpose": "verify",
+   "ok": true,
+   "ms": 1028,
+   "model": "gemini-3.1-flash-lite",
+   "tokensIn": 205,
+   "tokensOut": 183,
+   "user": "ID: r2\nCLAIM: The client requires: No online bookings (this is an EXCLUSION: the client does NOT want it). This is about the current project.\nQUOTE: \"Online booking nahi chahiye\"\n<context>Online booking nahi chahiye, sirf call button.</context>",
+   "response": "{\n  \"results\": [\n    {\n      \"id\": \"r2\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The client explicitly states 'Online booking nahi chahiye' (Online booking is not wanted), which directly supports the exclusion of online bookings.\"\n    }\n  ]\n}"
+  }
+ ],
+ "live": {
+  "mode": "ai",
+  "complete": true,
+  "totalMs": 2228,
+  "calls": 2,
+  "rejections": []
+ },
+ "attempts": [
+  {
+   "at": "2026-12-13T21:18:16.397Z",
+   "complete": true
+  },
+  {
+   "at": "2026-12-13T21:28:09.846Z",
+   "complete": true
+  }
+ ]
+}

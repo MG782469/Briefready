@@ -1,0 +1,40 @@
+{
+ "id": "ta-06",
+ "recordedAt": "2026-12-13T21:26:39.524Z",
+ "provider": "gemini",
+ "calls": [
+  {
+   "purpose": "extract",
+   "ok": true,
+   "ms": 2857,
+   "model": "gemini-3.1-flash-lite",
+   "tokensIn": 855,
+   "tokensOut": 684,
+   "user": "HINTS (found by rules; make sure each is represented if it is a requirement, exclusion or past context):\n- page_count in m1: \"8 பக்கங்கள்\"\n- page_count in m1: \"3 பக்கங்கள்\"\n- page in m1: \"முகப்பு\"\n- page in m1: \"தொடர்பு\"\n- page in m1: \"கேலரி\"\n\n<message id=\"m1\">\nஎங்கள் பழைய வெப்சைட்டில் 8 பக்கங்கள் இருந்தன. புதிய வெப்சைட்டில் 3 பக்கங்கள் மட்டும் வேண்டும்: முகப்பு, கேலரி, தொடர்பு.\n</message>",
+   "response": "{\n  \"requirements\": [\n    {\n      \"decisionKey\": \"pages.count\",\n      \"subject\": \"website pages\",\n      \"value\": \"8\",\n      \"unit\": \"pages\",\n      \"owner\": null,\n      \"modality\": \"required\",\n      \"polarity\": \"include\",\n      \"context\": \"past\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"எங்கள் பழைய வெப்சைட்டில் 8 பக்கங்கள் இருந்தன\"\n        }\n      ]\n    },\n    {\n      \"decisionKey\": \"pages.count\",\n      \"subject\": \"website pages\",\n      \"value\": \"3\",\n      \"unit\": \"pages\",\n      \"owner\": null,\n      \"modality\": \"required\",\n      \"polarity\": \"include\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"புதிய வெப்சைட்டில் 3 பக்கங்கள் மட்டும் வேண்டும்\"\n        }\n      ]\n    },\n    {\n      \"decisionKey\": \"pages.list\",\n      \"subject\": \"page\",\n      \"value\": \"முகப்பு\",\n      \"unit\": null,\n      \"owner\": null,\n      \"modality\": \"required\",\n      \"polarity\": \"include\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"முகப்பு\"\n        }\n      ]\n    },\n    {\n      \"decisionKey\": \"pages.list\",\n      \"subject\": \"page\",\n      \"value\": \"கேலரி\",\n      \"unit\": null,\n      \"owner\": null,\n      \"modality\": \"required\",\n      \"polarity\": \"include\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"கேலரி\"\n        }\n      ]\n    },\n    {\n      \"decisionKey\": \"pages.list\",\n      \"subject\": \"page\",\n      \"value\": \"தொடர்பு\",\n      \"unit\": null,\n      \"owner\": null,\n      \"modality\": \"required\",\n      \"polarity\": \"include\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"தொடர்பு\"\n        }\n      ]\n    }\n  ]\n}"
+  },
+  {
+   "purpose": "verify",
+   "ok": true,
+   "ms": 1302,
+   "model": "gemini-3.1-flash-lite",
+   "tokensIn": 440,
+   "tokensOut": 346,
+   "user": "ID: r2\nCLAIM: The client requires: 3 pages in total. This is about the current project.\nQUOTE: \"புதிய வெப்சைட்டில் 3 பக்கங்கள் மட்டும் வேண்டும்\"\n<context>எங்கள் பழைய வெப்சைட்டில் 8 பக்கங்கள் இருந்தன. புதிய வெப்சைட்டில் 3 பக்கங்கள் மட்டும் வேண்டும்: முகப்பு, கேலரி, தொடர்பு.</context>\n\nID: r3\nCLAIM: The client requires: Home page. This is about the current project.\nQUOTE: \"முகப்பு\"\n<context>எங்கள் பழைய வெப்சைட்டில் 8 பக்கங்கள் இருந்தன. புதிய வெப்சைட்டில் 3 பக்கங்கள் மட்டும் வேண்டும்: முகப்பு, கேலரி, தொடர்பு.</context>\n\nID: r4\nCLAIM: The client requires: Gallery page. This is about the current project.\nQUOTE: \"கேலரி\"\n<context>எங்கள் பழைய வெப்சைட்டில் 8 பக்கங்கள் இருந்தன. புதிய வெப்சைட்டில் 3 பக்கங்கள் மட்டும் வேண்டும்: முகப்பு, கேலரி, தொடர்பு.</context>\n\nID: r5\nCLAIM: The client requires: Contact page. This is about the current project.\nQUOTE: \"தொடர்பு\"\n<context>எங்கள் பழைய வெப்சைட்டில் 8 பக்கங்கள் இருந்தன. புதிய வெப்சைட்டில் 3 பக்கங்கள் மட்டும் வேண்டும்: முகப்பு, கேலரி, தொடர்பு.</context>",
+   "response": "{\n  \"results\": [\n    {\n      \"id\": \"r2\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The text explicitly states that for the new website, 3 pages are required.\"\n    },\n    {\n      \"id\": \"r3\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The text lists 'முகப்பு' (Home) as one of the 3 required pages for the new website.\"\n    },\n    {\n      \"id\": \"r4\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The text lists 'கேலரி' (Gallery) as one of the 3 required pages for the new website.\"\n    },\n    {\n      \"id\": \"r5\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The text lists 'தொடர்பு' (Contact) as one of the 3 required pages for the new website.\"\n    }\n  ]\n}"
+  }
+ ],
+ "live": {
+  "mode": "ai",
+  "complete": true,
+  "totalMs": 4780,
+  "calls": 2,
+  "rejections": []
+ },
+ "attempts": [
+  {
+   "at": "2026-12-13T21:26:39.524Z",
+   "complete": true
+  }
+ ]
+}

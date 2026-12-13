@@ -1,0 +1,34 @@
+{
+ "id": "th-11",
+ "recordedAt": "2026-12-13T21:31:08.040Z",
+ "provider": "gemini",
+ "calls": [
+  {
+   "purpose": "extract",
+   "ok": true,
+   "ms": 1507,
+   "model": "gemini-3.1-flash-lite",
+   "tokensIn": 812,
+   "tokensOut": 352,
+   "user": "HINTS (found by rules; make sure each is represented if it is a requirement, exclusion or past context):\n- page_count in m1: \"6 पेज\"\n- page_count in m2: \"4 पेज\"\n\n<message id=\"m1\">\nहमें 6 पेज की वेबसाइट चाहिए।\n</message>\n<message id=\"m2\">\n6 की जगह 4 पेज कर दो।\n</message>",
+   "response": "{\n  \"requirements\": [\n    {\n      \"decisionKey\": \"pages.count\",\n      \"subject\": \"website\",\n      \"value\": \"6\",\n      \"unit\": \"पेज\",\n      \"owner\": null,\n      \"modality\": \"required\",\n      \"polarity\": \"exclude\",\n      \"context\": \"past\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"6 पेज की वेबसाइट चाहिए\"\n        }\n      ]\n    },\n    {\n      \"decisionKey\": \"pages.count\",\n      \"subject\": \"website\",\n      \"value\": \"4\",\n      \"unit\": \"पेज\",\n      \"owner\": null,\n      \"modality\": \"required\",\n      \"polarity\": \"include\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m2\",\n          \"quote\": \"4 पेज कर दो\"\n        }\n      ]\n    }\n  ]\n}"
+  }
+ ],
+ "live": {
+  "mode": "ai",
+  "complete": true,
+  "totalMs": 1798,
+  "calls": 1,
+  "rejections": []
+ },
+ "attempts": [
+  {
+   "at": "2026-12-13T21:19:44.921Z",
+   "complete": true
+  },
+  {
+   "at": "2026-12-13T21:31:08.040Z",
+   "complete": true
+  }
+ ]
+}

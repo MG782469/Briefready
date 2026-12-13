@@ -1,0 +1,40 @@
+{
+ "id": "hi-m01",
+ "recordedAt": "2026-12-13T21:21:48.022Z",
+ "provider": "gemini",
+ "calls": [
+  {
+   "purpose": "extract",
+   "ok": true,
+   "ms": 2257,
+   "model": "gemini-3.1-flash-lite",
+   "tokensIn": 885,
+   "tokensOut": 905,
+   "user": "HINTS (found by rules; make sure each is represented if it is a requirement, exclusion or past context):\n- date in m1: \"15 मार्च\"\n- money in m1: \"35,000 रुपये\"\n- page in m1: \"होम\"\n- page in m1: \"संपर्क\"\n- page in m1: \"सर्विसेज़\"\n- transaction in m1: \"अपॉइंटमेंट\"\n\n<message id=\"m1\">\nहम इंदौर में एक डेंटल क्लिनिक चलाते हैं। हमें होम, सर्विसेज़ और संपर्क पेज वाली वेबसाइट चाहिए। मरीज़ ऑनलाइन अपॉइंटमेंट बुक कर सकें। 15 मार्च तक लाइव होनी चाहिए। बजट 35,000 रुपये है।\n</message>",
+   "response": "{\n  \"requirements\": [\n    {\n      \"decisionKey\": \"business\",\n      \"subject\": \"business type\",\n      \"value\": \"डेंटल क्लिनिक\",\n      \"unit\": null,\n      \"owner\": null,\n      \"modality\": \"required\",\n      \"polarity\": \"include\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"हम इंदौर में एक डेंटल क्लिनिक चलाते हैं\"\n        }\n      ]\n    },\n    {\n      \"decisionKey\": \"pages.list\",\n      \"subject\": \"page\",\n      \"value\": \"होम\",\n      \"unit\": null,\n      \"owner\": null,\n      \"modality\": \"required\",\n      \"polarity\": \"include\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"होम\"\n        }\n      ]\n    },\n    {\n      \"decisionKey\": \"pages.list\",\n      \"subject\": \"page\",\n      \"value\": \"सर्विसेज़\",\n      \"unit\": null,\n      \"owner\": null,\n      \"modality\": \"required\",\n      \"polarity\": \"include\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"सर्विसेज़\"\n        }\n      ]\n    },\n    {\n      \"decisionKey\": \"pages.list\",\n      \"subject\": \"page\",\n      \"value\": \"संपर्क\",\n      \"unit\": null,\n      \"owner\": null,\n      \"modality\": \"required\",\n      \"polarity\": \"include\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"संपर्क\"\n        }\n      ]\n    },\n    {\n      \"decisionKey\": \"booking.calendar\",\n      \"subject\": \"appointment booking\",\n      \"value\": \"booking\",\n      \"unit\": null,\n      \"owner\": null,\n      \"modality\": \"required\",\n      \"polarity\": \"include\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"मरीज़ ऑनलाइन अपॉइंटमेंट बुक कर सकें\"\n        }\n      ]\n    },\n    {\n      \"decisionKey\": \"deadline\",\n      \"subject\": \"deadline\",\n      \"value\": \"15 मार्च\",\n      \"unit\": null,\n      \"owner\": null,\n      \"modality\": \"required\",\n      \"polarity\": \"include\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"15 मार्च तक लाइव होनी चाहिए\"\n        }\n      ]\n    },\n    {\n      \"decisionKey\": \"budget\",\n      \"subject\": \"budget\",\n      \"value\": \"35,000 रुपये\",\n      \"unit\": null,\n      \"owner\": null,\n      \"modality\": \"required\",\n      \"polarity\": \"include\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"बजट 35,000 रुपये है\"\n        }\n      ]\n    }\n  ]\n}"
+  },
+  {
+   "purpose": "verify",
+   "ok": true,
+   "ms": 877,
+   "model": "gemini-3.1-flash-lite",
+   "tokensIn": 294,
+   "tokensOut": 239,
+   "user": "ID: r5\nCLAIM: The client requires: Calendar source: booking. This is about the current project.\nQUOTE: \"मरीज़ ऑनलाइन अपॉइंटमेंट बुक कर सकें\"\n<context>हमें होम, सर्विसेज़ और संपर्क पेज वाली वेबसाइट चाहिए। मरीज़ ऑनलाइन अपॉइंटमेंट बुक कर सकें। 15 मार्च तक लाइव होनी चाहिए।</context>\n\nID: r7\nCLAIM: The client requires: Budget: ₹35,000. This is about the current project.\nQUOTE: \"बजट 35,000 रुपये है\"\n<context>15 मार्च तक लाइव होनी चाहिए। बजट 35,000 रुपये है।</context>",
+   "response": "{\n  \"results\": [\n    {\n      \"id\": \"r5\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The text explicitly states the requirement for patients to be able to book appointments online, which implies a booking calendar functionality.\"\n    },\n    {\n      \"id\": \"r7\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The text explicitly states the budget is 35,000 rupees for the current project.\"\n    }\n  ]\n}"
+  }
+ ],
+ "live": {
+  "mode": "ai",
+  "complete": true,
+  "totalMs": 3372,
+  "calls": 2,
+  "rejections": []
+ },
+ "attempts": [
+  {
+   "at": "2026-12-13T21:21:48.022Z",
+   "complete": true
+  }
+ ]
+}

@@ -1,0 +1,44 @@
+{
+ "id": "th-09",
+ "recordedAt": "2026-12-13T21:30:47.331Z",
+ "provider": "gemini",
+ "calls": [
+  {
+   "purpose": "extract",
+   "ok": true,
+   "ms": 1729,
+   "model": "gemini-3.1-flash-lite",
+   "tokensIn": 787,
+   "tokensOut": 348,
+   "user": "HINTS (found by rules; make sure each is represented if it is a requirement, exclusion or past context):\n- none\n\n<message id=\"m1\">\nDesign dark theme mein chahiye.\n</message>\n<message id=\"m2\">\nDark ki jagah light theme rakho.\n</message>",
+   "response": "{\n  \"requirements\": [\n    {\n      \"decisionKey\": \"design.style\",\n      \"subject\": \"design\",\n      \"value\": \"dark theme\",\n      \"unit\": null,\n      \"owner\": null,\n      \"modality\": \"required\",\n      \"polarity\": \"exclude\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"Design dark theme mein chahiye.\"\n        }\n      ]\n    },\n    {\n      \"decisionKey\": \"design.style\",\n      \"subject\": \"design\",\n      \"value\": \"light theme\",\n      \"unit\": null,\n      \"owner\": null,\n      \"modality\": \"required\",\n      \"polarity\": \"include\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m2\",\n          \"quote\": \"Dark ki jagah light theme rakho.\"\n        }\n      ]\n    }\n  ]\n}"
+  },
+  {
+   "purpose": "verify",
+   "ok": true,
+   "ms": 976,
+   "model": "gemini-3.1-flash-lite",
+   "tokensIn": 197,
+   "tokensOut": 174,
+   "user": "ID: r2\nCLAIM: The client requires: Design style: light theme. This is about the current project.\nQUOTE: \"Dark ki jagah light theme rakho.\"\n<context>Dark ki jagah light theme rakho.</context>",
+   "response": "{\n  \"results\": [\n    {\n      \"id\": \"r2\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The client explicitly requests a light theme instead of a dark theme for the current project.\"\n    }\n  ]\n}"
+  }
+ ],
+ "live": {
+  "mode": "ai",
+  "complete": true,
+  "totalMs": 3052,
+  "calls": 2,
+  "rejections": []
+ },
+ "attempts": [
+  {
+   "at": "2026-12-13T21:19:19.327Z",
+   "complete": true
+  },
+  {
+   "at": "2026-12-13T21:30:47.331Z",
+   "complete": true
+  }
+ ]
+}
