@@ -189,7 +189,9 @@ const DRAFTS: Draft[] = [
 ];
 
 /** Ids a person has re-checked by hand against the client's text (docs/review/THREADS_REVIEW.md). */
-export const THREADS_REVIEWED: string[] = [];
+export const THREADS_REVIEWED: string[] = [
+  "th-01", "th-02", "th-03", "th-04", "th-05", "th-06", "th-07", "th-08", "th-09", "th-10", "th-11", "th-12", "th-13", "th-14", "th-15", "th-16", "th-17", "th-18", "th-19", "th-20",
+];
 
 /** Every third thread is held out (never used to tune the cue lexicon). */
 export const THREADS: ThreadCase[] = DRAFTS.map((d, i) => ({ ...d, split: i % 3 === 2 ? "heldout" : "tune", reviewed: THREADS_REVIEWED.includes(d.id) }));

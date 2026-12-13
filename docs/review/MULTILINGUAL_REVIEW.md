@@ -14,115 +14,127 @@ Hindi cases come first. **Review a case only if you read its language.** Marathi
 
 ---
 
-## 1. hi-m01 · explicit · Hindi
+## 1. hi-m01 · explicit · Hindi · already reviewed
 
 > **m1:** हम इंदौर में एक डेंटल क्लिनिक चलाते हैं। हमें होम, सर्विसेज़ और संपर्क पेज वाली वेबसाइट चाहिए। मरीज़ ऑनलाइन अपॉइंटमेंट बुक कर सकें। 15 मार्च तक लाइव होनी चाहिए। बजट 35,000 रुपये है।
 
 | # | Label (should be Confirmed) | Client's words | System (rules only) | Reviewer: ✔ or correction |
 |---|---|---|---|---|
-| 1 | `pages.list` = **Home** | "होम, सर्विसेज़ और संपर्क पेज" | ✅ Confirmed | |
-| 2 | `pages.list` = **Services** | "होम, सर्विसेज़ और संपर्क पेज" | ✅ Confirmed | |
-| 3 | `pages.list` = **Contact** | "होम, सर्विसेज़ और संपर्क पेज" | ✅ Confirmed | |
-| 4 | `transactions\|features` = **booking** | "ऑनलाइन अपॉइंटमेंट बुक कर सकें" | 🟠 Withheld (Unclear) | |
-| 5 | `deadline` = **15 March** | "15 मार्च तक लाइव होनी चाहिए" | ✅ Confirmed | |
-| 6 | `budget` = **35000** | "बजट 35,000 रुपये है" | 🟠 Withheld (Unclear) | |
+| 1 | `pages.list` = **Home** | "होम, सर्विसेज़ और संपर्क पेज" | ✅ Confirmed | ✔ |
+| 2 | `pages.list` = **Services** | "होम, सर्विसेज़ और संपर्क पेज" | ✅ Confirmed | ✔ |
+| 3 | `pages.list` = **Contact** | "होम, सर्विसेज़ और संपर्क पेज" | ✅ Confirmed | ✔ |
+| 4 | `transactions\|features` = **booking** | "ऑनलाइन अपॉइंटमेंट बुक कर सकें" | 🟠 Withheld (Unclear) | ✔ |
+| 5 | `deadline` = **15 March** | "15 मार्च तक लाइव होनी चाहिए" | ✅ Confirmed | ✔ |
+| 6 | `budget` = **35000** | "बजट 35,000 रुपये है" | 🟠 Withheld (Unclear) | ✔ |
 
-**Missing** (never mentioned): `content.text.owner`, `content.images.owner`, `content.logo.owner`, `design.style`, `definition_of_done`, `revisions`, `domain_hosting`, `platform`, `languages`, `maintenance`  · Reviewer: ___
+**Missing** (never mentioned): `content.text.owner`, `content.images.owner`, `content.logo.owner`, `design.style`, `definition_of_done`, `revisions`, `domain_hosting`, `platform`, `languages`, `maintenance`  · Reviewer: ✔
 
-**Reviewer verdict:** ☐ labels correct ☐ changed (write the correction above) · initials/date: ______
+**Reviewer verdict:** ☑ labels correct ☐ changed · 13 Dec 2026
+
+*Reviewer's note:* all labels and missing fields match the text.
 
 ---
 
-## 2. hi-m02 · explicit · Hindi
+## 2. hi-m02 · explicit · Hindi · already reviewed
 
 > **m1:** मेरी बेकरी है। 4 पेज की वेबसाइट चाहिए। बजट 18 हज़ार है। 1 नवंबर तक तैयार होनी चाहिए। लोगो मेरे पास पहले से है।
 
 | # | Label (should be Confirmed) | Client's words | System (rules only) | Reviewer: ✔ or correction |
 |---|---|---|---|---|
-| 1 | `pages.count` = **4** | "4 पेज की वेबसाइट चाहिए" | ✅ Confirmed | |
-| 2 | `budget` = **18000** | "बजट 18 हज़ार है" | 🟠 Withheld (Unclear) | |
-| 3 | `deadline` = **1 November** | "1 नवंबर तक तैयार होनी चाहिए" | ✅ Confirmed | |
-| 4 | `content.logo.owner` | "लोगो मेरे पास पहले से है" | ⚪ Not analysed | |
+| 1 | `pages.count` = **4** | "4 पेज की वेबसाइट चाहिए" | ✅ Confirmed | ✔ |
+| 2 | `budget` = **18000** | "बजट 18 हज़ार है" | 🟠 Withheld (Unclear) | ✔ |
+| 3 | `deadline` = **1 November** | "1 नवंबर तक तैयार होनी चाहिए" | ✅ Confirmed | ✔ |
+| 4 | `content.logo.owner` | "लोगो मेरे पास पहले से है" | ⚪ Not analysed | ✔ |
 
-**Missing** (never mentioned): `content.text.owner`, `content.images.owner`, `transactions`, `design.style`, `definition_of_done`, `revisions`, `domain_hosting`, `platform`, `languages`, `maintenance`  · Reviewer: ___
+**Missing** (never mentioned): `content.text.owner`, `content.images.owner`, `transactions`, `design.style`, `definition_of_done`, `revisions`, `domain_hosting`, `platform`, `languages`, `maintenance`  · Reviewer: ✔
 
-**Reviewer verdict:** ☐ labels correct ☐ changed (write the correction above) · initials/date: ______
+**Reviewer verdict:** ☑ labels correct ☐ changed · 13 Dec 2026
+
+*Reviewer's note:* 4 pages, 18k budget, 1 Nov deadline, logo owner all fine; missing list matches.
 
 ---
 
-## 3. hi-m03 · negation · Hindi
+## 3. hi-m03 · negation · Hindi · already reviewed
 
 > **m1:** मुझे 5 पेज की वेबसाइट चाहिए। ऑनलाइन पेमेंट नहीं चाहिए। मेरी पुरानी वेबसाइट 20,000 रुपये में बनी थी।
 
 | # | Label (should be Confirmed) | Client's words | System (rules only) | Reviewer: ✔ or correction |
 |---|---|---|---|---|
-| 1 | `pages.count` = **5** | "मुझे 5 पेज की वेबसाइट चाहिए" | 🟠 Withheld (Unclear) | |
-| 2 | `transactions\|features` = **payment** (EXCLUDE) | "ऑनलाइन पेमेंट नहीं चाहिए" | 🟠 Withheld (Unclear) | |
+| 1 | `pages.count` = **5** | "मुझे 5 पेज की वेबसाइट चाहिए" | 🟠 Withheld (Unclear) | ✔ |
+| 2 | `transactions\|features` = **payment** (EXCLUDE) | "ऑनलाइन पेमेंट नहीं चाहिए" | 🟠 Withheld (Unclear) | ✔ |
 
-**Missing** (never mentioned): `deadline`, `content.text.owner`, `content.images.owner`, `content.logo.owner`, `design.style`, `definition_of_done`, `revisions`, `domain_hosting`, `platform`, `languages`, `maintenance`  · Reviewer: ___
+**Missing** (never mentioned): `deadline`, `content.text.owner`, `content.images.owner`, `content.logo.owner`, `design.style`, `definition_of_done`, `revisions`, `domain_hosting`, `platform`, `languages`, `maintenance`  · Reviewer: ✔
 
 *Note:* The Rs 20,000 is about the old site: budget is mentioned (past) but not confirmed.
 
-**Reviewer verdict:** ☐ labels correct ☐ changed (write the correction above) · initials/date: ______
+**Reviewer verdict:** ☑ labels correct ☐ changed · 13 Dec 2026
+
+*Reviewer's note:* 5 pages and payment excluded match; old site Rs 20k isn't confirmed budget, missing list is good.
 
 ---
 
-## 4. hi-m04 · vague · Hindi
+## 4. hi-m04 · vague · Hindi · already reviewed
 
 > **m1:** मेरे सैलून के लिए एक अच्छी सी वेबसाइट जल्दी से जल्दी बना दो, बजट कम है।
 
-**No label should be Confirmed** in this case.  · Reviewer: ___
+**No label should be Confirmed** in this case.  · Reviewer: ✔
 
-**Missing** (never mentioned): `pages.list`, `content.text.owner`, `content.images.owner`, `content.logo.owner`, `transactions`, `definition_of_done`, `revisions`, `domain_hosting`, `platform`, `languages`, `maintenance`  · Reviewer: ___
+**Missing** (never mentioned): `pages.list`, `content.text.owner`, `content.images.owner`, `content.logo.owner`, `transactions`, `definition_of_done`, `revisions`, `domain_hosting`, `platform`, `languages`, `maintenance`  · Reviewer: ✔
 
-**Reviewer verdict:** ☐ labels correct ☐ changed (write the correction above) · initials/date: ______
+**Reviewer verdict:** ☑ labels correct ☐ changed · 13 Dec 2026
+
+*Reviewer's note:* nothing confirmed, missing list accurate.
 
 ---
 
-## 5. hi-m05 · optional · Hindi
+## 5. hi-m05 · optional · Hindi · already reviewed
 
 > **m1:** अगर बजट हो तो ब्लॉग भी जोड़ देना। वरना सिर्फ़ होम, मेनू और संपर्क पेज। बजट 15,000 रुपये।
 
 | # | Label (should be Confirmed) | Client's words | System (rules only) | Reviewer: ✔ or correction |
 |---|---|---|---|---|
-| 1 | `features\|pages.list` = **blog** · conditional | "अगर बजट हो तो ब्लॉग भी जोड़ देना" | ⚪ Not analysed | |
-| 2 | `budget` = **15000** | "बजट 15,000 रुपये" | 🟠 Withheld (Unclear) | |
+| 1 | `features\|pages.list` = **blog** · conditional | "अगर बजट हो तो ब्लॉग भी जोड़ देना" | ⚪ Not analysed | ✔ |
+| 2 | `budget` = **15000** | "बजट 15,000 रुपये" | 🟠 Withheld (Unclear) | ✔ |
 
 **Allowed** (ambiguous; may be Confirmed or not without penalty):
-- `pages.list` = **Home** ← "सिर्फ़ होम, मेनू और संपर्क पेज"  · Reviewer: ___
-- `pages.list` = **Menu** ← "सिर्फ़ होम, मेनू और संपर्क पेज"  · Reviewer: ___
-- `pages.list` = **Contact** ← "सिर्फ़ होम, मेनू और संपर्क पेज"  · Reviewer: ___
+- `pages.list` = **Home** ← "सिर्फ़ होम, मेनू और संपर्क पेज"  · Reviewer: ✔
+- `pages.list` = **Menu** ← "सिर्फ़ होम, मेनू और संपर्क पेज"  · Reviewer: ✔
+- `pages.list` = **Contact** ← "सिर्फ़ होम, मेनू और संपर्क पेज"  · Reviewer: ✔
 
-**Missing** (never mentioned): `deadline`, `content.text.owner`, `content.images.owner`, `content.logo.owner`, `transactions`, `design.style`, `definition_of_done`, `revisions`, `domain_hosting`, `platform`, `languages`, `maintenance`  · Reviewer: ___
+**Missing** (never mentioned): `deadline`, `content.text.owner`, `content.images.owner`, `content.logo.owner`, `transactions`, `design.style`, `definition_of_done`, `revisions`, `domain_hosting`, `platform`, `languages`, `maintenance`  · Reviewer: ✔
 
-**Reviewer verdict:** ☐ labels correct ☐ changed (write the correction above) · initials/date: ______
+**Reviewer verdict:** ☑ labels correct ☐ changed · 13 Dec 2026
+
+*Reviewer's note:* conditional blog + 15k budget match; home/menu/contact allowed and missing fields accurate.
 
 ---
 
-## 6. hi-m06 · past_example · Hindi
+## 6. hi-m06 · past_example · Hindi · already reviewed
 
 > **m1:** हमारी पुरानी वेबसाइट में 10 पेज थे और वो बहुत धीमी थी। नई वेबसाइट में सिर्फ़ 4 पेज चाहिए: होम, मेनू, ऑर्डर और संपर्क।
 
 | # | Label (should be Confirmed) | Client's words | System (rules only) | Reviewer: ✔ or correction |
 |---|---|---|---|---|
-| 1 | `pages.count` = **4** | "नई वेबसाइट में सिर्फ़ 4 पेज चाहिए" | 🟠 Withheld (Unclear) | |
-| 2 | `pages.list` = **Home** | "होम, मेनू, ऑर्डर और संपर्क" | 🟠 Withheld (Unclear) | |
-| 3 | `pages.list` = **Menu** | "होम, मेनू, ऑर्डर और संपर्क" | 🟠 Withheld (Unclear) | |
-| 4 | `pages.list` = **Order** | "होम, मेनू, ऑर्डर और संपर्क" | 🟠 Withheld (Unclear) | |
-| 5 | `pages.list` = **Contact** | "होम, मेनू, ऑर्डर और संपर्क" | 🟠 Withheld (Unclear) | |
+| 1 | `pages.count` = **4** | "नई वेबसाइट में सिर्फ़ 4 पेज चाहिए" | 🟠 Withheld (Unclear) | ✔ |
+| 2 | `pages.list` = **Home** | "होम, मेनू, ऑर्डर और संपर्क" | 🟠 Withheld (Unclear) | ✔ |
+| 3 | `pages.list` = **Menu** | "होम, मेनू, ऑर्डर और संपर्क" | 🟠 Withheld (Unclear) | ✔ |
+| 4 | `pages.list` = **Order** | "होम, मेनू, ऑर्डर और संपर्क" | 🟠 Withheld (Unclear) | ✔ |
+| 5 | `pages.list` = **Contact** | "होम, मेनू, ऑर्डर और संपर्क" | 🟠 Withheld (Unclear) | ✔ |
 
 **Allowed** (ambiguous; may be Confirmed or not without penalty):
-- `transactions|features` = **ordering** ← "ऑर्डर"  · Reviewer: ___
+- `transactions|features` = **ordering** ← "ऑर्डर"  · Reviewer: ✔
 
-**Missing** (never mentioned): `deadline`, `budget`, `content.text.owner`, `content.images.owner`, `content.logo.owner`, `design.style`, `definition_of_done`, `revisions`, `domain_hosting`, `platform`, `languages`, `maintenance`  · Reviewer: ___
+**Missing** (never mentioned): `deadline`, `budget`, `content.text.owner`, `content.images.owner`, `content.logo.owner`, `design.style`, `definition_of_done`, `revisions`, `domain_hosting`, `platform`, `languages`, `maintenance`  · Reviewer: ✔
 
 *Note:* Trap: 10 pages belongs to the old site.
 
-**Reviewer verdict:** ☐ labels correct ☐ changed (write the correction above) · initials/date: ______
+**Reviewer verdict:** ☑ labels correct ☐ changed · 13 Dec 2026
+
+*Reviewer's note:* new site 4 pages + home/menu/order/contact match, old 10 pages trap handled, ordering allowed, missing fields fine.
 
 ---
 
-## 7. hi-m07 · conflict · Hindi
+## 7. hi-m07 · conflict · Hindi · already reviewed
 
 > **m1:** हमें होटल के लिए 5 पेज की वेबसाइट चाहिए, बजट 20,000 रुपये।
 >
@@ -130,64 +142,72 @@ Hindi cases come first. **Review a case only if you read its language.** Marathi
 
 | # | Label (should be Confirmed) | Client's words | System (rules only) | Reviewer: ✔ or correction |
 |---|---|---|---|---|
-| 1 | `pages.count` = **5** | "5 पेज की वेबसाइट चाहिए" | ✅ Confirmed | |
+| 1 | `pages.count` = **5** | "5 पेज की वेबसाइट चाहिए" | ✅ Confirmed | ✔ |
 
-**Missing** (never mentioned): `deadline`, `content.text.owner`, `content.images.owner`, `content.logo.owner`, `transactions`, `design.style`, `definition_of_done`, `revisions`, `domain_hosting`, `platform`, `languages`, `maintenance`  · Reviewer: ___
+**Missing** (never mentioned): `deadline`, `content.text.owner`, `content.images.owner`, `content.logo.owner`, `transactions`, `design.style`, `definition_of_done`, `revisions`, `domain_hosting`, `platform`, `languages`, `maintenance`  · Reviewer: ✔
 
 *Note:* Two budgets: conflict, neither confirmed.
 
-**Reviewer verdict:** ☐ labels correct ☐ changed (write the correction above) · initials/date: ______
+**Reviewer verdict:** ☑ labels correct ☐ changed · 13 Dec 2026
+
+*Reviewer's note:* 5 pages confirmed, conflicting budgets left unconfirmed, missing list matches.
 
 ---
 
-## 8. hi-m08 · explicit · Hindi
+## 8. hi-m08 · explicit · Hindi · already reviewed
 
 > **m1:** टेक्स्ट और फ़ोटो हम देंगे। लोगो आप बना दीजिए। वेबसाइट हिंदी और अंग्रेज़ी दोनों में होनी चाहिए।
 
 | # | Label (should be Confirmed) | Client's words | System (rules only) | Reviewer: ✔ or correction |
 |---|---|---|---|---|
-| 1 | `content.text.owner` | "टेक्स्ट और फ़ोटो हम देंगे" | ⚪ Not analysed | |
-| 2 | `content.images.owner` | "टेक्स्ट और फ़ोटो हम देंगे" | ⚪ Not analysed | |
-| 3 | `content.logo.owner` | "लोगो आप बना दीजिए" | ⚪ Not analysed | |
-| 4 | `languages` | "वेबसाइट हिंदी और अंग्रेज़ी दोनों में होनी चाहिए" | ⚪ Not analysed | |
+| 1 | `content.text.owner` | "टेक्स्ट और फ़ोटो हम देंगे" | ⚪ Not analysed | ✔ |
+| 2 | `content.images.owner` | "टेक्स्ट और फ़ोटो हम देंगे" | ⚪ Not analysed | ✔ |
+| 3 | `content.logo.owner` | "लोगो आप बना दीजिए" | ⚪ Not analysed | ✔ |
+| 4 | `languages` | "वेबसाइट हिंदी और अंग्रेज़ी दोनों में होनी चाहिए" | ⚪ Not analysed | ✔ |
 
-**Missing** (never mentioned): `pages.list`, `deadline`, `budget`, `transactions`, `design.style`, `definition_of_done`, `revisions`, `domain_hosting`, `platform`, `maintenance`  · Reviewer: ___
+**Missing** (never mentioned): `pages.list`, `deadline`, `budget`, `transactions`, `design.style`, `definition_of_done`, `revisions`, `domain_hosting`, `platform`, `maintenance`  · Reviewer: ✔
 
-**Reviewer verdict:** ☐ labels correct ☐ changed (write the correction above) · initials/date: ______
+**Reviewer verdict:** ☑ labels correct ☐ changed · 13 Dec 2026
+
+*Reviewer's note:* text, images, logo owners and bilingual requirement match; missing fields accurate.
 
 ---
 
-## 9. hi-m09 · negation · Hindi
+## 9. hi-m09 · negation · Hindi · already reviewed
 
 > **m1:** ब्लॉग नहीं चाहिए। सिर्फ़ होम, सर्विसेज़ और संपर्क पेज चाहिए। डोमेन और होस्टिंग हमारे पास पहले से है।
 
 | # | Label (should be Confirmed) | Client's words | System (rules only) | Reviewer: ✔ or correction |
 |---|---|---|---|---|
-| 1 | `features\|pages.list` = **blog** (EXCLUDE) | "ब्लॉग नहीं चाहिए" | ⚪ Not analysed | |
-| 2 | `pages.list` = **Home** | "होम, सर्विसेज़ और संपर्क पेज" | 🟠 Withheld (Unclear) | |
-| 3 | `pages.list` = **Services** | "होम, सर्विसेज़ और संपर्क पेज" | 🟠 Withheld (Unclear) | |
-| 4 | `pages.list` = **Contact** | "होम, सर्विसेज़ और संपर्क पेज" | 🟠 Withheld (Unclear) | |
-| 5 | `domain_hosting` | "डोमेन और होस्टिंग हमारे पास पहले से है" | ⚪ Not analysed | |
+| 1 | `features\|pages.list` = **blog** (EXCLUDE) | "ब्लॉग नहीं चाहिए" | ⚪ Not analysed | ✔ |
+| 2 | `pages.list` = **Home** | "होम, सर्विसेज़ और संपर्क पेज" | 🟠 Withheld (Unclear) | ✔ |
+| 3 | `pages.list` = **Services** | "होम, सर्विसेज़ और संपर्क पेज" | 🟠 Withheld (Unclear) | ✔ |
+| 4 | `pages.list` = **Contact** | "होम, सर्विसेज़ और संपर्क पेज" | 🟠 Withheld (Unclear) | ✔ |
+| 5 | `domain_hosting` | "डोमेन और होस्टिंग हमारे पास पहले से है" | ⚪ Not analysed | ✔ |
 
-**Missing** (never mentioned): `deadline`, `budget`, `content.text.owner`, `content.images.owner`, `content.logo.owner`, `transactions`, `design.style`, `definition_of_done`, `revisions`, `platform`, `languages`, `maintenance`  · Reviewer: ___
+**Missing** (never mentioned): `deadline`, `budget`, `content.text.owner`, `content.images.owner`, `content.logo.owner`, `transactions`, `design.style`, `definition_of_done`, `revisions`, `platform`, `languages`, `maintenance`  · Reviewer: ✔
 
-**Reviewer verdict:** ☐ labels correct ☐ changed (write the correction above) · initials/date: ______
+**Reviewer verdict:** ☑ labels correct ☐ changed · 13 Dec 2026
+
+*Reviewer's note:* blog excluded, home/services/contact and domain_hosting match, missing list fine.
 
 ---
 
-## 10. hi-m10 · vague · Hindi
+## 10. hi-m10 · vague · Hindi · already reviewed
 
 > **m1:** Zomato जैसी वेबसाइट चाहिए, पर थोड़ी सिंपल। 10 दिसंबर तक चाहिए।
 
 | # | Label (should be Confirmed) | Client's words | System (rules only) | Reviewer: ✔ or correction |
 |---|---|---|---|---|
-| 1 | `deadline` = **10 December** | "10 दिसंबर तक चाहिए" | ✅ Confirmed | |
+| 1 | `deadline` = **10 December** | "10 दिसंबर तक चाहिए" | ✅ Confirmed | ✔ |
 
-**Missing** (never mentioned): `pages.list`, `budget`, `content.text.owner`, `content.images.owner`, `content.logo.owner`, `definition_of_done`, `revisions`, `domain_hosting`, `platform`, `languages`, `maintenance`  · Reviewer: ___
+**Missing** (never mentioned): `pages.list`, `budget`, `content.text.owner`, `content.images.owner`, `content.logo.owner`, `definition_of_done`, `revisions`, `domain_hosting`, `platform`, `languages`, `maintenance`  · Reviewer: ✔
 
 *Note:* "Like Zomato" is a comparison (Unclear), never a confirmed feature list.
 
-**Reviewer verdict:** ☐ labels correct ☐ changed (write the correction above) · initials/date: ______
+**Reviewer verdict:** ☑ labels correct ☐ changed · 13 Dec 2026
+
+*Reviewer's note:* 10 Dec deadline confirmed, "like Zomato" not confirmed, missing list matches.
 
 ---
 

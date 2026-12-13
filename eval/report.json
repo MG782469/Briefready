@@ -1,5 +1,5 @@
 {
- "generatedAt": "2026-12-12T18:31:38.338Z",
+ "generatedAt": "2026-12-13T20:05:32.133Z",
  "versions": {
   "schema": "website-1.0",
   "prompt": "extract-v2",
@@ -942,7 +942,7 @@
      "missed": 0
     },
     "p50ms": 1,
-    "p95ms": 2,
+    "p95ms": 1,
     "callsPerReview": 0,
     "tokensPerReview": 0,
     "incomplete": 60
@@ -1006,7 +1006,7 @@
       "missed": 0
      },
      "p50ms": 1,
-     "p95ms": 3,
+     "p95ms": 2,
      "callsPerReview": 0,
      "tokensPerReview": 0,
      "incomplete": 10
@@ -1047,8 +1047,8 @@
       "not_analysed": 16,
       "missed": 0
      },
-     "p50ms": 0,
-     "p95ms": 3,
+     "p50ms": 1,
+     "p95ms": 2,
      "callsPerReview": 0,
      "tokensPerReview": 0,
      "incomplete": 10
@@ -1111,7 +1111,7 @@
       "missed": 0
      },
      "p50ms": 0,
-     "p95ms": 2,
+     "p95ms": 1,
      "callsPerReview": 0,
      "tokensPerReview": 0,
      "incomplete": 6
@@ -1176,7 +1176,7 @@
       "missed": 0
      },
      "p50ms": 1,
-     "p95ms": 2,
+     "p95ms": 1,
      "callsPerReview": 0,
      "tokensPerReview": 0,
      "incomplete": 41
@@ -1196,7 +1196,7 @@
       "not_analysed": 24,
       "missed": 0
      },
-     "p50ms": 0,
+     "p50ms": 1,
      "p95ms": 1,
      "callsPerReview": 0,
      "tokensPerReview": 0,
@@ -1217,8 +1217,8 @@
       "not_analysed": 0,
       "missed": 0
      },
-     "p50ms": 3,
-     "p95ms": 3,
+     "p50ms": 2,
+     "p95ms": 2,
      "callsPerReview": 0,
      "tokensPerReview": 0,
      "incomplete": 1
@@ -1245,7 +1245,7 @@
    "traps": 6,
    "recorded": 4,
    "heldout": 6,
-   "reviewed": 0
+   "reviewed": 20
   },
   "C": {
    "all": {
@@ -1432,7 +1432,7 @@
    "claims": 89,
    "heldout": 9,
    "recorded": 0,
-   "reviewed": 0
+   "reviewed": 10
   },
   "C": null,
   "R": {
@@ -1494,7 +1494,7 @@
      "missed": 0
     },
     "p50ms": 1,
-    "p95ms": 2,
+    "p95ms": 1,
     "callsPerReview": 0,
     "tokensPerReview": 0,
     "incomplete": 9
@@ -1515,7 +1515,7 @@
       "not_analysed": 15,
       "missed": 0
      },
-     "p50ms": 1,
+     "p50ms": 0,
      "p95ms": 4,
      "callsPerReview": 0,
      "tokensPerReview": 0,
@@ -1557,8 +1557,8 @@
       "not_analysed": 0,
       "missed": 0
      },
-     "p50ms": 0,
-     "p95ms": 1,
+     "p50ms": 1,
+     "p95ms": 2,
      "callsPerReview": 0,
      "tokensPerReview": 0,
      "incomplete": 6
@@ -1579,7 +1579,7 @@
       "missed": 0
      },
      "p50ms": 1,
-     "p95ms": 2,
+     "p95ms": 1,
      "callsPerReview": 0,
      "tokensPerReview": 0,
      "incomplete": 3
@@ -1600,7 +1600,7 @@
       "missed": 0
      },
      "p50ms": 1,
-     "p95ms": 2,
+     "p95ms": 1,
      "callsPerReview": 0,
      "tokensPerReview": 0,
      "incomplete": 3
@@ -1686,7 +1686,7 @@
       "missed": 0
      },
      "p50ms": 1,
-     "p95ms": 2,
+     "p95ms": 1,
      "callsPerReview": 0,
      "tokensPerReview": 0,
      "incomplete": 10
