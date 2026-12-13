@@ -1,9 +1,12 @@
 "use client";
 import { useEffect, useMemo, useState } from "react";
 import { describe, reasonText } from "@/lib/engine/composer";
+import type { Attestation } from "@/lib/attest";
 import type { Analysis, DecisionView, Requirement, Status } from "@/lib/engine/types";
 import { Alert, Ban, Check, ChevronDown, ChevronRight, Help, Layers, Quote, Sparkles, X, Zap } from "./icons";
-import { STATUS_META, StatusChip, Tag } from "./ui";
+
+export type AttestProps = { attested?: Map<string, Attestation>; onAttest?: (key: string, label: string, how: string, note: string) => void; onUnattest?: (key: string) => void };
+import { Button, STATUS_META, StatusChip, Tag } from "./ui";
 
 type Filter = "all" | Status;
 
@@ -61,7 +64,70 @@ function RecordRow({ r, hovered, onHover, onInspect }: { r: Requirement; hovered
   );
 }
 
-function DecisionCard({ d, reqs, hovered, onHover, onInspect, i }: { d: DecisionView; reqs: Requirement[]; hovered: string | null; onHover: (id: string | null) => void; onInspect: (id: string) => void; i: number }) {
+/** "Agreed elsewhere?": close an open critical decision as "confirmed by you" (a call, a meeting, another chat). */
+function AttestRow({ d, attested, onAttest, onUnattest }: { d: DecisionView } & AttestProps) {
+  const [open, setOpen] = useState(false);
+  const [how, setHow] = useState("call");
+  const [note, setNote] = useState("");
+  const done = attested?.get(d.key);
+  if (done)
+    return (
+      <div className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 rounded-xl bg-violet-50 px-2.5 py-1.5 text-[13px] text-violet-900 ring-1 ring-violet-200" data-testid={`attested-${d.key}`}>
+        <Check size={12} strokeWidth={3} className="text-violet-700" />
+        <span>
+          <b>Confirmed by you</b> ({done.how}, {done.date}): {done.note}
+        </span>
+        <span className="text-[12px] text-violet-700">Not in the client&apos;s messages.</span>
+        {onUnattest && (
+          <button className="ml-auto rounded-md px-1.5 py-0.5 text-[12px] font-semibold text-violet-800 hover:bg-violet-100" onClick={() => onUnattest(d.key)}>
+            Undo
+          </button>
+        )}
+      </div>
+    );
+  if (!onAttest) return null;
+  if (!open)
+    return (
+      <button className="mt-2 rounded-lg px-2 py-1 text-[12.5px] font-semibold text-violet-700 ring-1 ring-violet-200 hover:bg-violet-50" onClick={() => setOpen(true)}>
+        Agreed with the client elsewhere?
+      </button>
+    );
+  return (
+    <div className="fade-in mt-2 flex flex-wrap items-center gap-2 rounded-xl bg-violet-50 p-2.5 text-sm ring-1 ring-violet-200">
+      <span className="w-full text-[12px] text-violet-800">Saved as &ldquo;confirmed by you&rdquo;, never as the client&apos;s words. The verdict shows it separately; Clarity does not change.</span>
+      <select value={how} onChange={(e) => setHow(e.target.value)} className="h-8 rounded-lg border border-line bg-white px-2 text-[13px]" aria-label={`Where ${d.label} was agreed`}>
+        <option value="call">on a call</option>
+        <option value="meeting">in a meeting</option>
+        <option value="voice note">voice note</option>
+        <option value="other chat">other chat</option>
+      </select>
+      <input
+        value={note}
+        onChange={(e) => setNote(e.target.value)}
+        onKeyDown={(e) => e.key === "Enter" && note.trim() && (onAttest(d.key, d.label, how, note.trim()), setOpen(false))}
+        placeholder={d.key === "pages.list" ? "e.g. only Home, Menu and Contact" : "What was agreed, e.g. ₹25,000"}
+        className="h-8 min-w-40 flex-1 rounded-lg border border-line bg-white px-2.5 text-[13px] outline-none focus:border-violet-400"
+        aria-label={`What was agreed for ${d.label}`}
+      />
+      <Button
+        variant="dark"
+        size="sm"
+        disabled={!note.trim()}
+        onClick={() => {
+          onAttest(d.key, d.label, how, note.trim());
+          setOpen(false);
+        }}
+      >
+        Save
+      </Button>
+      <button className="text-[12px] font-semibold text-muted hover:text-ink" onClick={() => setOpen(false)}>
+        Cancel
+      </button>
+    </div>
+  );
+}
+
+function DecisionCard({ d, reqs, hovered, onHover, onInspect, i, attest }: { d: DecisionView; reqs: Requirement[]; hovered: string | null; onHover: (id: string | null) => void; onInspect: (id: string) => void; i: number; attest?: AttestProps }) {
   const recs = reqs.filter((r) => d.records.includes(r.id));
   const term = recs.find((r) => r.vagueTerm)?.vagueTerm;
   const m = STATUS_META[d.status];
@@ -92,6 +158,7 @@ function DecisionCard({ d, reqs, hovered, onHover, onInspect, i }: { d: Decision
           {d.note && d.reason !== "partial" && !d.settled && <span className="block text-muted">{d.note}</span>}
         </p>
         {d.reason === "conflict" && <ConflictCallout recs={recs.filter((r) => r.conflicted)} />}
+        {d.group && !d.settled && d.reason !== "update" && attest && <AttestRow d={d} {...attest} />}
         {recs.length > 0 && (
           <ul className="mt-2.5 flex flex-col gap-1.5">
             {recs.map((r) => (
@@ -205,7 +272,7 @@ export function Inspector({ r, onClose }: { r: Requirement; onClose: () => void 
   );
 }
 
-export function ReviewPanel({ a, hovered, onHover, onInspect }: { a: Analysis; hovered: string | null; onHover: (id: string | null) => void; onInspect: (id: string) => void }) {
+export function ReviewPanel({ a, hovered, onHover, onInspect, attest }: { a: Analysis; hovered: string | null; onHover: (id: string | null) => void; onInspect: (id: string) => void; attest?: AttestProps }) {
   const [filter, setFilter] = useState<Filter>("all");
   const [showQuiet, setShowQuiet] = useState(false);
   const applicable = useMemo(() => a.decisions.filter((d) => d.applicability === "applicable"), [a.decisions]);
@@ -234,7 +301,7 @@ export function ReviewPanel({ a, hovered, onHover, onInspect }: { a: Analysis; h
     { k: "missing", label: "Missing", n: counts.missing },
     ...(counts.not_analysed ? [{ k: "not_analysed" as Filter, label: "Not analysed", n: counts.not_analysed }] : []),
   ];
-  const card = (d: DecisionView, i: number) => <DecisionCard key={d.key} d={d} reqs={a.requirements} hovered={hovered} onHover={onHover} onInspect={onInspect} i={i} />;
+  const card = (d: DecisionView, i: number) => <DecisionCard key={d.key} d={d} reqs={a.requirements} hovered={hovered} onHover={onHover} onInspect={onInspect} i={i} attest={attest} />;
 
   return (
     <div className="flex flex-col gap-4">

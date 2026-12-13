@@ -138,3 +138,31 @@ for (const fail of ["abort", "500"] as const) {
     await expect(page.getByText(fail === "abort" ? /No connection to the server: showing a rules-only result/ : /The server had a problem: showing a rules-only result/)).toBeVisible();
   });
 }
+
+test("agreed elsewhere: close Pages from its Review card; the verdict shows it as yours; Undo", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: /Hinglish WhatsApp \(cafe\)/ }).click();
+  await page.getByRole("button", { name: /Build the brief/ }).click();
+  await expect(page.getByRole("tab", { name: /Review/ })).toBeVisible({ timeout: 20000 });
+  const pagesCard = page.locator("article").filter({ has: page.getByRole("heading", { name: "Pages", exact: true }) });
+  await expect(pagesCard).toContainText("Is that the full list?");
+  const pagesChip = page.getByRole("list", { name: "Critical decision groups" }).getByRole("listitem").filter({ hasText: "Pages" });
+  await expect(pagesChip).not.toContainText("(you)");
+
+  await pagesCard.getByRole("button", { name: /Agreed with the client elsewhere/ }).click();
+  await pagesCard.getByLabel(/What was agreed for Pages/).fill("only Menu and Contact");
+  await pagesCard.getByRole("button", { name: "Save" }).click();
+  await expect(page.getByTestId("attested-pages.list")).toContainText("Confirmed by you");
+  await expect(page.getByTestId("attested-pages.list")).toContainText("Not in the client's messages");
+  await expect(pagesChip).toContainText("(you)");
+  await expect(page.getByTestId("verdict-detail")).toContainText("confirmed by you");
+
+  // it is in the brief as "confirmed by you", and it survives a reload
+  await page.reload();
+  await page.getByRole("tab", { name: /Brief/ }).click();
+  await expect.poll(() => page.getByLabel("Brief item text").evaluateAll((els) => els.map((e) => (e as HTMLInputElement).value))).toContain("Pages: only Menu and Contact");
+  await page.getByRole("tab", { name: /Review/ }).click();
+  await page.getByTestId("attested-pages.list").getByRole("button", { name: "Undo" }).click();
+  await expect(pagesCard).toContainText("Is that the full list?");
+  await expect(pagesChip).not.toContainText("(you)");
+});

@@ -1,4 +1,5 @@
 "use client";
+import { attestDecision } from "@/lib/attest";
 import { useState } from "react";
 import { SECTION_TITLE, briefToMarkdown, briefToPlain, type Brief, type BriefItem, type Section } from "@/lib/engine/composer";
 import type { Message } from "@/lib/engine/types";
@@ -164,6 +165,8 @@ export function BriefEditor({ brief, setBrief, messages }: { brief: Brief; setBr
   };
   const add = (section: Section, text: string) => setBrief({ ...brief, items: [...brief.items, { id: `u-${Date.now()}`, section, text, provenance: "user_added" }] });
   const attest = (id: string, how: string, note: string) => {
+    const x = brief.items.find((i) => i.id === id);
+    if (x?.decisionKey) return setBrief(attestDecision(brief, x.decisionKey, x.text.split(" — ")[0], how, note));
     const date = new Date().toLocaleDateString("en-IN", { day: "numeric", month: "short" });
     setBrief({
       ...brief,

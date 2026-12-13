@@ -168,7 +168,8 @@ export function mergeBrief(fresh: Brief, prev: Brief | null): Brief {
   return {
     ...fresh,
     items: [...items, ...mine],
-    questions: [...fresh.questions.map((q) => editedQs.get(q.id) ?? q), ...prev.questions.filter((q) => q.added)],
+    // a decision you confirmed elsewhere is not asked again
+    questions: [...fresh.questions.filter((q) => !(attested.has(q.id.replace(/^q-/, "")) && !editedQs.has(q.id))).map((q) => editedQs.get(q.id) ?? q), ...prev.questions.filter((q) => q.added)],
     notes: prev.notes,
     removed: prev.removed,
     lang: prev.lang ?? fresh.lang,

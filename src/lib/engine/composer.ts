@@ -30,7 +30,7 @@ export interface BriefItem {
   decisionKey?: string;
   edited?: boolean;
   originalText?: string;
-  attestation?: { how: string; date: string; note: string };
+  attestation?: { how: string; date: string; note: string; was?: { text: string; section: Section; critical?: boolean; question?: BriefQuestion } };
   done?: boolean;
   /** open item that blocks quoting (critical decision group) */
   critical?: boolean;

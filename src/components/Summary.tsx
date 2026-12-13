@@ -1,13 +1,19 @@
 "use client";
 import { useEffect, useState } from "react";
 import { CRITICAL_GROUPS } from "@/lib/engine/schema";
+import type { Attestation } from "@/lib/attest";
 import type { Analysis } from "@/lib/engine/types";
 import { Alert, ArrowRight, Check, CheckCircle, Info, Layers, Shield, Sparkles, X } from "./icons";
 import { Button, Meter, Spinner } from "./ui";
 
 /** Readiness at a glance: verdict, coverage, clarity and the 8 critical groups. */
-export function Summary({ a, onAsk, questions }: { a: Analysis; onAsk: () => void; questions: number }) {
+export function Summary({ a, onAsk, questions, attested }: { a: Analysis; onAsk: () => void; questions: number; attested?: Map<string, Attestation> }) {
   const r = a.readiness;
+  // critical areas whose every open decision you confirmed elsewhere: closed by you, shown apart from the client's words
+  const byYou = r.blockerGroups.filter((g) => {
+    const open = a.decisions.filter((d) => d.applicability === "applicable" && d.group === g && !d.settled);
+    return open.length > 0 && open.every((d) => attested?.has(d.key));
+  });
   if (!r.complete) {
     return (
       <div className="card fade-in flex flex-wrap items-center gap-4 p-4">
@@ -26,8 +32,9 @@ export function Summary({ a, onAsk, questions }: { a: Analysis; onAsk: () => voi
       </div>
     );
   }
-  const ready = r.readyToQuote;
-  const closed = r.totalGroups - r.blockers;
+  const stillOpen = r.blockers - byYou.length;
+  const ready = r.readyToQuote || stillOpen === 0;
+  const closed = r.totalGroups - stillOpen;
   return (
     <div className="card fade-in grid grid-cols-2 gap-px overflow-hidden bg-line p-0 lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)_minmax(0,1fr)_minmax(0,1.6fr)]">
       <div className="col-span-2 flex items-center gap-3.5 bg-white p-4 lg:col-span-1">
@@ -37,7 +44,13 @@ export function Summary({ a, onAsk, questions }: { a: Analysis; onAsk: () => voi
         <div className="min-w-0">
           <p className="text-[11px] font-semibold uppercase tracking-wider text-muted">Verdict</p>
           <p className="text-lg font-bold leading-tight tracking-tight">{ready ? "Ready to quote" : "Not ready to quote"}</p>
-          <p className="text-[13px] text-muted">{ready ? "Every critical decision is settled by the client." : `${r.blockers} of ${r.totalGroups} critical areas still open`}</p>
+          <p className="text-[13px] text-muted" data-testid="verdict-detail">
+            {r.readyToQuote
+              ? "Every critical decision is settled by the client."
+              : ready
+                ? `Every critical area is settled; ${byYou.length} confirmed by you, not in the client's messages.`
+                : `${stillOpen} of ${r.totalGroups} critical areas still open${byYou.length ? `; ${byYou.length} confirmed by you` : ""}`}
+          </p>
         </div>
       </div>
       <Metric
@@ -62,16 +75,20 @@ export function Summary({ a, onAsk, questions }: { a: Analysis; onAsk: () => voi
           </p>
         </div>
         <ul className="flex flex-wrap gap-1" aria-label="Critical decision groups">
-          {allGroups(r.blockerGroups).map(([g, open]) => (
-            <li
-              key={g}
-              className={`inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 text-[11px] font-medium ${open ? "bg-bad-soft text-bad" : "bg-ok-soft text-ok"}`}
-              title={open ? "Open: must be settled before quoting" : "Settled by the client"}
-            >
-              {open ? <X size={10} strokeWidth={3} /> : <Check size={10} strokeWidth={3} />}
-              {g}
-            </li>
-          ))}
+          {allGroups(r.blockerGroups).map(([g, open]) => {
+            const mine = open && byYou.includes(g);
+            return (
+              <li
+                key={g}
+                className={`inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 text-[11px] font-medium ${mine ? "bg-violet-50 text-violet-800 ring-1 ring-violet-200" : open ? "bg-bad-soft text-bad" : "bg-ok-soft text-ok"}`}
+                title={mine ? "Confirmed by you, not in the client's messages" : open ? "Open: must be settled before quoting" : "Settled by the client"}
+              >
+                {open && !mine ? <X size={10} strokeWidth={3} /> : <Check size={10} strokeWidth={3} />}
+                {g}
+                {mine && <span className="text-[10px] font-semibold">(you)</span>}
+              </li>
+            );
+          })}
         </ul>
         {questions > 0 && (
           <button onClick={onAsk} className="group mt-1 inline-flex items-center gap-1 self-start text-[13px] font-semibold text-brand">

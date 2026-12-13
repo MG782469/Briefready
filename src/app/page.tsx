@@ -18,6 +18,7 @@ import { inLang, questionsAsText } from "@/lib/engine/questions";
 import { vagueHits } from "@/lib/engine/rules";
 import { SAMPLES } from "@/lib/engine/samples";
 import type { Analysis, Message as Msg } from "@/lib/engine/types";
+import { attestDecision, attestedDecisions, unattestDecision } from "@/lib/attest";
 import { historyEnabled, saveReview, type SavedReview } from "@/lib/history";
 import { Lifecycle } from "@/lib/lifecycle";
 import { EMPTY_PROGRESS, type Progress } from "@/components/Summary";
@@ -48,6 +49,7 @@ export default function Home() {
   const [scope, setScope] = useState<ScopeState>({});
   const analysis = useMemo(() => (raw ? applyUpdates(raw, applied) : null), [raw, applied]);
   const [brief, setBrief] = useState<Brief | null>(null);
+  const attested = useMemo(() => attestedDecisions(brief), [brief]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [rulesOnly, setRulesOnly] = useState(false);
@@ -356,7 +358,7 @@ export default function Home() {
           </p>
         )}
 
-        {analysis && brief && !loading && <Summary a={analysis} questions={brief.questions.length} onAsk={() => {
+        {analysis && brief && !loading && <Summary a={analysis} attested={attested} questions={brief.questions.length} onAsk={() => {
           setTab("questions");
           setMobile("panel");
         }} />}
@@ -448,7 +450,20 @@ export default function Home() {
                     <div className="flex flex-col gap-4">
                       {scope.locked && <ScopeCheck locked={scope.locked} findings={scopeFindings} />}
                       <ClientUpdates updates={analysis.updates} onApply={(id) => setUpdate(id, false)} onUndo={(id) => setUpdate(id, true)} />
-                      <ReviewPanel a={analysis} hovered={hovered} onHover={setHovered} onInspect={setInspect} />
+                      <ReviewPanel
+                        a={analysis}
+                        hovered={hovered}
+                        onHover={setHovered}
+                        onInspect={setInspect}
+                        attest={{
+                          attested,
+                          onAttest: (key, label, how, note) => {
+                            setBrief((b) => (b ? attestDecision(b, key, label, how, note) : b));
+                            toast(`${label}: confirmed by you`);
+                          },
+                          onUnattest: (key) => setBrief((b) => (b ? unattestDecision(b, key) : b)),
+                        }}
+                      />
                     </div>
                   )}
                   {tab === "brief" && (
