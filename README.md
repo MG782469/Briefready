@@ -7,7 +7,7 @@
 [![CI](https://github.com/MG782469/Briefready/actions/workflows/ci.yml/badge.svg)](https://github.com/MG782469/Briefready/actions/workflows/ci.yml)
 ![Next.js 15](https://img.shields.io/badge/Next.js-15-black?logo=nextdotjs)
 ![TypeScript](https://img.shields.io/badge/TypeScript-strict-3178c6?logo=typescript&logoColor=white)
-![Tests](https://img.shields.io/badge/tests-193%20unit%20%C2%B7%2013%20E2E%20flows-16a34a)
+![Tests](https://img.shields.io/badge/tests-198%20unit%20%C2%B7%2013%20E2E%20flows-16a34a)
 ![Gemini](https://img.shields.io/badge/AI-Gemini%203.1%20Flash--Lite-4285f4?logo=googlegemini&logoColor=white)
 
 **[Live demo](https://briefready-theta-rosy.vercel.app)** · **[Benchmark (/diagnostics)](https://briefready-theta-rosy.vercel.app/diagnostics)** · **[Round 3 submission](docs/SUBMISSION.md)** · **[Demo script](docs/DEMO.md)**
@@ -103,18 +103,29 @@ The brief in a Scope Lock link lives only in the part of the URL after `#`. Brow
 
 | System | Threads | Precision | Recall | Silent overwrites | Traps clean |
 |---|---:|---:|---:|---:|---:|
-| C · full system (4 recorded threads) | 4 | 100% | 100% | 0 | n/a |
+| C · full system (all 20 recorded) | 20 | 100% | 92.9% | 0 | 6 of 6 |
+| C · full system, held-out | 6 | 100% | 100% | 0 | 2 of 2 |
 | R · rules only (all 20) | 20 | 100% | 64.3% | 0 | 6 of 6 |
 | R · rules only, held-out | 6 | 100% | 75.0% | 0 | 2 of 2 |
+
+All 13 proposed updates apply correctly in one click. The one miss (th-14): the model filed *"please add the blog after all"* under the wrong decision, so no update was proposed.
 
 **Hindi, Marathi, Tamil (Improvement 2):** 30 new requests, 10 per language, 89 labelled claims, 9 held out.
 
 | System | Precision | Recall | Hindi | Marathi | Tamil |
 |---|---:|---:|---:|---:|---:|
+| C · full system (all 30 recorded) | 94.6% | 92.1% | 90.9% / 90.0% | 96.8% / 93.8% | 96.4% / 92.6% |
+| C · full system, held-out (9) | 87.9% | 84.8% | | | |
 | R · rules only (all 30) | 100% | 30.3% | 100% / 26.7% | 100% / 34.4% | 100% / 29.6% |
 | R · rules only, held-out (9) | 100% | 15.2% | | | |
 
-**What these numbers do not show yet:** 16 of the 20 threads and all 30 multilingual cases have no recorded live AI output, so full-system (C) numbers for them are not reported. They will appear at `/diagnostics` after `npm run eval:record` is run with a key; they are not estimated here. The rules for these languages were written in the same work session as these cases, so rules-only numbers on them are not a blind test. Of the 4 recorded threads, 3 updates are shown but cannot be applied yet, because those recordings date from Round 2 and contain no verification verdict for the new quote.
+Full system: 0 unsupported claims, Missing recall 100%, abstention 2.2%. The 5 wrong Confirmed lines are all a correct quote filed under the wrong decision (*"ब्लॉग नको"*, no blog, filed as *who writes the blog*).
+
+**How these were measured:** live `gemini-3.1-flash-lite` output for all 50 Round 3 cases was recorded on 14 Dec 2026 and is replayed through the current code (`npm run eval`). Threads th-01..th-04 use the messages of the golden set's conflict cases but have their own recordings, so the golden set is untouched.
+
+**What the recording run found:** with the live model, 6 of the 14 client changes were confirmed without an update card (update recall 50%). The model had settled the change itself: it left the earlier answer out, or labelled it "excluded" or "past" with nothing in the text saying so. The Gate now reads such an earlier quote as the client wrote it, so the two answers become a conflict and the ledger proposes the update (or asks the client, when there is no change cue). The table above is after that fix; the golden-set numbers did not change.
+
+**Honesty notes:** the rules for these languages were written in the same work session as these cases, so neither row is a fully blind test; the held-out rows are the fairer read. Labels for the 20 threads and the 10 Hindi cases were checked by hand; Marathi and Tamil were not checked by a native speaker.
 
 ## How it works
 
@@ -184,7 +195,7 @@ No key? It still works: the four samples replay recorded output and any other te
 
 | Command | What it does |
 |---|---|
-| `npm test` | 193 tests: unit, property-based, metamorphic, fault injection, lifecycle, golden-set, reply-thread and multilingual replay |
+| `npm test` | 198 tests: unit, property-based, metamorphic, fault injection, lifecycle, golden-set, reply-thread and multilingual replay |
 | `npm run eval` | Benchmark + ablation → `eval/REPORT.md` and `/diagnostics` |
 | `npm run eval:record` | Re-record live model output (needs a key and the dev server) |
 | `npm run test:e2e` | Playwright, desktop and Pixel 7: paste → review → edit → reply → apply update → export; Scope Lock sign-off on a phone; a Hindi request end to end |
@@ -201,21 +212,21 @@ Every push runs type-check, lint, all tests, the benchmark replay, the productio
 | **Fault injection** (MSW on the real Gemini adapter) | 429, 5xx, invalid JSON, empty output, hanging provider, missing model, failed verification, user cancel |
 | **Lifecycle** | Timeouts, cancels, and a late response for an older revision never overwrite newer state |
 | **Golden set** | Quality floors (precision ≥ 97%, recall ≥ 88%, Missing recall ≥ 98%, zero unsupported claims) fail the build if they regress |
-| **Reply threads** | Zero silent overwrites, trap threads clean, rules-only update precision 100% |
-| **Multilingual** | Quotes are exact slices on whole-letter boundaries in any Unicode form; rules-only precision 100% in Hindi, Marathi and Tamil; every question has all four translations |
+| **Reply threads** | Zero silent overwrites and clean traps, rules-only and on the 20 recorded live threads; rules-only update precision 100%; the AI settling a change by itself still gives an update card |
+| **Multilingual** | Quotes are exact slices on whole-letter boundaries in any Unicode form; rules-only precision 100% in Hindi, Marathi and Tamil; full system 0 unsupported claims on the 30 recorded cases; every question has all four translations |
 | **Scope Lock** | Link round trip, broken or edited links, reply codes for a different brief, lock, and in / out of scope labels; client text is always rendered as text |
 | **E2E** (Playwright) | The full scored workflow, the update card and versions, Scope Lock with the client on a phone (including the freelancer's notes on the client page and its PDF), a Hindi request with questions in Hindi, and the `.md` export |
 | **Live check** (production, real AI) | On the deployed site: reply → update → versions, Scope Lock sign-off on a phone and lock, the out-of-scope label, refresh, Hindi, Marathi and Tamil requests through the live model, a broken `/scope` link, `/diagnostics`, and no sideways scroll on phones. 15 of 15 checks passed on 14 Dec 2026, with no console errors. |
 | **Usability** (3 users) | 3 people who quote for client work did 10 tasks on the live site: 27 of 30 done without help, 3 with a hint, none failed; mean ratings 4.0 / 4.0 / 4.0 / 3.7 out of 5. What they found and what changed: [`docs/USER_TEST.md`](docs/USER_TEST.md). |
 
-Benchmarks and manual Hinglish tests found ten real bugs before submission, each now covered by a regression test: a prompt injection that confirmed a fake budget, duplicate records from the recovery pass, "No blog" filed under the wrong key, *"a pricing table"* confirmed as a Pricing **page**, and a UPI ID *"for advance"* (how the client pays the freelancer) confirmed as the website's payment provider, a budget range *"8-10k"* read as ₹8 (now bound as ₹8,000–10,000), *"11th 12th maths coaching"* bound as the number 11, *"zyada mahine mat khinchna"* confirmed as an excluded deadline, a *WhatsApp enquiry form* filed under online ordering, and *"logo cousin bana raha hai shayad"* confirmed as settled ownership.
+Benchmarks and manual Hinglish tests found ten real bugs before submission, each now covered by a regression test, and recording the Round 3 reply threads found one more (below): a prompt injection that confirmed a fake budget, duplicate records from the recovery pass, "No blog" filed under the wrong key, *"a pricing table"* confirmed as a Pricing **page**, and a UPI ID *"for advance"* (how the client pays the freelancer) confirmed as the website's payment provider, a budget range *"8-10k"* read as ₹8 (now bound as ₹8,000–10,000), *"11th 12th maths coaching"* bound as the number 11, *"zyada mahine mat khinchna"* confirmed as an excluded deadline, a *WhatsApp enquiry form* filed under online ordering, and *"logo cousin bana raha hai shayad"* confirmed as settled ownership. The Round 3 recording run found that the live model sometimes settles a client's change by itself, so the change skipped the update card; see *Round 3 sets* above.
 
 **Observability:** one structured JSON log line per review (ids, versions, stage timings, calls, tokens, Gate rejections, fallback category), never the text. `/diagnostics` shows live p50/p95, calls per review and fallback rate.
 
 ## Known limitations
 
 - **Held-out precision is 94.0%**, below the 97% floor that holds on the full set. The Gate cannot catch a correct quote filed under the wrong meaning ("about 50 products" read as a feature).
-- **Round 3 sets have no full-system numbers yet:** 16 reply threads and the 30 Hindi / Marathi / Tamil cases need one recording run with an API key. Until then only rules-only numbers are shown, and they are not a blind test.
+- **Hindi, Marathi and Tamil precision is 94.6%** with the full system (87.9% held-out), below the 97% floor of the English / Hinglish set. Every wrong line is a correct quote filed under the wrong decision. One reply-thread change in 14 is missed for the same reason.
 - **Rules-only mode** confirms only tested patterns (page counts, named pages, explicit dates); budgets and most other items stay Unclear until the AI check runs.
 - **Change detection needs a cue word** ("actually", "make it", "की जगह", "ऐवजी", "பதிலாக"…). A second answer with no cue stays a conflict to ask about, by design.
 - **Marathi and Tamil** lexicons and question translations have not been reviewed by a native speaker. Language detection picks Marathi over Hindi by common words, so a very short Devanagari message can be labelled Hindi; the picker lets you change it.
@@ -227,7 +238,7 @@ Benchmarks and manual Hinglish tests found ten real bugs before submission, each
 
 | When | What | Why |
 |---|---|---|
-| Next 2 weeks | Record the Round 3 sets with a key; native-speaker review of Marathi and Tamil; a one-click "page list is complete" for small projects; test with 5 more freelancers on their own client chats | Turn every number on `/diagnostics` into a full-system number, reviewed by a person; the usability test found pages staying Unclear felt slow for small jobs |
+| Next 2 weeks | Native-speaker review of Marathi and Tamil; fix the wrong-decision errors the Round 3 recordings found, measured on new cases; a one-click "page list is complete" for small projects; test with 5 more freelancers on their own client chats | Every number on `/diagnostics` is now a full-system number; the next step is a human review of every label and a blind test set; the usability test found pages staying Unclear felt slow for small jobs |
 | 1–2 months | More project types (mobile app, logo / branding, social media management) as new decision schemas; Telugu, Bengali, Gujarati, Kannada | Same Gate, new `schema.ts` entries and lexicons; most freelance work in India is not only websites |
 | 3 months | Quote builder: price ranges per confirmed line, with the locked scope as the contract annex; change requests priced as add-ons | The locked scope already says what is in and out; pricing is the next question every freelancer asks |
 | Later | WhatsApp Business inbox import (with consent), and a team mode for small agencies with shared history, still with no server-side storage of client text by default | Fewer copy-paste steps without giving up the privacy promise |

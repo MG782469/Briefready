@@ -1,12 +1,12 @@
 {
  "id": "th-07",
- "recordedAt": "2026-12-13T21:18:53.775Z",
+ "recordedAt": "2026-12-13T21:29:35.314Z",
  "provider": "gemini",
  "calls": [
   {
    "purpose": "extract",
    "ok": true,
-   "ms": 1610,
+   "ms": 2138,
    "model": "gemini-3.1-flash-lite",
    "tokensIn": 815,
    "tokensOut": 345,
@@ -16,7 +16,7 @@
   {
    "purpose": "recover",
    "ok": true,
-   "ms": 1478,
+   "ms": 1499,
    "model": "gemini-3.1-flash-lite",
    "tokensIn": 827,
    "tokensOut": 334,
@@ -26,7 +26,7 @@
   {
    "purpose": "verify",
    "ok": true,
-   "ms": 1824,
+   "ms": 1043,
    "model": "gemini-3.1-flash-lite",
    "tokensIn": 325,
    "tokensOut": 261,
@@ -37,13 +37,22 @@
  "live": {
   "mode": "ai",
   "complete": true,
-  "totalMs": 4915,
+  "totalMs": 4684,
   "calls": 3,
   "rejections": []
  },
  "attempts": [
   {
    "at": "2026-12-13T21:18:53.775Z",
+   "complete": true
+  },
+  {
+   "at": "2026-12-13T21:28:50.578Z",
+   "complete": false,
+   "degradedReason": "AI extraction unavailable (timed out)."
+  },
+  {
+   "at": "2026-12-13T21:29:35.314Z",
    "complete": true
   }
  ]

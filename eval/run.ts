@@ -130,7 +130,7 @@ function updatesMarkdown(u: UpdatesReport): string[] {
     row("R · held-out", u.R.heldout),
     "",
     ...(u.C.all.blocked
-      ? [`Blocked on C: the recorded threads th-01..th-04 replay recordings made in Round 2, before a pending update's new quote joined the verification batch. The replay has no verdict for that quote, so the proposal is shown but cannot be applied. Re-recording them with a key removes this; until then it is reported as measured.`, ""]
+      ? [`Blocked on C: the newer quote of ${u.C.all.blocked} proposal(s) did not pass verification in the recording, so the update is shown but cannot be applied. Reported as measured.`, ""]
       : []),
     "Rules-only by language: " + Object.entries(u.R.byLang).map(([l, m]) => `${l} ${f(m.precision)} / ${f(m.recall)}`).join(", ") + " (precision / recall).",
     "",

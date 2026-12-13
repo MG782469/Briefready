@@ -1,12 +1,12 @@
 {
  "id": "th-06",
- "recordedAt": "2026-12-13T21:18:40.838Z",
+ "recordedAt": "2026-12-13T21:28:32.553Z",
  "provider": "gemini",
  "calls": [
   {
    "purpose": "extract",
    "ok": true,
-   "ms": 2621,
+   "ms": 1437,
    "model": "gemini-3.1-flash-lite",
    "tokensIn": 816,
    "tokensOut": 346,
@@ -17,13 +17,17 @@
  "live": {
   "mode": "ai",
   "complete": true,
-  "totalMs": 2622,
+  "totalMs": 1439,
   "calls": 1,
   "rejections": []
  },
  "attempts": [
   {
    "at": "2026-12-13T21:18:40.838Z",
+   "complete": true
+  },
+  {
+   "at": "2026-12-13T21:28:32.553Z",
    "complete": true
   }
  ]

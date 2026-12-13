@@ -1,12 +1,12 @@
 {
  "id": "th-13",
- "recordedAt": "2026-12-13T21:20:10.271Z",
+ "recordedAt": "2026-12-13T21:31:32.523Z",
  "provider": "gemini",
  "calls": [
   {
    "purpose": "extract",
    "ok": true,
-   "ms": 3629,
+   "ms": 1728,
    "model": "gemini-3.1-flash-lite",
    "tokensIn": 844,
    "tokensOut": 436,
@@ -16,7 +16,7 @@
   {
    "purpose": "extract",
    "ok": true,
-   "ms": 1649,
+   "ms": 2378,
    "model": "gemini-3.1-flash-lite",
    "tokensIn": 859,
    "tokensOut": 436,
@@ -27,13 +27,17 @@
  "live": {
   "mode": "ai",
   "complete": true,
-  "totalMs": 5943,
+  "totalMs": 4913,
   "calls": 2,
   "rejections": []
  },
  "attempts": [
   {
    "at": "2026-12-13T21:20:10.271Z",
+   "complete": true
+  },
+  {
+   "at": "2026-12-13T21:31:32.523Z",
    "complete": true
   }
  ]

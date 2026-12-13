@@ -1,0 +1,40 @@
+{
+ "id": "ta-10",
+ "recordedAt": "2026-12-13T21:27:25.773Z",
+ "provider": "gemini",
+ "calls": [
+  {
+   "purpose": "extract",
+   "ok": true,
+   "ms": 1961,
+   "model": "gemini-3.1-flash-lite",
+   "tokensIn": 788,
+   "tokensOut": 355,
+   "user": "HINTS (found by rules; make sure each is represented if it is a requirement, exclusion or past context):\n- money in m1: \"1 லட்சம்\"\n\n<message id=\"m1\">\nSwiggy மாதிரி ஒரு வெப்சைட் வேண்டும், ஆனால் சிறியது. பட்ஜெட் 1 லட்சம்.\n</message>",
+   "response": "{\n  \"requirements\": [\n    {\n      \"decisionKey\": \"project.type\",\n      \"subject\": \"website\",\n      \"value\": \"Swiggy மாதிரி ஒரு வெப்சைட்\",\n      \"unit\": null,\n      \"owner\": null,\n      \"modality\": \"required\",\n      \"polarity\": \"include\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"Swiggy மாதிரி ஒரு வெப்சைட் வேண்டும்\"\n        }\n      ]\n    },\n    {\n      \"decisionKey\": \"budget\",\n      \"subject\": \"budget\",\n      \"value\": \"1 லட்சம்\",\n      \"unit\": null,\n      \"owner\": null,\n      \"modality\": \"required\",\n      \"polarity\": \"include\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"பட்ஜெட் 1 லட்சம்\"\n        }\n      ]\n    }\n  ]\n}"
+  },
+  {
+   "purpose": "verify",
+   "ok": true,
+   "ms": 2236,
+   "model": "gemini-3.1-flash-lite",
+   "tokensIn": 218,
+   "tokensOut": 199,
+   "user": "ID: r2\nCLAIM: The client requires: Budget: 1,00,000 (currency not stated). This is about the current project.\nQUOTE: \"பட்ஜெட் 1 லட்சம்\"\n<context>Swiggy மாதிரி ஒரு வெப்சைட் வேண்டும், ஆனால் சிறியது. பட்ஜெட் 1 லட்சம்.</context>",
+   "response": "{\n  \"results\": [\n    {\n      \"id\": \"r2\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The text explicitly states 'பட்ஜெட் 1 லட்சம்' (Budget 1 lakh) in the context of the current project request.\"\n    }\n  ]\n}"
+  }
+ ],
+ "live": {
+  "mode": "ai",
+  "complete": true,
+  "totalMs": 4226,
+  "calls": 2,
+  "rejections": []
+ },
+ "attempts": [
+  {
+   "at": "2026-12-13T21:27:25.773Z",
+   "complete": true
+  }
+ ]
+}

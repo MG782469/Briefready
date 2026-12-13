@@ -1,0 +1,40 @@
+{
+ "id": "ta-08",
+ "recordedAt": "2026-12-13T21:27:01.726Z",
+ "provider": "gemini",
+ "calls": [
+  {
+   "purpose": "extract",
+   "ok": true,
+   "ms": 1706,
+   "model": "gemini-3.1-flash-lite",
+   "tokensIn": 793,
+   "tokensOut": 468,
+   "user": "HINTS (found by rules; make sure each is represented if it is a requirement, exclusion or past context):\n- none\n\n<message id=\"m1\">\nபுகைப்படங்களை நாங்கள் தருகிறோம். டொமைன் மற்றும் ஹோஸ்டிங்கை நீங்களே வாங்குங்கள். வெப்சைட் தமிழ் மற்றும் ஆங்கிலம் இரண்டிலும் வேண்டும்.\n</message>",
+   "response": "{\n  \"requirements\": [\n    {\n      \"decisionKey\": \"content.images.owner\",\n      \"subject\": \"images\",\n      \"value\": \"client\",\n      \"unit\": null,\n      \"owner\": \"client\",\n      \"modality\": \"required\",\n      \"polarity\": \"include\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"புகைப்படங்களை நாங்கள் தருகிறோம்\"\n        }\n      ]\n    },\n    {\n      \"decisionKey\": \"domain_hosting\",\n      \"subject\": \"domain and hosting\",\n      \"value\": \"freelancer\",\n      \"unit\": null,\n      \"owner\": \"freelancer\",\n      \"modality\": \"required\",\n      \"polarity\": \"include\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"டொமைன் மற்றும் ஹோஸ்டிங்கை நீங்களே வாங்குங்கள்\"\n        }\n      ]\n    },\n    {\n      \"decisionKey\": \"languages\",\n      \"subject\": \"website languages\",\n      \"value\": \"Tamil and English\",\n      \"unit\": null,\n      \"owner\": null,\n      \"modality\": \"required\",\n      \"polarity\": \"include\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"வெப்சைட் தமிழ் மற்றும் ஆங்கிலம் இரண்டிலும் வேண்டும்\"\n        }\n      ]\n    }\n  ]\n}"
+  },
+  {
+   "purpose": "verify",
+   "ok": true,
+   "ms": 1717,
+   "model": "gemini-3.1-flash-lite",
+   "tokensIn": 365,
+   "tokensOut": 273,
+   "user": "ID: r1\nCLAIM: The client requires: Client provides the images. This is about the current project.\nQUOTE: \"புகைப்படங்களை நாங்கள் தருகிறோம்\"\n<context>புகைப்படங்களை நாங்கள் தருகிறோம். டொமைன் மற்றும் ஹோஸ்டிங்கை நீங்களே வாங்குங்கள்.</context>\n\nID: r2\nCLAIM: The client requires: Domain & hosting: freelancer. This is about the current project.\nQUOTE: \"டொமைன் மற்றும் ஹோஸ்டிங்கை நீங்களே வாங்குங்கள்\"\n<context>புகைப்படங்களை நாங்கள் தருகிறோம். டொமைன் மற்றும் ஹோஸ்டிங்கை நீங்களே வாங்குங்கள். வெப்சைட் தமிழ் மற்றும் ஆங்கிலம் இரண்டிலும் வேண்டும்.</context>\n\nID: r3\nCLAIM: The client requires: Languages: Tamil and English. This is about the current project.\nQUOTE: \"வெப்சைட் தமிழ் மற்றும் ஆங்கிலம் இரண்டிலும் வேண்டும்\"\n<context>டொமைன் மற்றும் ஹோஸ்டிங்கை நீங்களே வாங்குங்கள். வெப்சைட் தமிழ் மற்றும் ஆங்கிலம் இரண்டிலும் வேண்டும்.</context>",
+   "response": "{\n  \"results\": [\n    {\n      \"id\": \"r1\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The quote explicitly states 'We provide the photos', which matches the claim.\"\n    },\n    {\n      \"id\": \"r2\",\n      \"verdict\": \"not_supported\",\n      \"reason\": \"The quote says 'You buy the domain and hosting yourself', which means the freelancer is required to buy it, not the client.\"\n    },\n    {\n      \"id\": \"r3\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The quote states 'The website is needed in both Tamil and English', which matches the claim.\"\n    }\n  ]\n}"
+  }
+ ],
+ "live": {
+  "mode": "ai",
+  "complete": true,
+  "totalMs": 3439,
+  "calls": 2,
+  "rejections": []
+ },
+ "attempts": [
+  {
+   "at": "2026-12-13T21:27:01.726Z",
+   "complete": true
+  }
+ ]
+}

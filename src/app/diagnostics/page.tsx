@@ -263,8 +263,7 @@ export default function Diagnostics() {
             </div>
             {R.updates.C.all.blocked > 0 && (
               <p className="mt-2 text-xs text-muted">
-                Blocked on the full system: th-01..th-04 replay Round 2 recordings, made before an update&apos;s new quote was sent for verification. With no verdict recorded, the proposal is shown but
-                cannot be applied. Reported as measured until they are re-recorded.
+                Blocked on the full system: the newer quote did not pass verification in the recording, so the update is shown but cannot be applied. Reported as measured.
               </p>
             )}
             {R.updates.errorsC.length + R.updates.errorsR.length > 0 && (
