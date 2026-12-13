@@ -100,3 +100,25 @@ test("scope page: a broken or cut link says so instead of failing", async ({ pag
   await page.goto("/scope#d=zNOT-A-REAL-SCOPE");
   await expect(page.getByRole("alert").filter({ hasText: "This link" })).toContainText("This link is incomplete");
 });
+
+test("scope lock: the freelancer's own note reaches the client page and its PDF", async ({ page, browser, isMobile }) => {
+  test.skip(isMobile, "the freelancer side runs on desktop; the client side always runs on a phone context");
+  await trapBrief(page);
+  await page.getByRole("tab", { name: /Brief/ }).click();
+  await page.getByLabel(/Add an item to To be confirmed/).fill("Hosting: I will suggest a plan on the call");
+  await page.getByLabel(/Add an item to To be confirmed/).press("Enter");
+  await page.getByRole("button", { name: /Create sign-off link/ }).click();
+  const link = await page.getByLabel("Sign-off link").inputValue();
+
+  const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
+  const c = await ctx.newPage();
+  await c.goto(link);
+  const still = c.getByRole("region", { name: "Still to agree" });
+  await still.getByText("Show them").click();
+  await expect(still).toContainText("Hosting: I will suggest a plan on the call");
+  // the print layout (Save as PDF) lists it too, without opening anything
+  await c.reload();
+  await c.emulateMedia({ media: "print" });
+  await expect(c.getByRole("region", { name: "Still to agree" }).getByRole("listitem").filter({ hasText: "I will suggest a plan on the call" })).toBeVisible();
+  await ctx.close();
+});

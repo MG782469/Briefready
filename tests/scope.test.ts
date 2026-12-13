@@ -64,6 +64,16 @@ async function signedOff() {
 }
 
 describe("the scope document", () => {
+  it("sends the freelancer's own 'To be confirmed' notes to the client as points still to agree", async () => {
+    const a = await analyze({ messages: [{ text: M1 }], provider: scripted(R1), mode: "ai" });
+    const brief = composeBrief(a);
+    brief.items.push({ id: "u1", section: "tbc", text: "Hosting: I will suggest a plan on the call", provenance: "user_added" } as (typeof brief.items)[number]);
+    const doc = buildScope(brief, 1, new Date("2026-12-12T10:00:00Z"));
+    expect(doc.open).toContainEqual({ x: "Hosting: I will suggest a plan on the call", d: "note" });
+    expect(doc.lines.some((l) => l.x.startsWith("Hosting"))).toBe(false);
+    expect(await decodeScope(await encodeScope(doc))).toEqual(doc);
+  });
+
   it("lists every agreed line with the client's own quote, and the points still open", async () => {
     const { doc } = await signedOff();
     expect(doc.lines.map((l) => [l.n, l.s, l.x, l.q])).toEqual([

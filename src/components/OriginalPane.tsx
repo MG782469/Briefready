@@ -155,7 +155,10 @@ export function OriginalPane({
         <span className="flex items-center gap-1">
           <i className="mark mark-grey inline-block h-2.5 w-3.5 cursor-default p-0" /> Not this project
         </span>
-        <span className="basis-full text-muted/90 sm:ml-auto sm:basis-auto">Hover a brief item to light up its words</span>
+        <span className="basis-full text-muted/90 sm:ml-auto sm:basis-auto">
+          <span className="[@media(hover:none)]:hidden">Hover a brief item to light up its words</span>
+          <span className="hidden [@media(hover:none)]:inline">Tap a brief item to see the client&rsquo;s exact words</span>
+        </span>
       </div>
 
       <div className="border-t border-line bg-slate-50/60 p-3">
