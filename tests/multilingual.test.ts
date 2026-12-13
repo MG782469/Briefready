@@ -138,3 +138,32 @@ describe("Devanagari spellings", () => {
     expect(vagueHits(msg("ज्यादा महंगा नहीं होना चाहिए यही बजट है")).some((h) => h.category === "budget")).toBe(true);
   });
 });
+
+describe("AI-named Indic pages get their English name", () => {
+  it("maps Hindi, Marathi and Tamil page names, keeps unknown ones", async () => {
+    const { englishPageName } = await import("../src/lib/engine/rules");
+    expect(englishPageName("होम")).toBe("Home");
+    expect(englishPageName("संपर्क पेज")).toBe("Contact");
+    expect(englishPageName("गॅलरी")).toBe("Gallery");
+    expect(englishPageName("மெனு")).toBe("Menu");
+    expect(englishPageName("தொடர்பு பக்கம்")).toBe("Contact");
+    expect(englishPageName("Home")).toBeNull();
+    expect(englishPageName("पूछताछ")).toBeNull();
+  });
+
+  it("the gate files an AI page named in Devanagari under its English name, quote unchanged", async () => {
+    const { gateOne } = await import("../src/lib/engine/gate");
+    const text = "होम, गैलरी और संपर्क पेज चाहिए।";
+    const r = gateOne(
+      { decisionKey: "pages.list", value: "गैलरी", modality: "required", polarity: "include", context: "current", evidence: [{ messageId: "m1", quote: "होम, गैलरी और संपर्क पेज चाहिए" }] },
+      [{ id: "m1", originalText: text, maskedText: text, at: 0 } as never],
+      {},
+      "ai",
+      "receipt",
+    );
+    expect("rejectReason" in r).toBe(false);
+    if ("rejectReason" in r) return;
+    expect(r.value).toBe("Gallery");
+    expect(text.slice(r.evidence[0].start, r.evidence[0].end)).toBe("होम, गैलरी और संपर्क पेज चाहिए");
+  });
+});

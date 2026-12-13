@@ -6,7 +6,7 @@
 import { EXAMPLE, INSTRUCTION, MODALITY, NEGATION, PAST, VAGUE, type VagueCategory, has, matches } from "./lexicon";
 import { datesIn, numbersIn, rangesIn, sameNumber, valueToNumber } from "./normalize";
 import { ALLOWED_KEYS, DECISION_BY_KEY, META_KEYS, decisionOf } from "./schema";
-import { pageNamedIn } from "./rules";
+import { englishPageName, pageNamedIn } from "./rules";
 import { clauses, neighbourhood, locateExact } from "./text";
 import { CandidateSchema, type Candidate, type Check, type Message, type Modality, type Requirement, type Span } from "./types";
 
@@ -61,6 +61,13 @@ export function gateOne(raw: unknown, msgs: Message[], seen: SeenText, source: "
   const checks: Check[] = [{ name: "V1 Schema", result: "pass", detail: "Candidate matches the requirement schema." }];
   const remapped = moduleExclusion(c);
   if (remapped) checks.push({ name: "V1 Schema", result: "pass", detail: remapped });
+  if (c.decisionKey === "pages.list" && c.value) {
+    const en = englishPageName(c.value);
+    if (en) {
+      checks.push({ name: "V1 Schema", result: "pass", detail: `"${c.value}" is the client's name for the ${en} page; the brief uses the English name and the quote stays as written.` });
+      c.value = en;
+    }
+  }
 
   // V2 exact span
   const spans: Span[] = [];
