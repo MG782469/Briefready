@@ -135,10 +135,16 @@ export function ScopeView() {
           <p className="mt-1 text-[13px] text-ink-2">
             {doc.open.length} point{doc.open.length === 1 ? " is" : "s are"} not decided yet. Your freelancer will ask you about {doc.open.length === 1 ? "it" : "them"} separately.
           </p>
-          <details className="mt-1.5 text-[13px] text-ink-2 print:open">
-            <summary className="cursor-pointer text-[12.5px] font-semibold text-brand print:hidden">Show them</summary>
+          <details className="mt-1.5 text-[13px] text-ink-2 print:hidden">
+            <summary className="cursor-pointer text-[12.5px] font-semibold text-brand">Show them</summary>
             <p className="mt-1.5">{doc.open.map((o) => o.x).join(" · ")}</p>
           </details>
+          {/* a closed <details> is not printed, so the PDF gets its own copy of the list */}
+          <ul className="mt-1.5 hidden list-disc pl-5 text-[13px] text-ink-2 print:block">
+            {doc.open.map((o, i) => (
+              <li key={i}>{o.x}</li>
+            ))}
+          </ul>
         </section>
       )}
 

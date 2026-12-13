@@ -64,7 +64,11 @@ export function buildScope(brief: Brief, ver: number, at: Date): ScopeDoc {
         ...(i.provenance === "client" && i.key ? { k: i.key, sl: i.slot } : {}),
       });
     }
-  const open = brief.items.filter((i) => i.section === "tbc" && i.provenance === "open" && i.decisionKey).map((i) => ({ x: i.text.split(" — ")[0].slice(0, 300), d: i.decisionKey! }));
+  const open = [
+    ...brief.items.filter((i) => i.section === "tbc" && i.provenance === "open" && i.decisionKey).map((i) => ({ x: i.text.split(" — ")[0].slice(0, 300), d: i.decisionKey! })),
+    // the freelancer's own notes in "To be confirmed" go to the client too (they matched no decision)
+    ...brief.items.filter((i) => i.section === "tbc" && i.provenance !== "open" && i.provenance !== "client" && i.text.trim()).map((i) => ({ x: i.text.trim().slice(0, 300), d: "note" })),
+  ].slice(0, 60);
   return { v: 1, t: brief.title.slice(0, 160), ver, at: at.toISOString().slice(0, 10), lines, open };
 }
 
