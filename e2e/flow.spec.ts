@@ -30,7 +30,7 @@ test("trap sample: review, edit, reply with a conflict, export", async ({ page, 
   await page.getByLabel(/Add an item to Deliverables/).press("Enter");
   await expect(page.getByText(/added by you/i).first()).toBeVisible();
 
-  // reply: 5 pages vs 3 pages must become a conflict, our item must survive
+  // reply: "Actually make it 3 pages" is proposed as an update (both quotes), never applied silently
   if (isMobile) await page.getByRole("tab", { name: "Client's words" }).click();
   await page.getByRole("button", { name: /Client replied\?/ }).click();
   await page.getByRole("button", { name: "Use sample reply" }).click();
@@ -38,15 +38,42 @@ test("trap sample: review, edit, reply with a conflict, export", async ({ page, 
   await expect(page.getByText("Not ready to quote")).toBeVisible();
   if (isMobile) await page.getByRole("tab", { name: "Analysis" }).click();
   await page.getByRole("tab", { name: /Review/ }).click();
-  // the conflict callout shows both answers side by side: "m1 said … vs m2 said …"
-  await expect(page.getByText("m1 said").first()).toBeVisible();
-  await expect(page.getByText("m2 said").first()).toBeVisible();
+  const card = page.getByTestId("update-card");
+  await expect(card).toContainText("m1 said");
+  await expect(card).toContainText("m2 says");
+  await expect(card).toContainText("Actually");
+  await expect(card).toContainText("5 pages in total");
+  await expect(card).toContainText("3 pages in total");
 
-  // export: the Markdown keeps client quotes and labels our own additions
+  // one click applies it; the brief now carries the new receipt and the old one as history
+  await card.getByRole("button", { name: /Apply update/ }).click();
+  await expect(card).toContainText(/applied by you/i);
+  await page.getByRole("tab", { name: /Brief/ }).click();
+  await expect(page.locator('input[aria-label="Brief item text"][value="3 pages in total"]')).toBeVisible();
+  await expect(page.getByText(/replaces m1/).first()).toBeVisible();
+  await expect(page.getByText(/added by you/i).first()).toBeVisible(); // our item survived the reply
+
+  // versions: v1 and v2, the change and the client message that caused it
+  await page.getByRole("tab", { name: /Versions/ }).click();
+  const v2 = page.getByTestId("version-2");
+  await expect(v2).toContainText("m2");
+  await expect(v2).toContainText(/Changed/);
+  await expect(v2).toContainText("3 pages in total");
+  await expect(v2).toContainText(/Added.*Gallery page/);
+  await expect(page.getByTestId("version-1")).toBeVisible();
+
+  // a refresh keeps the applied update and the versions
+  await page.reload();
+  if (isMobile) await page.getByRole("tab", { name: "Analysis" }).click();
+  await page.getByRole("tab", { name: /Versions/ }).click();
+  await expect(page.getByTestId("version-2")).toContainText("3 pages in total");
+
+  // export: the Markdown keeps client quotes, the applied update and labels our own additions
   await page.getByRole("tab", { name: /Brief/ }).click();
   const [download] = await Promise.all([page.waitForEvent("download"), page.getByRole("button", { name: ".md" }).click()]);
   const md = readFileSync((await download.path())!, "utf8");
   expect(md).toContain("I need a website with 5 pages");
+  expect(md).toMatch(/3 pages in total[^\n]*applied by you[^\n]*replaces m1/);
   expect(md).toMatch(/Hosting setup for one year/);
   expect(md).toMatch(/added by you/i);
   expect(md).not.toMatch(/Budget[^\n]*20,?000[^\n]*Confirmed/i);
@@ -89,6 +116,11 @@ test("diagnostics page shows measured numbers with recall and abstention", async
   await expect(page.getByText("Explicit recall")).toBeVisible();
   await expect(page.getByText("Abstention").first()).toBeVisible();
   await expect(page.getByText(/plain LLM extraction/)).toBeVisible();
+  // Round 3: reply threads and the Hindi / Marathi / Tamil set are reported per language
+  await expect(page.locator("#updates")).toContainText("Reply Loop 2.0");
+  const ml = page.locator("#multilingual");
+  await expect(ml).toContainText("Rules only · Marathi");
+  await expect(ml).toContainText("Rules only · Tamil");
 });
 
 test("too-long input is refused with a clear message", async ({ request }) => {
@@ -96,3 +128,13 @@ test("too-long input is refused with a clear message", async ({ request }) => {
   expect(res.status()).toBe(413);
   expect((await res.json()).error).toMatch(/limit is 6000/);
 });
+
+for (const fail of ["abort", "500"] as const) {
+  test(`${fail === "abort" ? "no connection" : "a server error"} still gives a rules-only result, worked out in the browser`, async ({ page }) => {
+    await page.route("**/api/analyze**", (r) => (fail === "abort" ? r.abort("internetdisconnected") : r.fulfill({ status: 500, body: "{}" })));
+    await page.locator("#req").fill("Need a website with Home and Contact pages by 10 January.");
+    await page.getByRole("button", { name: /Build the brief/ }).click();
+    await expect(page.getByText(/Partial analysis/).first()).toBeVisible();
+    await expect(page.getByText(fail === "abort" ? /No connection to the server: showing a rules-only result/ : /The server had a problem: showing a rules-only result/)).toBeVisible();
+  });
+}

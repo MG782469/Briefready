@@ -75,12 +75,13 @@ describe("Example C — why Gate 2.0 is needed", () => {
     expect(a.decisions.find((d) => d.key === "payment.provider")?.applicability).toBe("not_applicable");
   });
 
-  it("shows a reply that changes the page count as Conflicted (R2: no auto-supersede)", async () => {
+  it("turns 'Actually make it 3 pages' into a proposed update (plan Example D), never a silent overwrite", async () => {
     const a = await run([SAMPLES[2].messages[0], SAMPLES[2].reply!]);
     const counts = a.requirements.filter((r) => r.decisionKey === "pages.count");
     expect(counts).toHaveLength(2);
     expect(counts.every((c) => c.conflicted)).toBe(true);
-    expect(dec(a, "pages.list").reason).toBe("conflict");
+    expect(dec(a, "pages.list").reason).toBe("update");
+    expect(a.updates.map((u) => [u.kind, u.from.text, u.to.text, u.cue.text, u.applicable])).toEqual([["replace", "5 pages in total", "3 pages in total", "Actually", true]]);
     const gallery = a.requirements.find((r) => r.value === "Gallery")!;
     expect(gallery.evidence[0].messageId).toBe("m2");
     expect(gallery.status).toBe("confirmed");

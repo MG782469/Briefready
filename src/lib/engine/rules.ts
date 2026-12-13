@@ -4,7 +4,7 @@
  * (no AI) the same detectors produce candidates that go through the same Gate.
  */
 import { COMPARISON, NEGATION, VAGUE, type VagueCategory, matches, has } from "./lexicon";
-import { datesIn, numbersIn } from "./normalize";
+import { WORDS, datesIn, indicDigitsToAscii, numbersIn } from "./normalize";
 import { clauseAround, sentenceAround } from "./text";
 import type { Candidate, Hint, Message, Span } from "./types";
 
@@ -22,12 +22,45 @@ export const PAGE_NAMES = [
 ];
 
 const PAGE_RE = new RegExp(`(?<![\\p{L}])(${PAGE_NAMES.map((p) => p.replace(/ /g, "\\s+")).join("|")})(?![\\p{L}])`, "giu");
-const PAGE_COUNT_RE = /(?<![\p{L}\d])(\d{1,2}|one|two|three|four|five|six|seven|eight|nine|ten|ek|do|teen|char|chaar|paanch|panch)\s*-?\s*(?:pages?|page ki|pg)(?![\p{L}])/giu;
+const PAGE_COUNT_RE = /(?<![\p{L}\d])(\d{1,2}|one|two|three|four|five|six|seven|eight|nine|ten|ek|do|teen|char|chaar|paanch|panch)\s*-?\s*(?:pages?|page ki|pg)(?![\p{L}])(?!\s+(?:aur|more|extra|additional|और)(?![\p{L}\p{M}]))/giu;
+
+/** Page counts in Hindi, Marathi and Tamil: "3 पेज", "तीन पन्ने", "पाच पाने", "5 பக்கங்கள்". */
+const INDIC_NUM = `[0-9\u0966-\u096F\u0BE6-\u0BEF]{1,2}|${Object.keys(WORDS).filter((k) => /[^\x00-\x7F]/.test(k)).sort((a, b) => b.length - a.length).join("|")}`;
+const INDIC_PAGE_COUNT_RE = new RegExp(
+  `(?<![\\p{L}\\p{M}\\p{N}])(${INDIC_NUM})\\s*-?\\s*(?:पेज|पन्ने|पन्नों|पृष्ठ|पाने|पानं|पानांची|पानांचे|பக்கங்கள்|பக்கம்|பக்க|பேஜ்)[\\p{L}\\p{M}]*(?![\\p{L}\\p{M}])(?!\\s+(?:और|आणखी|மேலும்|கூட)(?![\\p{L}\\p{M}]))`,
+  "gu",
+);
+/** Words that say "pages" in any supported language (used to read a page name as a page). */
+const PAGE_WORD = /pages?|पेज|पन्न|पृष्ठ|पान|பக்க|பேஜ்/iu;
+
+/** Common page names written in Devanagari or Tamil, mapped to the English name the brief uses. */
+const INDIC_PAGES: { re: RegExp; value: string }[] = [
+  { re: /(?<![\p{L}\p{M}])(होम|मुखपृष्ठ|ஹோம்|முகப்பு)(?![\p{L}\p{M}])/gu, value: "home" },
+  { re: /(?<![\p{L}\p{M}])(अबाउट|हमारे बारे में|आमच्याबद्दल|आमच्या विषयी|எங்களைப் பற்றி)/gu, value: "about" },
+  { re: /(?<![\p{L}\p{M}])(संपर्क|कॉन्टैक्ट|कॉन्टॅक्ट|தொடர்பு|காண்டாக்ட்)[\p{L}\p{M}]*/gu, value: "contact" },
+  { re: /(?<![\p{L}\p{M}])(गैलरी|गॅलरी|फोटो गैलरी|கேலரி|புகைப்படங்கள்)[\p{L}\p{M}]*/gu, value: "gallery" },
+  { re: /(?<![\p{L}\p{M}])(मेनू|मेन्यू|மெனு)[\p{L}\p{M}]*/gu, value: "menu" },
+  { re: /(?<![\p{L}\p{M}])(सेवाएं|सेवाएँ|सर्विसे(?:\u095B|\u091C\u093C?)|सेवा|சேவைகள்|சர்வீஸ்)[\p{L}\p{M}]*/gu, value: "services" },
+  { re: /(?<![\p{L}\p{M}])(क्लासेस|क्लासेज़|क्लास|வகுப்புகள்)(?![\p{L}\p{M}])/gu, value: "classes" },
+  { re: /(?<![\p{L}\p{M}])(रूम्स|कमरे|அறைகள்)(?![\p{L}\p{M}])/gu, value: "rooms" },
+  { re: /(?<![\p{L}\p{M}])(ब्लॉग|வலைப்பதிவு|பிளாக்)[\p{L}\p{M}]*/gu, value: "blog" },
+];
+
+/** True when a page name (English, or its Hindi / Marathi / Tamil name) appears in the text. */
+export function pageNamedIn(text: string, value: string): boolean {
+  const v = value.trim().toLowerCase();
+  if (text.toLowerCase().includes(v)) return true;
+  return INDIC_PAGES.some((p) => p.value === v && matches(p.re, text).length > 0);
+}
 
 const TRANSACTION_RE: { re: RegExp; value: string }[] = [
   { re: /(?<![\p{L}])(order(?:s|ing)?(?: online)?|online order(?:s|ing)?|online (?:store|shop|dukaan)|e-?commerce|buy|cart|checkout|khareed\w*|delivery)(?![\p{L}])/giu, value: "ordering" },
   { re: /(?<![\p{L}])(online payments?|payments? gateway|payment gateway|pay online|payments?|upi payments?|razorpay|paytm)(?![\p{L}])/giu, value: "payment" },
   { re: /(?<![\p{L}])(book(?:ing|ings)?(?: online)?|appointments?|reservations?|slots?)(?![\p{L}])/giu, value: "booking" },
+  // Hindi / Marathi / Tamil
+  { re: /(?<![\p{L}\p{M}])(ऑनलाइन ऑर्डर|ऑर्डर|ऑनलाइन दुकान|ஆர்டர்|ஆன்லைன் ஆர்டர்)[\p{L}\p{M}]*/gu, value: "ordering" },
+  { re: /(?<![\p{L}\p{M}])(ऑनलाइन पेमेंट|पेमेंट|भुगतान|ऑनलाइन पैसे|பணம் செலுத்த|கட்டணம்|பேமெண்ட்)[\p{L}\p{M}]*/gu, value: "payment" },
+  { re: /(?<![\p{L}\p{M}])(ऑनलाइन बुकिंग|बुकिंग|अपॉइंटमेंट|आरक्षण|புக்கிங்|முன்பதிவு|அப்பாயின்ட்மென்ட்)[\p{L}\p{M}]*/gu, value: "booking" },
 ];
 
 const OWNER_RE: { re: RegExp; owner: "client" | "freelancer" }[] = [
@@ -41,7 +74,7 @@ const OWNER_RE: { re: RegExp; owner: "client" | "freelancer" }[] = [
   },
 ];
 
-const BUDGET_CUE = /budget|price|cost|paisa|paise|rate|charges?|बजट|cheap|sasta|affordable|₹|\brs\b/i;
+const BUDGET_CUE = /budget|price|cost|paisa|paise|rate|charges?|बजट|बजेट|कीमत|क़ीमत|किंमत|खर्च|दाम|रुपय|रुपये|सस्त|स्वस्त|பட்ஜெட்|விலை|செலவு|ரூபாய்|cheap|sasta|affordable|₹|\brs\b/iu;
 
 function spanOf(msg: Message, start: number, end: number): Span {
   return { messageId: msg.id, start, end, text: msg.originalText.slice(start, end) };
@@ -57,7 +90,7 @@ export function vagueHits(msg: Message): VagueHit[] {
         const clause = clauseAround(text, m.index).text;
         if (!BUDGET_CUE.test(clause)) continue;
         // "agar budget kam pada toh ..." is a condition, not a statement about the budget
-        if (/(?<![\p{L}])(agar|if|in case)(?![\p{L}])/iu.test(clause)) continue;
+        if (/(?<![\p{L}\p{M}])(agar|if|in case|अगर|यदि|जर|இருந்தால்)(?![\p{L}\p{M}])/iu.test(clause)) continue;
       }
       // "thoda" / "low" inside a budget clause belongs to the budget, not to size
       if (cat === "size" && BUDGET_CUE.test(clauseAround(text, m.index).text)) continue;
@@ -84,6 +117,11 @@ export function hintsFor(msg: Message): Hint[] {
     out.push({ kind: "money", decisionKey: "budget", span: spanOf(msg, n.index, n.index + n.raw.length) });
   }
   for (const m of matches(PAGE_COUNT_RE, text)) out.push({ kind: "page_count", decisionKey: "pages.list", span: spanOf(msg, m.index, m.index + m.text.length) });
+  for (const m of matches(INDIC_PAGE_COUNT_RE, text)) out.push({ kind: "page_count", decisionKey: "pages.list", span: spanOf(msg, m.index, m.index + m.text.length) });
+  for (const { re } of INDIC_PAGES)
+    for (const m of matches(re, text))
+      if (PAGE_WORD.test(sentenceAround(text, m.index, m.index + m.text.length).text))
+        out.push({ kind: "page", decisionKey: "pages.list", span: spanOf(msg, m.index, m.index + m.text.length) });
   for (const s of matches(PAGE_RE, text)) {
     const sent = sentenceAround(text, s.index, s.index + s.text.length).text;
     if (/pages?|section|tab/i.test(sent)) out.push({ kind: "page", decisionKey: "pages.list", span: spanOf(msg, s.index, s.index + s.text.length) });
@@ -116,9 +154,22 @@ export function ruleCandidates(msg: Message): Candidate[] {
   for (const m of matches(PAGE_COUNT_RE, text)) {
     add({ decisionKey: "pages.count", subject: "page count", value: m.text.match(/\w+/)?.[0] ?? null, polarity: "include", evidence: [{ messageId: msg.id, quote: m.text }] });
   }
+  for (const m of matches(INDIC_PAGE_COUNT_RE, text)) {
+    const word = m.text.match(new RegExp(`^(?:${INDIC_NUM})`, "u"))?.[0] ?? "";
+    const n = /^[^\p{L}]+$/u.test(word) ? Number(indicDigitsToAscii(word)) : WORDS[word];
+    if (!n) continue;
+    add({ decisionKey: "pages.count", subject: "page count", value: String(n), polarity: "include", evidence: [{ messageId: msg.id, quote: m.text }] });
+  }
+  for (const { re, value } of INDIC_PAGES) {
+    for (const m of matches(re, text)) {
+      const s = sentenceAround(text, m.index, m.index + m.text.length);
+      if (!PAGE_WORD.test(s.text)) continue;
+      add({ decisionKey: "pages.list", subject: "page", value, polarity: has(NEGATION, s.text) ? "exclude" : "include", evidence: [{ messageId: msg.id, quote: s.text }] });
+    }
+  }
   for (const m of matches(PAGE_RE, text)) {
     const s = sentenceAround(text, m.index, m.index + m.text.length);
-    if (!/pages?/i.test(s.text)) continue;
+    if (!PAGE_WORD.test(s.text)) continue;
     const neg = has(NEGATION, s.text);
     add({ decisionKey: "pages.list", subject: "page", value: m.text, polarity: neg ? "exclude" : "include", evidence: [{ messageId: msg.id, quote: s.text }] });
   }

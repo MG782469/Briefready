@@ -7,12 +7,12 @@
 [![CI](https://github.com/MG782469/Briefready/actions/workflows/ci.yml/badge.svg)](https://github.com/MG782469/Briefready/actions/workflows/ci.yml)
 ![Next.js 15](https://img.shields.io/badge/Next.js-15-black?logo=nextdotjs)
 ![TypeScript](https://img.shields.io/badge/TypeScript-strict-3178c6?logo=typescript&logoColor=white)
-![Tests](https://img.shields.io/badge/tests-87%20unit%20%C2%B7%2012%20E2E-16a34a)
+![Tests](https://img.shields.io/badge/tests-187%20unit%20%C2%B7%2012%20E2E%20flows-16a34a)
 ![Gemini](https://img.shields.io/badge/AI-Gemini%203.1%20Flash--Lite-4285f4?logo=googlegemini&logoColor=white)
 
-**[Live demo](https://briefready-theta-rosy.vercel.app)** · **[Benchmark (/diagnostics)](https://briefready-theta-rosy.vercel.app/diagnostics)** · **[Submission write-up](docs/SUBMISSION.md)** · **[Demo script](docs/DEMO.md)**
+**[Live demo](https://briefready-theta-rosy.vercel.app)** · **[Benchmark (/diagnostics)](https://briefready-theta-rosy.vercel.app/diagnostics)** · **[Round 3 submission](docs/SUBMISSION.md)** · **[Demo script](docs/DEMO.md)**
 
-CodeAstra India 2026 · Round 2 · Team InnoVerse (Manas Girdhar)
+CodeAstra India 2026 · Round 3 (final) · Team InnoVerse (Manas Girdhar)
 
 <img src="docs/screenshots/review.png" alt="BriefReady review screen: the client's Hinglish message with highlighted evidence, a Not ready to quote verdict, and expectation gaps" width="100%"/>
 
@@ -38,7 +38,34 @@ Paste the message and every decision a quote depends on gets exactly one of thre
 | 🟠 | **Unclear** | Vague, a preference, conditional, about an old project, or two different answers | *"simple si"*, *"thoda kam"*, *"Instagram jaisa"* |
 | 🔴 | **Missing** | Never mentioned | goal, features, content owner, definition of done |
 
-You then get a **readiness verdict**, an **editable brief** and **at most 7 ranked questions** to send back on WhatsApp. When the client replies, the brief is checked again, and a changed answer becomes a visible **conflict** instead of a silent overwrite.
+You then get a **readiness verdict**, an **editable brief** and **at most 7 ranked questions** to send back on WhatsApp, in English, Hinglish, Hindi, Marathi or Tamil. When the client replies, a changed answer is shown as a proposed **update** with both quotes; nothing changes until you apply it. Once the client signs off on the brief from their phone, it becomes the **locked scope**, and later requests are checked against it.
+
+## New in Round 3: the three promised improvements
+
+| # | Improvement (as promised in Round 2) | What you can do now | Where |
+|---|---|---|---|
+| 1 | **Client Reply Loop 2.0** | Paste the client's reply. A changed answer ("Actually make it 3 pages", "uski jagah", "माफ़ कीजिए…") shows as an update card with the old and new quote side by side. **Apply** in one click, or ask the client. Every applied change makes a new brief version (v1 → v2 → v3) with a diff and the message that caused it. Your own edits survive every re-check. | *Review* tab → update cards · *Versions* tab |
+| 2 | **Hindi (Devanagari), Marathi, Tamil** | Paste a request written in any of these scripts. Negation (नहीं / नको / வேண்டாம்), vague words, must/optional, old-site references, Indic digits, हज़ार / लाख / ஆயிரம் and month names are read by the rules. Questions to the client start in the client's own language and script (Hinglish in, Hinglish out); the brief stays in English with the client's original words as the receipt. | *Questions* tab → **Send in** |
+| 3 | **Scope Lock** | Create a read-only link (and PDF) of the brief. The client opens it on a phone, with no account, marks each line **Yes** or **Change**, and sends the answer back on WhatsApp as a short reply code. Paste the code to lock the agreed lines. Every later message is labelled **in scope**, **out of scope (change request)** or **unclear**, quoting the locked line and the new request, with a ready-to-send change-request message. | *Brief* tab → **Scope Lock** · `/scope#…` |
+
+The brief in a Scope Lock link lives only in the part of the URL after `#`. Browsers never send that part to a server, so the claim "no database" stays true and can be checked in the browser's network tab.
+
+<table>
+<tr>
+<td width="50%"><img src="docs/screenshots/r3-update.png" alt="Update card: the old quote and the new quote side by side with an Apply update button"/><br/><b>Reply Loop</b>: "Actually make it 3 pages" becomes an update card. Both quotes are shown; nothing changes until you click <i>Apply update</i>.</td>
+<td width="50%"><img src="docs/screenshots/r3-versions.png" alt="Versions tab with v1 and v2, the message that caused v2 and its diff"/><br/><b>Versions</b>: each client message makes a new version, with the diff and the message that caused it.</td>
+</tr>
+<tr>
+<td width="50%"><img src="docs/screenshots/r3-scope-check.png" alt="Scope check labelling a later request as out of scope, quoting the client and the locked scope"/><br/><b>Scope check</b>: after sign-off, "Ek page aur add kar do" is labelled <i>Out of scope · change request</i>, quoting both sides.</td>
+<td width="50%"><img src="docs/screenshots/r3-hindi-questions.png" alt="Questions tab with Hindi selected under Send in, questions shown in Devanagari"/><br/><b>Client's language</b>: a Hindi request gets its questions in Hindi; the brief stays in English.</td>
+</tr>
+</table>
+
+<img src="docs/screenshots/r3-scope-client.png" alt="Client's phone view of the Scope Lock link with Yes and Change buttons per line" width="260" align="right"/>
+
+**The client's side of Scope Lock** (right): a phone page with no login. Each line shows the client's own words, with **Yes, right** and **Change**. The reply goes back on WhatsApp as a short code.
+
+<br clear="right"/>
 
 <table>
 <tr>
@@ -53,6 +80,8 @@ You then get a **readiness verdict**, an **editable brief** and **at most 7 rank
 
 ## Results: measured, not claimed
 
+### Golden set (Round 2 benchmark, unchanged floors)
+
 60 labelled client requests (194 claims that should be Confirmed) in 8 categories: explicit, vague, Hinglish, negation, optional, past/example, conflict and adversarial. Live `gemini-3.1-flash-lite` output was recorded once and is replayed through the current code on every push, so the numbers are reproducible with `npm run eval`.
 
 | System | Confirmed precision | Explicit recall | Abstention | Missing recall | Unsupported claims |
@@ -60,13 +89,32 @@ You then get a **readiness verdict**, an **editable brief** and **at most 7 rank
 | A · plain LLM extraction | 82.5% | 92.8% | 0% | n/a | 1 |
 | B · + exact-quote check | 83.7% | 94.3% | 0% | n/a | 0 |
 | **C · BriefReady (full Evidence Gate)** | **98.5%** | **92.3%** | **3.1%** | **100%** | **0** |
-| R · rules only, no AI | 100% | 16.5% | 83.5% | 0%* | 0 |
+| R · rules only, no AI | 100% | 18.0% | 82.0% | 0%* | 0 |
 
 <sub>*By design: rules-only mode says "Not analysed", never "Missing".</sub>
 
 - The Gate cuts wrong "Confirmed" items from **17.5% to 1.5%**, and recall drops by only 0.5 points.
 - **Latency:** p50 4.1 s, p95 6.6 s. **AI calls per review:** 1.9 (hard cap 3). **Fallback rate:** 1.6%.
 - **Honest gaps:** on the 18 held-out briefs, never used for tuning, precision is 94.0% and recall 83.0%, so the 98% target is not met there. Example of an error the Gate cannot catch: *"about 50 products"* filed as a feature instead of catalogue size. The quote is exact, but the meaning is wrong. All 60 labels were drafted with AI help, then each case was checked by hand against the client's text (60 of 60, no label changed). There was one reviewer, the author. Every remaining error is listed at `/diagnostics`.
+
+### Round 3 sets
+
+**Reply threads (Improvement 1):** 20 multi-message threads, 14 labelled client changes and 6 traps where nothing may be proposed (a plain second answer, an addition, the same value again, a past reference).
+
+| System | Threads | Precision | Recall | Silent overwrites | Traps clean |
+|---|---:|---:|---:|---:|---:|
+| C · full system (4 recorded threads) | 4 | 100% | 100% | 0 | n/a |
+| R · rules only (all 20) | 20 | 100% | 64.3% | 0 | 6 of 6 |
+| R · rules only, held-out | 6 | 100% | 75.0% | 0 | 2 of 2 |
+
+**Hindi, Marathi, Tamil (Improvement 2):** 30 new requests, 10 per language, 89 labelled claims, 9 held out.
+
+| System | Precision | Recall | Hindi | Marathi | Tamil |
+|---|---:|---:|---:|---:|---:|
+| R · rules only (all 30) | 100% | 30.3% | 100% / 26.7% | 100% / 34.4% | 100% / 29.6% |
+| R · rules only, held-out (9) | 100% | 15.2% | | | |
+
+**What these numbers do not show yet:** 16 of the 20 threads and all 30 multilingual cases have no recorded live AI output, so full-system (C) numbers for them are not reported. They will appear at `/diagnostics` after `npm run eval:record` is run with a key; they are not estimated here. The rules for these languages were written in the same work session as these cases, so rules-only numbers on them are not a blind test. Of the 4 recorded threads, 3 updates are shown but cannot be applied yet, because those recordings date from Round 2 and contain no verification verdict for the new quote.
 
 ## How it works
 
@@ -96,10 +144,12 @@ flowchart LR
 | **V6 Context** | Past projects ("old site cost 15k") and examples never become requirements |
 | **V6 Instructions** | Prompt-injection fence: text addressed to an AI ("ignore your rules…") is never evidence |
 | **V7 Conflicts** | Two firm values for one decision become a typed conflict |
-| **V8 Vagueness** | Decision-specific lexicons in English, Hinglish and Devanagari (time, quality, size, budget, "X jaisa") |
+| **V8 Vagueness** | Decision-specific lexicons in English, Hinglish, Hindi, Marathi and Tamil (time, quality, size, budget, "X jaisa", "X सारखी", "X மாதிரி") |
 | **V9 Verification** | One batched semantic check, always the last call. If it is unavailable, the item is withheld, never guessed |
 
-**Graceful degradation.** If there is no API key or the provider fails, rules-only mode runs: unmentioned items become *Not analysed*, never *Missing*. The work is capped at 3 AI calls and a 15 s deadline, and retries happen only on 429, 5xx or bad JSON.
+**Quotes in any script.** V2 compares text as whole letters (a consonant plus its vowel signs), so a quote never ends in the middle of a letter. Precomposed and decomposed nukta forms (ज़ vs ज + ़), Tamil joiners and curly quotes all match, and the stored offsets always point at the client's exact characters. Property tests check this for Devanagari and Tamil.
+
+**Graceful degradation.** If there is no API key or the provider fails, rules-only mode runs: unmentioned items become *Not analysed*, never *Missing*. The work is capped at 3 AI calls and a 15 s deadline, and retries happen only on 429, 5xx or bad JSON. If the server itself cannot be reached, returns an error or takes more than 30 s, the same rules run in the browser and a labelled rules-only result still appears.
 
 ## Built for the phone, too
 
@@ -112,6 +162,7 @@ flowchart LR
 
 **Privacy, in exact terms:**
 - No account and no database. Request text is never logged.
+- A Scope Lock link carries the brief after `#`, which browsers do not send to any server. Anyone who has the link can read that brief, so share it only with the client. The reply code is checked against a fingerprint of the exact brief that was sent.
 - Phone numbers, emails and UPI IDs are masked before any AI call. Names and addresses are not.
 - The app names the AI provider and links its data policy. On Google's free tier, submitted text may be used to improve Google products.
 - *Rules only* mode keeps the text off every AI service.
@@ -119,6 +170,8 @@ flowchart LR
 <br clear="right"/>
 
 ## Run it locally
+
+Needs Node.js 20 or newer (tested on 22) and npm.
 
 ```bash
 git clone https://github.com/MG782469/Briefready.git && cd Briefready
@@ -131,10 +184,10 @@ No key? It still works: the four samples replay recorded output and any other te
 
 | Command | What it does |
 |---|---|
-| `npm test` | 87 tests: unit, property-based, metamorphic, fault injection, lifecycle, golden-set replay |
+| `npm test` | 187 tests: unit, property-based, metamorphic, fault injection, lifecycle, golden-set, reply-thread and multilingual replay |
 | `npm run eval` | Benchmark + ablation → `eval/REPORT.md` and `/diagnostics` |
 | `npm run eval:record` | Re-record live model output (needs a key and the dev server) |
-| `npm run test:e2e` | Playwright: paste → review → edit → reply → export, on desktop and Pixel 7 |
+| `npm run test:e2e` | Playwright, desktop and Pixel 7: paste → review → edit → reply → apply update → export; Scope Lock sign-off on a phone; a Hindi request end to end |
 | `npm run typecheck` · `npm run lint` · `npm run build` | The rest of the CI gate |
 
 ## Testing and quality
@@ -148,11 +201,33 @@ Every push runs type-check, lint, all tests, the benchmark replay, the productio
 | **Fault injection** (MSW on the real Gemini adapter) | 429, 5xx, invalid JSON, empty output, hanging provider, missing model, failed verification, user cancel |
 | **Lifecycle** | Timeouts, cancels, and a late response for an older revision never overwrite newer state |
 | **Golden set** | Quality floors (precision ≥ 97%, recall ≥ 88%, Missing recall ≥ 98%, zero unsupported claims) fail the build if they regress |
-| **E2E** (Playwright) | The full scored workflow, including the conflict on reply and the `.md` export |
+| **Reply threads** | Zero silent overwrites, trap threads clean, rules-only update precision 100% |
+| **Multilingual** | Quotes are exact slices on whole-letter boundaries in any Unicode form; rules-only precision 100% in Hindi, Marathi and Tamil; every question has all four translations |
+| **Scope Lock** | Link round trip, broken or edited links, reply codes for a different brief, lock, and in / out of scope labels; client text is always rendered as text |
+| **E2E** (Playwright) | The full scored workflow, the update card and versions, Scope Lock with the client on a phone, a Hindi request with questions in Hindi, and the `.md` export |
 
 Benchmarks and manual Hinglish tests found ten real bugs before submission, each now covered by a regression test: a prompt injection that confirmed a fake budget, duplicate records from the recovery pass, "No blog" filed under the wrong key, *"a pricing table"* confirmed as a Pricing **page**, and a UPI ID *"for advance"* (how the client pays the freelancer) confirmed as the website's payment provider, a budget range *"8-10k"* read as ₹8 (now bound as ₹8,000–10,000), *"11th 12th maths coaching"* bound as the number 11, *"zyada mahine mat khinchna"* confirmed as an excluded deadline, a *WhatsApp enquiry form* filed under online ordering, and *"logo cousin bana raha hai shayad"* confirmed as settled ownership.
 
 **Observability:** one structured JSON log line per review (ids, versions, stage timings, calls, tokens, Gate rejections, fallback category), never the text. `/diagnostics` shows live p50/p95, calls per review and fallback rate.
+
+## Known limitations
+
+- **Held-out precision is 94.0%**, below the 97% floor that holds on the full set. The Gate cannot catch a correct quote filed under the wrong meaning ("about 50 products" read as a feature).
+- **Round 3 sets have no full-system numbers yet:** 16 reply threads and the 30 Hindi / Marathi / Tamil cases need one recording run with an API key. Until then only rules-only numbers are shown, and they are not a blind test.
+- **Rules-only mode** confirms only tested patterns (page counts, named pages, explicit dates); budgets and most other items stay Unclear until the AI check runs.
+- **Change detection needs a cue word** ("actually", "make it", "की जगह", "ऐवजी", "பதிலாக"…). A second answer with no cue stays a conflict to ask about, by design.
+- **Marathi and Tamil** lexicons and question translations have not been reviewed by a native speaker. Language detection picks Marathi over Hindi by common words, so a very short Devanagari message can be labelled Hindi; the picker lets you change it.
+- **Scope Lock** links are long (the whole brief is in the link) and readable by anyone who has them. A brief over 120 lines is refused. The reply code proves which brief was answered, not who answered it.
+- **One project type** (websites) is modelled. Names and street addresses are not masked before the AI call; phone numbers, emails and UPI IDs are.
+
+## Roadmap
+
+| When | What | Why |
+|---|---|---|
+| Next 2 weeks | Record the Round 3 sets with a key; native-speaker review of Marathi and Tamil; run the 3-user test and fix what it finds | Turn every number on `/diagnostics` into a full-system number, reviewed by a person |
+| 1–2 months | More project types (mobile app, logo / branding, social media management) as new decision schemas; Telugu, Bengali, Gujarati, Kannada | Same Gate, new `schema.ts` entries and lexicons; most freelance work in India is not only websites |
+| 3 months | Quote builder: price ranges per confirmed line, with the locked scope as the contract annex; change requests priced as add-ons | The locked scope already says what is in and out; pricing is the next question every freelancer asks |
+| Later | WhatsApp Business inbox import (with consent), and a team mode for small agencies with shared history, still with no server-side storage of client text by default | Fewer copy-paste steps without giving up the privacy promise |
 
 <details>
 <summary><b>Code map</b></summary>
@@ -169,14 +244,20 @@ src/lib/engine/        pure TypeScript, framework-free, unit-tested
   questions.ts         ranking: impact × blocker × (1 + dependents) / effort
   composer.ts          brief composition, Markdown / plain-text export
   pipeline.ts          mask → extract → gate → recover → conflicts → verify → score
+  ledger.ts            Reply Loop 2.0: change cues → update proposals → one-click apply
+  versions.ts          brief versions, diffs, merge that keeps your edits
+  scope.ts             Scope Lock: link encoding, reply code, lock, in / out of scope check
+  i18n.ts              language detection, fixed Hinglish / Hindi / Marathi / Tamil questions
   samples.ts           4 samples + recorded provider output
 src/lib/server/        provider adapters (Gemini chain, Groq, OpenAI, Anthropic), rate limit, telemetry
 src/lib/               lifecycle.ts (late-response guard), history.ts (opt-in IndexedDB)
 src/app/api/           /api/analyze (JSON or NDJSON stream), /api/status, /api/dev/record (dev only)
-src/app/diagnostics/   benchmark, ablation, live server stats
-src/components/        OriginalPane (Evidence Lens), ReviewPanel, BriefEditor, QuestionsPanel, HistoryPanel
+src/app/diagnostics/   benchmark, ablation, reply threads, multilingual, live server stats
+src/app/scope/         the client's sign-off page (reads the brief from the URL after #)
+src/components/        OriginalPane (Evidence Lens), ReviewPanel, BriefEditor, QuestionsPanel, HistoryPanel,
+                       Updates (update cards, versions), ScopeLock (freelancer side), ScopeView (client side)
 tests/                 vitest suites
-eval/                  golden.ts (60 cases), recordings/, run.ts, record.ts
+eval/                  golden.ts (60), threads.ts (20), multilingual.ts (30), recordings/, run.ts, record.ts
 e2e/                   Playwright flow tests
 ```
 
@@ -185,12 +266,14 @@ e2e/                   Playwright flow tests
 <details>
 <summary><b>Disclosures (CodeAstra rules 6 and 7)</b></summary>
 
-- **AI coding assistant:** Claude Code (Anthropic, Claude Opus models) helped write code, tests and documentation during the build window. The author reviewed and ran every change. In Round 1, AI assistants (Claude, ChatGPT) helped with research summaries, drafting the plan and design review.
-- **Golden set:** the 60 inputs and their first-pass labels were drafted with AI help against the status contract in this repo. Human review is tracked per case (`reviewed` in `eval/golden.ts`), and `/diagnostics` shows how many cases have been reviewed (currently 0 of 60). Review sheets: [`docs/review/`](docs/review/HELDOUT_REVIEW.md), regenerated with `npm run review:sheet`.
+- **AI coding assistant:** Claude Code (Anthropic) helped write code, tests and documentation in Rounds 2 and 3, inside the event windows. In Round 3 it wrote most of the code, tests, datasets and documentation for the three improvements on a branch, which was merged into `main` by pull request after CI passed. Those commits carry a `Co-Authored-By: Claude` trailer. In Round 1, AI assistants (Claude, ChatGPT) helped with research summaries, drafting the plan and design review.
+- **Golden set:** the 60 inputs and their first-pass labels were drafted with AI help against the status contract in this repo. Human review is tracked per case (`reviewed` in `eval/golden.ts`): 60 of 60 have been checked by the author, as `/diagnostics` shows. Review sheets: [`docs/review/`](docs/review/HELDOUT_REVIEW.md), regenerated with `npm run review:sheet`.
+- **Round 3 datasets:** the 20 reply threads and 30 Hindi / Marathi / Tamil requests, and their labels, were drafted with AI help; human review is 0 of 50 so far and is shown at `/diagnostics`. The Marathi and Tamil text has not been checked by a native speaker.
+- **Translations:** the Hinglish, Hindi, Marathi and Tamil versions of the client questions (`src/lib/engine/i18n.ts`) and the Indic lexicon entries were drafted with an AI coding assistant. They are fixed text, not generated at run time. Marathi and Tamil have not been reviewed by a native speaker.
 - **Runtime model:** Google Gemini through the Gemini API (default `gemini-3.1-flash-lite`, with a fallback chain). The Groq, OpenAI and Anthropic adapters stay off unless their key is set.
 - **Starter template:** `create-next-app`. No UI kit; the icons are hand-written SVG paths in Lucide style.
 - **Libraries (licence):** next, react, react-dom, zod, server-only, tailwindcss, eslint (MIT); typescript, @playwright/test (Apache-2.0); vitest, fast-check, msw, tsx (MIT).
 - **Research sources:** the vagueness and optionality lexicons partly follow indicator categories from QuARS and Smella (requirements-quality research), extended with Hinglish and Devanagari terms by the author.
-- **Not done yet:** the 3-user usability test (kit in [`docs/USER_TEST.md`](docs/USER_TEST.md)) and a second, independent review of the golden labels.
+- **Not done yet:** the 3-user usability test (kit in [`docs/USER_TEST.md`](docs/USER_TEST.md)), a second, independent review of the golden labels, native-speaker review of Marathi and Tamil, and live recordings for the Round 3 datasets.
 
 </details>

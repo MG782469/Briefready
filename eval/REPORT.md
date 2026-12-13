@@ -1,6 +1,6 @@
 # BriefReady benchmark report
 
-Generated 2026-12-06 09:50 UTC · website-1.0 · extract-v2 · gate-2.0-r2
+Generated 2026-12-12 18:31 UTC · website-1.0 · extract-v2 · gate-2.1-r3
 
 Dataset: 60 briefs, 194 gold-eligible claims, 18 held out. Recorded live: 60 briefs (2026-12-06T05:18 to 2026-12-06T05:31 UTC). Models answering: gemini-3.1-flash-lite (112 calls).
 
@@ -15,7 +15,7 @@ Definitions (plan 14.2): **Precision** = correct Confirmed outputs / all Confirm
 | A · plain LLM extraction | 60 | 194 | 246 | 82.5% | 92.8% | 0% | n/a | 1 |
 | B · + v1 Gate (exact span, binding) | 60 | 194 | 246 | 83.7% | 94.3% | 0% | n/a | 0 |
 | C · + Gate 2.0 (full system) | 60 | 194 | 199 | 98.5% | 92.3% | 3.1% | 100% | 0 |
-| R · rules-only (no AI) (all 60) | 60 | 194 | 33 | 100% | 16.5% | 83.5% | 0% | 0 |
+| R · rules-only (no AI) (all 60) | 60 | 194 | 36 | 100% | 18% | 82% | 0% | 0 |
 
 A and B have no decision map, so Missing recall does not apply to them. All three AI systems read the same recorded model output; only the checks differ.
 
@@ -79,5 +79,50 @@ Cost per review (tokens, in + out): A/B 1541, C 2088.
 | pe-04 | missed | transactions|features | "Ab hume Shopify pe online store chahiye" → ordering |
 | pe-06 | withheld | revisions | "I want unlimited revisions within 1 month after launch" |
 | cf-04 | missed | features | "sirf call button" → call button |
+
+## Reply Loop 2.0: update detection on reply threads
+
+Dataset: 20 multi-message threads (eval/threads.ts), 14 labelled client updates, 6 trap threads where no update may be proposed, 6 held out. Recorded live: 4 of 20. Labels reviewed by a human: 0 of 20.
+
+**Precision** = proposals that match a labelled update / all proposals. **Recall** = labelled updates proposed / all labelled updates. **Silent overwrites** = old and new answer both present and one of them Confirmed before the freelancer applied anything (must be 0). **Applied correctly** = after one click the new value is Confirmed (or the dropped item is out). **Blocked** = proposals whose new quote did not pass verification, so they cannot be applied yet.
+
+| Slice | Threads | Gold updates | Proposals | Precision | Recall | Silent overwrites | Applied correctly | Blocked by the Gate | Traps clean |
+|---|---|---|---|---|---|---|---|---|---|
+| C · full system (recorded threads) | 4 | 4 | 4 | 100% | 100% | 0 | 1 | 3 | 0 of 0 |
+| C · held-out | 1 | 1 | 1 | 100% | 100% | 0 | 0 | 1 | 0 of 0 |
+| R · rules-only (all threads) | 20 | 14 | 9 | 100% | 64.3% | 0 | 4 | 5 | 6 of 6 |
+| R · held-out | 6 | 4 | 3 | 100% | 75% | 0 | 1 | 2 | 2 of 2 |
+
+Blocked on C: the recorded threads th-01..th-04 replay recordings made in Round 2, before a pending update's new quote joined the verification batch. The replay has no verdict for that quote, so the proposal is shown but cannot be applied. Re-recording them with a key removes this; until then it is reported as measured.
+
+Rules-only by language: en 100% / 57.1%, hinglish 100% / 60%, hi 100% / 100% (precision / recall).
+
+Not a blind test for Devanagari: th-11 and th-12 were written before the Hindi number, money and cue words were added (same session, same author).
+
+| Thread | System | Kind | Decision | Detail |
+|---|---|---|---|---|
+| th-05 | R | missed | pages.list | remove /service/ |
+| th-07 | R | missed | transactions\|features\|payment | remove /pay/ |
+| th-09 | R | missed | design.style | replace /light/ |
+| th-10 | R | missed | transactions\|features\|payment | remove /pay\|razorpay/ |
+| th-14 | R | missed | features\|pages.list\|blog | reinclude /blog/ |
+
+## Multilingual set: Hindi, Marathi, Tamil
+
+Dataset: 30 requests (eval/multilingual.ts): 10 Hindi (Devanagari), 10 Marathi, 10 Tamil; 89 gold-eligible claims, 9 held out. Recorded live: 0 of 30. Labels reviewed by a human: 0 of 30.
+
+Honesty notes: requests and labels were drafted with an AI coding assistant; the Marathi and Tamil text has not been checked by a native speaker yet. The rule lexicons for these languages were written by the same author shortly before these cases, so rules-only numbers here are not a blind test; the held-out rows are the fairer read.
+
+| Slice | Briefs | Gold claims | Confirmed output | Precision | Recall | Abstention | Missing recall | Unsupported |
+|---|---|---|---|---|---|---|---|---|
+| R · rules-only (all 30) | 30 | 89 | 27 | 100% | 30.3% | 69.7% | 0% | 0 |
+| R · held-out | 9 | 33 | 5 | 100% | 15.2% | 84.8% | 0% | 0 |
+| R · Hindi (Devanagari) | 10 | 30 | 8 | 100% | 26.7% | 73.3% | 0% | 0 |
+| R · Marathi | 10 | 32 | 11 | 100% | 34.4% | 65.6% | 0% | 0 |
+| R · Tamil | 10 | 27 | 8 | 100% | 29.6% | 70.4% | 0% | 0 |
+
+The full system (C) has no recordings for this set yet, so only rules-only numbers are reported. They are not an estimate of C.
+
+Rules-only confirmed nothing wrong on this set (every confirmed line matches a gold claim).
 
 Scope: 60 briefs are a workable test, not proof of general reliability (plan 14.2).

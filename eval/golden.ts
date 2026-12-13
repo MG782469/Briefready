@@ -29,7 +29,7 @@ export interface GoldClaim {
 export interface GoldCase {
   id: string;
   category: Category;
-  lang: "en" | "hinglish" | "hi";
+  lang: "en" | "hinglish" | "hi" | "mr" | "ta";
   split: "tune" | "heldout";
   messages: string[];
   confirmed: GoldClaim[];

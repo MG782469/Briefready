@@ -154,7 +154,7 @@ export function Toaster() {
     return () => window.removeEventListener(EVT, on);
   }, []);
   return (
-    <div className="pointer-events-none fixed inset-x-0 bottom-6 z-[60] flex flex-col items-center gap-2" role="status" aria-live="polite">
+    <div className="pointer-events-none fixed inset-x-0 bottom-24 z-[60] lg:bottom-6 flex flex-col items-center gap-2" role="status" aria-live="polite">
       {items.map((t) => (
         <div key={t.id} className="pop flex items-center gap-2 rounded-full bg-ink px-4 py-2 text-sm font-medium text-white shadow-lift">
           <span className="flex h-5 w-5 items-center justify-center rounded-full bg-ok-500">

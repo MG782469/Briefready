@@ -34,7 +34,8 @@ export function sentences(text: string): Segment[] {
 export function clauses(text: string): Segment[] {
   const out: Segment[] = [];
   for (const s of sentences(text)) {
-    const re = /[^,;:]+?(?=(?:,|;|:|\s+but\s+|\s+lekin\s+|\s+par\s+|\s+however\s+|$))/giu;
+    // a comma between two digits is a thousands separator ("Rs 20,000", "1,00,000"), not a clause break
+    const re = /(?:[^,;:]|(?<=\d),(?=\d))+?(?=(?:(?<!\d),|,(?!\d)|;|:|\s+but\s+|\s+lekin\s+|\s+par\s+|\s+however\s+|$))/giu;
     let m: RegExpExecArray | null;
     while ((m = re.exec(s.text))) {
       if (m[0].length === 0) {
@@ -106,45 +107,89 @@ const FOLD: Record<string, string> = {
   " ": " ",
 };
 
-function foldWithMap(s: string): { folded: string; map: number[] } {
+/** Zero-width joiner / non-joiner: rendering hints in Devanagari and Tamil that models often drop or add. */
+const ZW = /[\u200c\u200d]/g;
+const MARK = /[\p{M}\u200c\u200d]/u;
+
+/**
+ * A base character with its combining marks (Devanagari and Tamil vowel signs, nukta, virama,
+ * anusvara...). Unicode normalisation never reaches across these boundaries, so each cluster can be
+ * normalised on its own while keeping its offsets into the original text.
+ */
+function clusters(s: string): { start: number; end: number }[] {
+  const out: { start: number; end: number }[] = [];
+  const re = /[\s\S](?:[\p{M}\u200c\u200d])*/gu;
+  let m: RegExpExecArray | null;
+  while ((m = re.exec(s))) out.push({ start: m.index, end: m.index + m[0].length });
+  return out;
+}
+
+/**
+ * Folded copy of a text for LOCATING a quote only: NFC (so a precomposed ज़ and ज + ़ compare equal),
+ * zero-width joiners dropped, case, curly quotes and whitespace runs folded. Every folded character
+ * maps back to the start and end of the original cluster it came from.
+ */
+function foldWithMap(s: string): { folded: string; starts: number[]; ends: number[] } {
   let folded = "";
-  const map: number[] = [];
+  const starts: number[] = [];
+  const ends: number[] = [];
   let lastSpace = false;
-  for (let i = 0; i < s.length; i++) {
-    let ch = FOLD[s[i]] ?? s[i];
-    if (/\s/.test(ch)) {
+  for (const c of clusters(s)) {
+    let piece = s.slice(c.start, c.end).replace(ZW, "").normalize("NFC");
+    piece = [...piece].map((ch) => FOLD[ch] ?? ch).join("");
+    if (!piece) continue;
+    if (/^\s+$/.test(piece)) {
       if (lastSpace) continue;
-      ch = " ";
+      piece = " ";
       lastSpace = true;
     } else lastSpace = false;
-    folded += ch.toLowerCase();
-    map.push(i);
+    piece = piece.toLowerCase();
+    for (let k = 0; k < piece.length; k++) {
+      folded += piece[k];
+      starts.push(c.start);
+      ends.push(c.end);
+    }
   }
-  return { folded, map };
+  return { folded, starts, ends };
 }
 
 /**
  * V2: the quote must be an exact contiguous piece of the message. Normalisation
- * (case, curly quotes, whitespace runs) is used ONLY to locate it; the stored span
- * text is always sliced from the original. Ellipses are rejected outright.
+ * (Unicode NFC, zero-width joiners, case, curly quotes, whitespace runs) is used ONLY to
+ * locate it; the stored span text is always sliced from the original, on cluster
+ * boundaries, so a receipt never splits a Devanagari or Tamil letter from its vowel sign.
+ * Ellipses are rejected outright.
  */
 export function locateExact(quote: string, msg: Message, searchIn?: string): Span | null {
   const q = quote.trim().replace(/^["'“”‘’]+|["'“”‘’]+$/g, "").trim();
   if (!q || q.includes("...") || q.includes("…")) return null;
   const haystack = searchIn ?? msg.originalText;
-  let idx = haystack.indexOf(q);
+  const mark = (i: number) => i < haystack.length && MARK.test(haystack[i]);
   let start = -1;
   let end = -1;
-  if (idx >= 0) {
-    start = idx;
-    end = idx + q.length;
-  } else {
+  // exact match, unless it cuts a letter from its vowel sign / nukta ("ज" inside "ज़" is another letter)
+  for (let idx = haystack.indexOf(q); idx >= 0; idx = haystack.indexOf(q, idx + 1)) {
+    if (!mark(idx) && !mark(idx + q.length)) {
+      start = idx;
+      end = idx + q.length;
+      break;
+    }
+  }
+  if (start < 0) {
     const h = foldWithMap(haystack);
     const n = foldWithMap(q).folded.trim();
-    idx = h.folded.indexOf(n);
-    if (idx < 0) return null;
-    start = h.map[idx];
-    end = h.map[idx + n.length - 1] + 1;
+    if (!n) return null;
+    for (let idx = h.folded.indexOf(n); idx >= 0; idx = h.folded.indexOf(n, idx + 1)) {
+      const last = idx + n.length - 1;
+      const cleanStart = idx === 0 || h.starts[idx - 1] !== h.starts[idx];
+      const cleanEnd = last === h.folded.length - 1 || h.starts[last + 1] !== h.starts[last];
+      if (cleanStart && cleanEnd) {
+        start = h.starts[idx];
+        end = h.ends[last];
+        break;
+      }
+    }
+    if (start < 0) return null;
   }
   return { messageId: msg.id, start, end, text: msg.originalText.slice(start, end) };
 }

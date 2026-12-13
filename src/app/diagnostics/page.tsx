@@ -35,7 +35,24 @@ const R = report as unknown as {
   systems: Record<"A" | "B" | "C" | "R", Sys>;
   live: { reviews: number; p50ms: number | null; p95ms: number | null; extractP50ms: number | null; verifyP50ms: number | null; callsPerReview: number | null; recoveryRate: number | null; fallbackRate: number | null; attempts: number; rejectionReasons: { reason: string; count: number }[] };
   failures: { id: string; kind: string; key: string; quote: string; value: string | null }[];
+  updates?: {
+    dataset: { threads: number; goldUpdates: number; traps: number; recorded: number; heldout: number; reviewed: number };
+    C: { all: U; heldout: U };
+    R: { all: U; heldout: U; byLang: Record<string, U> };
+    errorsC: { id: string; kind: string; key: string; detail: string }[];
+    errorsR: { id: string; kind: string; key: string; detail: string }[];
+  };
+  multilingual?: {
+    dataset: { cases: number; byLang: Record<string, number>; claims: number; heldout: number; recorded: number; reviewed: number };
+    C: { all: M; heldout: M; byLang: Record<string, M> } | null;
+    R: { all: M; heldout: M; byLang: Record<string, M> };
+    errorsC: { id: string; kind: string; key: string; quote: string }[];
+    wrongR: { id: string; kind: string; key: string; quote: string }[];
+  };
 };
+type U = { threads: number; goldUpdates: number; proposals: number; precision: number | null; recall: number | null; silent: number; appliedOk: number; blocked: number; trapThreads: number; trapsClean: number };
+const updRow = (label: string, m: U) => [label, m.threads, m.goldUpdates, m.proposals, pct(m.precision), pct(m.recall), m.silent, m.appliedOk, m.blocked, `${m.trapsClean} of ${m.trapThreads}`];
+const UPD_HEAD = ["", "Threads", "Gold updates", "Proposals", "Precision", "Recall", "Silent overwrites", "Applied correctly", "Blocked", "Traps clean"];
 
 const pct = (x: number | null) => (x === null ? "n/a" : `${x}%`);
 const sec = (ms: number | null) => (ms === null ? "n/a" : `${(ms / 1000).toFixed(1)} s`);
@@ -49,7 +66,7 @@ const CAT: Record<string, string> = {
   conflict: "Conflicts & replies",
   adversarial: "Injection / adversarial / Unicode",
 };
-const LANG: Record<string, string> = { en: "English", hinglish: "Hinglish", hi: "Hindi (Devanagari)" };
+const LANG: Record<string, string> = { en: "English", hinglish: "Hinglish", hi: "Hindi (Devanagari)", mr: "Marathi", ta: "Tamil" };
 
 function Tile({ label, value, hint, tone = "ink" }: { label: string; value: string; hint: string; tone?: "ok" | "warn" | "bad" | "ink" }) {
   const c = { ok: "text-ok", warn: "text-warn", bad: "text-bad", ink: "text-ink" }[tone];
@@ -224,6 +241,68 @@ export default function Diagnostics() {
             </ul>
           </div>
         </div>
+
+        {R.updates && (
+          <section id="updates" className="mt-10 scroll-mt-20">
+            <h2 className="text-lg font-bold">Reply Loop 2.0: does it catch the client changing an answer?</h2>
+            <p className="mt-1 text-sm text-muted">
+              {R.updates.dataset.threads} reply threads, {R.updates.dataset.goldUpdates} labelled changes and {R.updates.dataset.traps} traps where nothing may be proposed (a plain second answer, an addition, the same
+              value again, a past reference). Recorded live: {R.updates.dataset.recorded} of {R.updates.dataset.threads}. Labels reviewed by a human: {R.updates.dataset.reviewed} of {R.updates.dataset.threads}. A proposal never
+              changes the brief until you apply it, so a silent overwrite must be 0.
+            </p>
+            <div className="mt-3">
+              <Table
+                head={UPD_HEAD}
+                rows={[
+                  ...(R.updates.dataset.recorded ? [updRow("Full system (recorded)", R.updates.C.all), updRow("Full system, held-out", R.updates.C.heldout)] : []),
+                  updRow("Rules only (all threads)", R.updates.R.all),
+                  updRow("Rules only, held-out", R.updates.R.heldout),
+                  ...Object.entries(R.updates.R.byLang).map(([k, m]) => updRow(`Rules only · ${LANG[k] ?? k}`, m)),
+                ]}
+              />
+            </div>
+            {R.updates.C.all.blocked > 0 && (
+              <p className="mt-2 text-xs text-muted">
+                Blocked on the full system: th-01..th-04 replay Round 2 recordings, made before an update&apos;s new quote was sent for verification. With no verdict recorded, the proposal is shown but
+                cannot be applied. Reported as measured until they are re-recorded.
+              </p>
+            )}
+            {R.updates.errorsC.length + R.updates.errorsR.length > 0 && (
+              <div className="mt-3">
+                <Table head={["Thread", "System", "Kind", "Decision", "Detail"]} rows={[...R.updates.errorsC.map((e) => [e.id, "Full", e.kind.replace(/_/g, " "), e.key, e.detail]), ...R.updates.errorsR.map((e) => [e.id, "Rules", e.kind.replace(/_/g, " "), e.key, e.detail])]} />
+              </div>
+            )}
+          </section>
+        )}
+
+        {R.multilingual && (
+          <section id="multilingual" className="mt-10 scroll-mt-20">
+            <h2 className="text-lg font-bold">Hindi, Marathi and Tamil: precision and recall by language</h2>
+            <p className="mt-1 text-sm text-muted">
+              {R.multilingual.dataset.cases} requests written in Devanagari and Tamil script ({Object.entries(R.multilingual.dataset.byLang).map(([l, n]) => `${n} ${LANG[l] ?? l}`).join(", ")}), {R.multilingual.dataset.claims} labelled claims,{" "}
+              {R.multilingual.dataset.heldout} held out. Recorded live: {R.multilingual.dataset.recorded} of {R.multilingual.dataset.cases}. Labels reviewed by a human: {R.multilingual.dataset.reviewed} of{" "}
+              {R.multilingual.dataset.cases}. The Marathi and Tamil text has not been checked by a native speaker yet, and the rules for these languages were written by the same author, so rules-only
+              numbers here are not a blind test.
+            </p>
+            <div className="mt-3">
+              <Table
+                head={METRIC_HEAD}
+                rows={[
+                  ...(R.multilingual.C ? [metricRow("Full system (recorded)", R.multilingual.C.all), metricRow("Full system, held-out", R.multilingual.C.heldout), ...Object.entries(R.multilingual.C.byLang).map(([k, m]) => metricRow(`Full system · ${LANG[k] ?? k}`, m))] : []),
+                  metricRow("Rules only (all)", R.multilingual.R.all),
+                  metricRow("Rules only, held-out", R.multilingual.R.heldout),
+                  ...Object.entries(R.multilingual.R.byLang).map(([k, m]) => metricRow(`Rules only · ${LANG[k] ?? k}`, m)),
+                ]}
+              />
+            </div>
+            {!R.multilingual.C && <p className="mt-2 text-xs text-muted">No live recordings for this set yet: only rules-only numbers are shown. They are not an estimate of the full system.</p>}
+            {R.multilingual.errorsC.length + R.multilingual.wrongR.length > 0 && (
+              <div className="mt-3">
+                <Table head={["Case", "System", "Kind", "Decision", "Quote"]} rows={[...R.multilingual.errorsC.map((e) => [e.id, "Full", e.kind.replace(/_/g, " "), e.key, `“${e.quote}”`]), ...R.multilingual.wrongR.map((e) => [e.id, "Rules", e.kind.replace(/_/g, " "), e.key, `“${e.quote}”`])]} />
+              </div>
+            )}
+          </section>
+        )}
 
         <h2 className="mt-10 text-lg font-bold">Every error of the full system</h2>
         <p className="mt-1 text-sm text-muted">

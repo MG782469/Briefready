@@ -4,9 +4,11 @@
  * optional recovery (+ same Gate) -> V7 conflicts -> ONE batched verification (always
  * last) -> decision map -> scoring -> questions. The LLM proposes; code decides.
  */
+import { detectLanguage } from "./i18n";
 import { buildGaps, buildQuestions } from "./questions";
 import { decisionMap } from "./coverage";
 import { dedupe, gateAll, resetIds, resolveConflicts, type SeenText } from "./gate";
+import { detectUpdates, finalizeUpdates, markUpdateDecisions } from "./ledger";
 import { EXTRACT_SYSTEM, VERIFY_SYSTEM, extractUser, recoverUser, verifyUser } from "./prompts";
 import { hintsFor, ruleCandidates } from "./rules";
 import { maskPII, neighbourhood, spanOverlap } from "./text";
@@ -254,11 +256,14 @@ export async function analyze(input: AnalyzeInput): Promise<Analysis> {
   // uncovered relevant hints stay Unclear (needs_check), never Missing
   reqs.push(...missingHints.map(unresolvedHint));
 
-  // V7 conflicts
+  // V7 conflicts, then the ledger: which of them did the client explicitly call a change?
   resolveConflicts(reqs);
+  const updates = detectUpdates(reqs, messages);
 
-  // 6. V9 batched semantic verification — always the last provider call
-  const toVerify = reqs.filter((r) => r.status === "confirmed" && r.needsVerify && !r.fastPath);
+  // 6. V9 batched semantic verification — always the last provider call. A newer answer that
+  // proposes an update is verified too (same batch, no extra call), so applying it later stays inside the Gate.
+  const pendingCheck = (r: Requirement) => !!r.pendingUpdate && r.beforeConflict?.status === "confirmed" && r.beforeConflict.needsVerify && !r.fastPath;
+  const toVerify = reqs.filter((r) => (r.status === "confirmed" && r.needsVerify && !r.fastPath) || pendingCheck(r));
   if (toVerify.length === 0) meta.verificationRan = true;
   else {
     s = Date.now();
@@ -285,8 +290,11 @@ export async function analyze(input: AnalyzeInput): Promise<Analysis> {
         r.verified = true;
         r.checks.push({ name: "V9 Semantic verification", result: "pass", detail: `Verifier: supported${v.reason ? ` — ${v.reason}` : ""}.` });
       } else {
-        r.status = "unclear";
-        r.reason = "needs_check";
+        // a pending update keeps its conflict status; it simply cannot be applied
+        if (!pendingCheck(r)) {
+          r.status = "unclear";
+          r.reason = "needs_check";
+        }
         r.checks.push({
           name: "V9 Semantic verification",
           result: ok && v?.verdict === "not_supported" ? "fail" : "uncertain",
@@ -297,9 +305,12 @@ export async function analyze(input: AnalyzeInput): Promise<Analysis> {
     mark("verify", s);
   }
 
+  finalizeUpdates(updates, reqs, meta.verificationRan);
+
   // 7. coverage, scoring, questions
   s = Date.now();
   const { decisions, readiness } = decisionMap(reqs, messages, meta.analysisComplete);
+  markUpdateDecisions(decisions, reqs, updates);
   const questions = buildQuestions(decisions, reqs);
   const gaps = buildGaps(messages);
   mark("score", s);
@@ -323,8 +334,10 @@ export async function analyze(input: AnalyzeInput): Promise<Analysis> {
     readiness,
     questions,
     gaps,
+    updates,
     projectType: meta1?.value ?? (typeGuess ? typeGuess.toLowerCase() : null),
     business: biz?.value ?? null,
+    language: detectLanguage(messages.map((m) => m.originalText)),
     meta,
   };
 }

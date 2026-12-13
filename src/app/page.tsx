@@ -1,15 +1,20 @@
 "use client";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { BriefEditor } from "@/components/BriefEditor";
-import { Copy, FileText, Info, Layers, ListChecks, Message, Plus, Sparkles, X } from "@/components/icons";
+import { Clock, Copy, FileText, Info, Layers, ListChecks, Message, Plus, Sparkles, X } from "@/components/icons";
 import { Landing, type ProviderStatus } from "@/components/Landing";
 import { OriginalPane } from "@/components/OriginalPane";
 import { QuestionsPanel } from "@/components/QuestionsPanel";
 import { Inspector, ReviewPanel } from "@/components/ReviewPanel";
 import { Summary, Working } from "@/components/Summary";
+import { ScopeCheck, ScopePanel } from "@/components/ScopeLock";
+import { ClientUpdates, VersionsPanel } from "@/components/Updates";
 import { Button, Logo, Toaster, toast, useCopy } from "@/components/ui";
 import { briefToMarkdown, composeBrief, type Brief } from "@/lib/engine/composer";
-import { questionsAsText } from "@/lib/engine/questions";
+import { applyUpdates } from "@/lib/engine/ledger";
+import { checkScope, type ScopeState } from "@/lib/engine/scope";
+import { mergeBrief, onAnalysis, recordApplied, refreshCurrent, type BriefVersion } from "@/lib/engine/versions";
+import { inLang, questionsAsText } from "@/lib/engine/questions";
 import { vagueHits } from "@/lib/engine/rules";
 import { SAMPLES } from "@/lib/engine/samples";
 import type { Analysis, Message as Msg } from "@/lib/engine/types";
@@ -17,13 +22,31 @@ import { historyEnabled, saveReview, type SavedReview } from "@/lib/history";
 import { Lifecycle } from "@/lib/lifecycle";
 import { EMPTY_PROGRESS, type Progress } from "@/components/Summary";
 
-const STORE = "briefready.session.v1";
-type Tab = "review" | "brief" | "questions";
+const STORE = "briefready.session.v2";
+type Tab = "review" | "brief" | "questions" | "versions";
+
+/** Reviews saved before Round 3 have no `updates`. */
+const normalize = (a: Analysis): Analysis => ({ ...a, updates: a.updates ?? [] });
+
+/** A refusal from our own API, with its HTTP status (4xx = fix the input, 5xx / 429 = fall back). */
+class HttpError extends Error {
+  constructor(
+    readonly status: number,
+    message: string,
+  ) {
+    super(message);
+  }
+}
 
 export default function Home() {
   const [text, setText] = useState("");
   const [messages, setMessages] = useState<string[]>([]);
-  const [analysis, setAnalysis] = useState<Analysis | null>(null);
+  /** the server's review, before any update the freelancer applied */
+  const [raw, setRaw] = useState<Analysis | null>(null);
+  const [applied, setApplied] = useState<string[]>([]);
+  const [versions, setVersions] = useState<BriefVersion[]>([]);
+  const [scope, setScope] = useState<ScopeState>({});
+  const analysis = useMemo(() => (raw ? applyUpdates(raw, applied) : null), [raw, applied]);
   const [brief, setBrief] = useState<Brief | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -38,6 +61,12 @@ export default function Home() {
   const ctrl = useRef<AbortController | null>(null);
   const briefRef = useRef<Brief | null>(null);
   briefRef.current = brief;
+  const appliedRef = useRef<string[]>([]);
+  appliedRef.current = applied;
+  const versionsRef = useRef<BriefVersion[]>([]);
+  versionsRef.current = versions;
+  const scopeRef = useRef<ScopeState>({});
+  scopeRef.current = scope;
   const [progress, setProgress] = useState<Progress>(EMPTY_PROGRESS);
   const [historyOn, setHistoryOn] = useState(false);
   const [historyTick, setHistoryTick] = useState(0);
@@ -52,7 +81,10 @@ export default function Home() {
       const s = JSON.parse(sessionStorage.getItem(STORE) ?? "null");
       if (s?.analysis && s?.brief) {
         setMessages(s.messages);
-        setAnalysis(s.analysis);
+        setRaw(normalize(s.analysis));
+        setApplied(s.applied ?? []);
+        setVersions(s.versions ?? []);
+        setScope(s.scope ?? {});
         setBrief(s.brief);
         setSampleReply(s.sampleReply);
       }
@@ -62,8 +94,19 @@ export default function Home() {
   }, []);
 
   useEffect(() => {
-    if (analysis && brief) sessionStorage.setItem(STORE, JSON.stringify({ messages, analysis, brief, sampleReply }));
-  }, [analysis, brief, messages, sampleReply]);
+    if (raw && brief) {
+      try {
+        sessionStorage.setItem(STORE, JSON.stringify({ messages, analysis: raw, brief, sampleReply, applied, versions, scope }));
+      } catch {
+        /* storage full or blocked: the session simply is not restored on refresh */
+      }
+    }
+  }, [raw, brief, messages, sampleReply, applied, versions, scope]);
+
+  // the current version follows the live brief (edits, applied updates); older versions stay frozen
+  useEffect(() => {
+    if (brief && analysis) setVersions((v) => refreshCurrent(v, brief, analysis.readiness));
+  }, [brief, analysis]);
 
   async function run(msgs: string[]) {
     ctrl.current?.abort();
@@ -77,7 +120,13 @@ export default function Home() {
     setMobile("original");
     setProgress(EMPTY_PROGRESS);
     window.scrollTo({ top: 0 });
-    const timer = setTimeout(() => ac.abort(), 30000);
+    let timedOut = false;
+    const timer = setTimeout(() => {
+      timedOut = true;
+      ac.abort();
+    }, 30000);
+    let a: Analysis | null = null;
+    let fallback: string | null = null;
     try {
       const res = await fetch("/api/analyze", {
         method: "POST",
@@ -85,10 +134,9 @@ export default function Home() {
         body: JSON.stringify({ messages: msgs, mode: rulesOnly ? "rules" : "ai", analysisId: id }),
         signal: ac.signal,
       });
-      let a: Analysis | null = null;
       if (!res.ok || !res.body || !(res.headers.get("content-type") ?? "").includes("ndjson")) {
-        const json = await res.json();
-        if (!res.ok) throw new Error(json.error ?? "Something went wrong.");
+        const json = await res.json().catch(() => ({}));
+        if (!res.ok) throw new HttpError(res.status, json.error ?? "Something went wrong.");
         a = json as Analysis;
       } else {
         // progressive rendering: stage timings and gated items arrive before the result
@@ -114,28 +162,64 @@ export default function Home() {
         }
         if (!a) throw new Error("The connection closed before the review finished. Try again.");
       }
+    } catch (e) {
+      if (!guard.current.isActive(id)) return;
+      const status = e instanceof HttpError ? e.status : 0;
+      // your own cancel, or input the server refused (empty, too long): say so and stop
+      if ((ac.signal.aborted && !timedOut) || (status >= 400 && status < 500 && status !== 429)) {
+        guard.current.cancel();
+        setError(ac.signal.aborted ? "Cancelled. Try again, or switch on rules-only mode." : e instanceof Error ? e.message : "Something went wrong.");
+        setMessages(raw ? prevMessages : []);
+        clearTimeout(timer);
+        if (guard.current.owns(id)) setLoading(false);
+        return;
+      }
+      // the server could not be reached, failed or was too slow: the rules run in this browser instead,
+      // so a result still appears (labelled rules-only; nothing is sent anywhere)
+      fallback = timedOut ? "The server took too long" : status === 429 ? "Too many reviews right now" : status ? "The server had a problem" : "No connection to the server";
+      guard.current.extend(id, 10000);
+      try {
+        const { analyze } = await import("@/lib/engine/pipeline");
+        a = await analyze({ messages: msgs.map((text) => ({ text })), provider: null, mode: "rules" });
+      } catch {
+        guard.current.cancel();
+        setError(`${fallback}. Try again in a moment.`);
+        setMessages(raw ? prevMessages : []);
+        clearTimeout(timer);
+        if (guard.current.owns(id)) setLoading(false);
+        return;
+      }
+    }
+    try {
+      if (!a) return;
       // lifecycle guard: only the active, unexpired analysis of the current revision may land
       const verdict = guard.current.settle(id, msgs.length);
       if (verdict !== "accept") {
         if (verdict === "expired") {
           setError("The review took too long and was discarded. Try again, or switch on rules-only mode.");
-          setMessages(analysis ? prevMessages : []);
+          setMessages(raw ? prevMessages : []);
         }
         return;
       }
-      const fresh = composeBrief(a);
-      const prev = briefRef.current;
-      const mine = prev ? prev.items.filter((i) => i.provenance === "user_added" || i.provenance === "user_attested") : [];
-      const merged: Brief = prev ? { ...fresh, items: [...fresh.items, ...mine], notes: prev.notes, questions: [...fresh.questions, ...prev.questions.filter((q) => q.added)] } : fresh;
+      // the freelancer's applied updates and edits carry over; a new client message adds a brief version
+      const view = applyUpdates(a, appliedRef.current);
+      const merged = mergeBrief(composeBrief(view), briefRef.current);
+      const nextVersions = onAnalysis(versionsRef.current, msgs, merged, view.readiness);
       setBrief(merged);
-      setAnalysis(a);
+      setRaw(a);
+      setVersions(nextVersions);
       setMobile("panel");
-      if (historyOn) void saveReview({ messages: msgs, analysis: a, brief: merged }).then(() => setHistoryTick((t) => t + 1));
-    } catch (e) {
-      if (!guard.current.isActive(id)) return;
-      guard.current.cancel();
-      setError(ac.signal.aborted ? "Cancelled or timed out. Try again, or switch on rules-only mode." : e instanceof Error ? e.message : "Network error.");
-      setMessages(analysis ? prevMessages : []);
+      const locked = scopeRef.current.locked;
+      const outOfScope = locked && msgs.length > locked.atMessages ? checkScope(locked, view).filter((f) => f.label === "out_of_scope").length : 0;
+      if (a.updates.some((u) => u.applicable && !appliedRef.current.includes(u.id))) {
+        setTab("review");
+        toast("The client changed an answer: review the update");
+      } else if (outOfScope) {
+        setTab("review");
+        toast(`${outOfScope} change request${outOfScope > 1 ? "s" : ""} outside the locked scope`);
+      }
+      if (historyOn) void saveReview({ messages: msgs, analysis: a, brief: merged, applied: appliedRef.current, versions: nextVersions, scope: scopeRef.current }).then(() => setHistoryTick((t) => t + 1));
+      if (fallback) toast(`${fallback}: showing a rules-only result worked out in your browser. Try again later for the full check.`);
     } finally {
       clearTimeout(timer);
       if (guard.current.owns(id)) setLoading(false);
@@ -146,15 +230,32 @@ export default function Home() {
     ctrl.current?.abort();
     guard.current.cancel();
     setLoading(false);
-    if (!analysis) setMessages([]);
-    else setMessages(analysis.messages.map((m) => m.originalText));
+    if (!raw) setMessages([]);
+    else setMessages(raw.messages.map((m) => m.originalText));
+  }
+
+  /** One click: the client's newer answer replaces the older one (only if it passed the Gate). */
+  function setUpdate(id: string, undo: boolean) {
+    if (!raw || !brief) return;
+    const u = raw.updates.find((x) => x.id === id);
+    if (!u || (!undo && !u.applicable)) return;
+    const next = undo ? applied.filter((x) => x !== id) : [...new Set([...applied, id])];
+    const view = applyUpdates(raw, next);
+    const merged = mergeBrief(composeBrief(view), brief);
+    setApplied(next);
+    setBrief(merged);
+    setVersions((v) => recordApplied(refreshCurrent(v, merged, view.readiness), { id, text: `${u.from.text} → ${u.to.text}` }, undo));
+    toast(undo ? "Update undone" : "Update applied: brief and questions refreshed");
   }
 
   function openSaved(e: SavedReview) {
     ctrl.current?.abort();
     guard.current.reset();
     setMessages(e.messages);
-    setAnalysis(e.analysis);
+    setRaw(normalize(e.analysis));
+    setApplied(e.applied ?? []);
+    setVersions(e.versions ?? onAnalysis([], e.messages, e.brief, e.analysis.readiness));
+    setScope(e.scope ?? {});
     setBrief(e.brief);
     setSampleReply(undefined);
     setTab("review");
@@ -167,7 +268,10 @@ export default function Home() {
     ctrl.current?.abort();
     guard.current.reset();
     setLoading(false);
-    setAnalysis(null);
+    setRaw(null);
+    setApplied([]);
+    setVersions([]);
+    setScope({});
     setBrief(null);
     setMessages([]);
     setError(null);
@@ -180,6 +284,7 @@ export default function Home() {
   const msgObjs: Msg[] = useMemo(() => messages.map((t, i) => ({ id: `m${i + 1}`, role: "client", version: i + 1, originalText: t })), [messages]);
   const provisional = useMemo(() => (loading ? msgObjs.flatMap((m) => vagueHits(m).map((h) => h.span)) : []), [loading, msgObjs]);
   const inspected = analysis?.requirements.find((r) => r.id === inspect);
+  const scopeFindings = useMemo(() => (scope.locked && analysis ? checkScope(scope.locked, analysis) : []), [scope.locked, analysis]);
 
   // ------------------------------------------------------------------ input screen
   if (messages.length === 0) {
@@ -321,6 +426,7 @@ export default function Home() {
                         ["review", "Review", openCount, Layers],
                         ["brief", "Brief", brief.items.length, FileText],
                         ["questions", "Questions", brief.questions.length, ListChecks],
+                        ["versions", "Versions", versions.length, Clock],
                       ] as const
                     ).map(([k, label, n, Icon]) => (
                       <button
@@ -328,19 +434,33 @@ export default function Home() {
                         role="tab"
                         aria-selected={tab === k}
                         onClick={() => setTab(k as Tab)}
-                        className={`flex flex-1 items-center justify-center gap-1.5 rounded-lg px-2 py-2 text-sm font-semibold transition sm:px-3 ${tab === k ? "bg-ink text-white shadow-card" : "text-ink-2 hover:bg-slate-50"}`}
+                        className={`flex min-w-0 flex-1 flex-col items-center justify-center gap-0.5 rounded-lg px-1 py-1.5 text-[12.5px] font-semibold leading-tight transition sm:flex-row sm:gap-1.5 sm:px-3 sm:py-2 sm:text-sm ${tab === k ? "bg-ink text-white shadow-card" : "text-ink-2 hover:bg-slate-50"}`}
                       >
                         <Icon size={15} className="hidden sm:block" />
                         {label}
-                        <span className={`rounded-full px-1.5 text-[11px] tabular-nums ${tab === k ? "bg-white/15" : "bg-slate-100 text-muted"}`}>{n}</span>
+                        <span className={`rounded-full px-1.5 text-[10.5px] tabular-nums sm:text-[11px] ${tab === k ? "bg-white/15" : "bg-slate-100 text-muted"}`}>{n}</span>
                       </button>
                     ))}
                   </div>
                 </div>
                 <div key={tab} className="fade-in">
-                  {tab === "review" && <ReviewPanel a={analysis} hovered={hovered} onHover={setHovered} onInspect={setInspect} />}
-                  {tab === "brief" && <BriefEditor brief={brief} setBrief={setBrief} messages={analysis.messages} />}
-                  {tab === "questions" && <QuestionsPanel brief={brief} setBrief={setBrief} ranked={analysis.questions} />}
+                  {tab === "review" && (
+                    <div className="flex flex-col gap-4">
+                      {scope.locked && <ScopeCheck locked={scope.locked} findings={scopeFindings} />}
+                      <ClientUpdates updates={analysis.updates} onApply={(id) => setUpdate(id, false)} onUndo={(id) => setUpdate(id, true)} />
+                      <ReviewPanel a={analysis} hovered={hovered} onHover={setHovered} onInspect={setInspect} />
+                    </div>
+                  )}
+                  {tab === "brief" && (
+                    <div className="flex flex-col gap-4">
+                      <ScopePanel brief={brief} ver={Math.max(1, versions.length)} messagesCount={messages.length} scope={scope} setScope={setScope} />
+                      <BriefEditor brief={brief} setBrief={setBrief} messages={analysis.messages} />
+                    </div>
+                  )}
+                  {tab === "questions" && (
+                    <QuestionsPanel brief={brief} setBrief={setBrief} ranked={analysis.questions} clientLang={analysis.language} pendingUpdates={analysis.updates.filter((u) => u.applicable && !u.applied).length} onReviewUpdates={() => setTab("review")} />
+                  )}
+                  {tab === "versions" && <VersionsPanel versions={versions} />}
                 </div>
                 {meta && (
                   <p className="mt-8 flex flex-wrap gap-x-3 gap-y-1 font-mono text-[11px] text-muted">
@@ -369,11 +489,12 @@ export default function Home() {
 /** Mobile only (plan 12): the two things a freelancer copies, always one tap away. */
 function MobileCopyBar({ brief, messages }: { brief: Brief; messages: Msg[] }) {
   const copy = useCopy();
-  const qs = brief.questions.filter((q) => q.text.trim());
+  const lang = brief.lang ?? "en";
+  const qs = brief.questions.filter((q) => inLang(q, lang).text.trim());
   return (
     <div className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-white/95 px-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-2.5 backdrop-blur lg:hidden" data-testid="mobile-copy-bar">
       <div className="mx-auto flex max-w-xl gap-2">
-        <Button variant="primary" className="flex-1" disabled={!qs.length} onClick={async () => (await copy(questionsAsText(qs, "whatsapp"))) && toast("Questions copied for WhatsApp")}>
+        <Button variant="primary" className="flex-1" disabled={!qs.length} onClick={async () => (await copy(questionsAsText(qs, "whatsapp", lang))) && toast("Questions copied for WhatsApp")}>
           <Copy size={15} /> Copy questions
         </Button>
         <Button className="flex-1" onClick={async () => (await copy(briefToMarkdown(brief, messages))) && toast("Brief copied as Markdown")}>

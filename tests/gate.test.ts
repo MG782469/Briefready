@@ -171,12 +171,15 @@ describe("pipeline with a scripted provider", () => {
     },
   };
 
-  it("still reports a changed page count as a conflict, not a silent overwrite", async () => {
+  it("never overwrites silently: a changed page count stays open as a proposed update", async () => {
     const a = await analyze({ messages: [{ text: "I need a website with 5 pages." }, { text: "Actually make it 3 pages." }], provider: scripted, mode: "ai" });
     const counts = a.requirements.filter((r) => r.decisionKey === "pages.count");
     expect(counts).toHaveLength(2);
-    expect(counts.every((c) => c.conflicted)).toBe(true);
-    expect(a.decisions.find((d) => d.key === "pages.list")!.reason).toBe("conflict");
+    expect(counts.every((c) => c.conflicted && c.status === "unclear")).toBe(true);
+    // the client said "Actually": proposed, not applied
+    expect(a.decisions.find((d) => d.key === "pages.list")!.reason).toBe("update");
+    expect(a.updates).toHaveLength(1);
+    expect(a.updates[0].applied).toBeFalsy();
   });
 });
 
