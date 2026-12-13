@@ -316,6 +316,9 @@ describe("the client closes the page list in a reply", () => {
     const d = await pages(texts);
     expect(d.settled).toBe(true);
     expect(d.status).toBe("confirmed");
+    // the receipt is the client's own closing sentence, quoted exactly from the reply
+    expect(d.closedBy?.messageId).toBe("m2");
+    expect(texts[1]).toContain(d.closedBy!.text);
   });
   it.each([
     [["We need Home, Menu and Contact pages."]],
@@ -326,6 +329,7 @@ describe("the client closes the page list in a reply", () => {
   ])("keeps asking when the reply does not close it: %j", async (texts) => {
     const d = await pages(texts);
     expect(d.settled).toBe(false);
+    expect(d.closedBy).toBeUndefined();
     expect(d.note).toMatch(/full list/);
   });
 });

@@ -132,7 +132,7 @@ function DecisionCard({ d, reqs, hovered, onHover, onInspect, i, attest }: { d: 
   const term = recs.find((r) => r.vagueTerm)?.vagueTerm;
   const m = STATUS_META[d.status];
   const reason =
-    d.status === "missing" ? "Not mentioned by the client." : d.status === "not_analysed" ? "Not analysed (AI unavailable). Ask to be safe." : d.settled ? "Settled in the client's own words." : reasonText(d.reason, term, d.note);
+    d.status === "missing" ? "Not mentioned by the client." : d.status === "not_analysed" ? "Not analysed (AI unavailable). Ask to be safe." : d.settled ? (d.closedBy ? `Settled in the client's own words: “${d.closedBy.text}” (${d.closedBy.messageId})` : "Settled in the client's own words.") : reasonText(d.reason, term, d.note);
   return (
     <article className="card fade-in relative overflow-hidden" style={{ animationDelay: `${Math.min(i, 10) * 35}ms` }}>
       <span className={`absolute inset-y-0 left-0 w-1 ${m.rail}`} aria-hidden />

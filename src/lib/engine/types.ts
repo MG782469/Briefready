@@ -159,6 +159,8 @@ export interface DecisionView {
   mentioned: boolean;
   records: string[]; // requirement ids
   note?: string;
+  /** The client's own sentence that closed a list ("Yes, that's the full list"): the receipt for settling it. */
+  closedBy?: { messageId: string; text: string };
 }
 
 export interface Readiness {

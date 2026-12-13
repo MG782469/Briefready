@@ -74,6 +74,7 @@ function decide(def: DecisionDef, reqs: Requirement[], msgs: Message[], complete
   const elig = current.filter(eligible);
   let settled = false;
   let note: string | undefined;
+  let closedBy: DecisionView["closedBy"];
   let partial = false;
 
   if (def.key === "pages.list") {
@@ -82,9 +83,13 @@ function decide(def: DecisionDef, reqs: Requirement[], msgs: Message[], complete
     const count = countRec ? valueToNumber(countRec.value) : null;
     const names = new Set(members.map((m) => (m.value ?? "").toLowerCase()));
     const shown = [...new Set(members.map((m) => (m.value ?? "").replace(/^./, (c) => c.toUpperCase())))];
+    const closedReply = names.size > 0 && count === null ? listClosedBy(members, msgs) : null;
     if (count !== null && names.size === count) settled = true;
     else if (names.size > 0 && count === null && members.some((m) => completenessCue(m, msgs))) settled = true;
-    else if (names.size > 0 && count === null && listClosedBy(members, msgs)) settled = true;
+    else if (closedReply) {
+      settled = true;
+      closedBy = closedReply;
+    }
     else if (count !== null && names.size > count) note = `Client named ${names.size} pages but said ${count}.`;
     else if (count !== null && names.size === 0) note = `${count} pages stated, but which ones is open.`;
     else if (names.size > 0) note = `Named so far: ${shown.join(", ")}. Is that the full list?`;
@@ -146,6 +151,7 @@ function decide(def: DecisionDef, reqs: Requirement[], msgs: Message[], complete
     mentioned: mentioned || settled,
     records: records.map((r) => r.id),
     note,
+    ...(closedBy ? { closedBy } : {}),
   };
 }
 
