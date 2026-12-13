@@ -1,0 +1,40 @@
+{
+ "id": "ta-03",
+ "recordedAt": "2026-12-13T21:26:06.164Z",
+ "provider": "gemini",
+ "calls": [
+  {
+   "purpose": "extract",
+   "ok": true,
+   "ms": 1884,
+   "model": "gemini-3.1-flash-lite",
+   "tokensIn": 856,
+   "tokensOut": 691,
+   "user": "HINTS (found by rules; make sure each is represented if it is a requirement, exclusion or past context):\n- money in m1: \"30,000 ரூபாய்\"\n- page in m1: \"முகப்பு\"\n- page in m1: \"தொடர்பு\"\n- page in m1: \"சேவைகள்\"\n- transaction in m1: \"பேமெண்ட்\"\n\n<message id=\"m1\">\nஆன்லைன் பேமெண்ட் வேண்டாம். முகப்பு, சேவைகள், தொடர்பு பக்கங்கள் மட்டும் போதும். பழைய வெப்சைட்டுக்கு 30,000 ரூபாய் செலவானது.\n</message>",
+   "response": "{\n  \"requirements\": [\n    {\n      \"decisionKey\": \"transactions\",\n      \"subject\": \"online payment\",\n      \"value\": \"payment\",\n      \"unit\": null,\n      \"owner\": null,\n      \"modality\": \"required\",\n      \"polarity\": \"exclude\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"ஆன்லைன் பேமெண்ட் வேண்டாம்\"\n        }\n      ]\n    },\n    {\n      \"decisionKey\": \"pages.list\",\n      \"subject\": \"page\",\n      \"value\": \"முகப்பு\",\n      \"unit\": null,\n      \"owner\": null,\n      \"modality\": \"required\",\n      \"polarity\": \"include\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"முகப்பு\"\n        }\n      ]\n    },\n    {\n      \"decisionKey\": \"pages.list\",\n      \"subject\": \"page\",\n      \"value\": \"சேவைகள்\",\n      \"unit\": null,\n      \"owner\": null,\n      \"modality\": \"required\",\n      \"polarity\": \"include\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"சேவைகள்\"\n        }\n      ]\n    },\n    {\n      \"decisionKey\": \"pages.list\",\n      \"subject\": \"page\",\n      \"value\": \"தொடர்பு\",\n      \"unit\": null,\n      \"owner\": null,\n      \"modality\": \"required\",\n      \"polarity\": \"include\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"தொடர்பு\"\n        }\n      ]\n    },\n    {\n      \"decisionKey\": \"budget\",\n      \"subject\": \"previous website cost\",\n      \"value\": \"30,000 ரூபாய்\",\n      \"unit\": null,\n      \"owner\": null,\n      \"modality\": \"required\",\n      \"polarity\": \"include\",\n      \"context\": \"past\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"பழைய வெப்சைட்டுக்கு 30,000 ரூபாய் செலவானது\"\n        }\n      ]\n    }\n  ]\n}"
+  },
+  {
+   "purpose": "verify",
+   "ok": true,
+   "ms": 1089,
+   "model": "gemini-3.1-flash-lite",
+   "tokensIn": 435,
+   "tokensOut": 337,
+   "user": "ID: r1\nCLAIM: The client requires: No online payments (this is an EXCLUSION: the client does NOT want it). This is about the current project.\nQUOTE: \"ஆன்லைன் பேமெண்ட் வேண்டாம்\"\n<context>ஆன்லைன் பேமெண்ட் வேண்டாம். முகப்பு, சேவைகள், தொடர்பு பக்கங்கள் மட்டும் போதும்.</context>\n\nID: r2\nCLAIM: The client requires: Home page. This is about the current project.\nQUOTE: \"முகப்பு\"\n<context>ஆன்லைன் பேமெண்ட் வேண்டாம். முகப்பு, சேவைகள், தொடர்பு பக்கங்கள் மட்டும் போதும். பழைய வெப்சைட்டுக்கு 30,000 ரூபாய் செலவானது.</context>\n\nID: r3\nCLAIM: The client requires: Services page. This is about the current project.\nQUOTE: \"சேவைகள்\"\n<context>ஆன்லைன் பேமெண்ட் வேண்டாம். முகப்பு, சேவைகள், தொடர்பு பக்கங்கள் மட்டும் போதும். பழைய வெப்சைட்டுக்கு 30,000 ரூபாய் செலவானது.</context>\n\nID: r4\nCLAIM: The client requires: Contact page. This is about the current project.\nQUOTE: \"தொடர்பு\"\n<context>ஆன்லைன் பேமெண்ட் வேண்டாம். முகப்பு, சேவைகள், தொடர்பு பக்கங்கள் மட்டும் போதும். பழைய வெப்சைட்டுக்கு 30,000 ரூபாய் செலவானது.</context>",
+   "response": "{\n  \"results\": [\n    {\n      \"id\": \"r1\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The text explicitly states 'ஆன்லைன் பேமெண்ட் வேண்டாம்' (Online payment is not needed), which confirms the exclusion.\"\n    },\n    {\n      \"id\": \"r2\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The text lists 'முகப்பு' (Home page) as one of the required pages for the current project.\"\n    },\n    {\n      \"id\": \"r3\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The text lists 'சேவைகள்' (Services page) as one of the required pages for the current project.\"\n    },\n    {\n      \"id\": \"r4\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The text lists 'தொடர்பு' (Contact page) as one of the required pages for the current project.\"\n    }\n  ]\n}"
+  }
+ ],
+ "live": {
+  "mode": "ai",
+  "complete": true,
+  "totalMs": 3000,
+  "calls": 2,
+  "rejections": []
+ },
+ "attempts": [
+  {
+   "at": "2026-12-13T21:26:06.164Z",
+   "complete": true
+  }
+ ]
+}
