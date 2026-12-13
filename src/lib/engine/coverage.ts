@@ -3,10 +3,10 @@
  * Record support and decision settlement are independent: a Confirmed preference
  * leaves its decision open. Only client records count; user edits never do.
  */
-import { COMPLETE_LIST, has } from "./lexicon";
+import { COMPLETE_LIST, LIST_CLOSED, LIST_DONE, PAGE_WORD, has } from "./lexicon";
 import { valueToNumber } from "./normalize";
 import { ALL_DECISIONS, BASE_DECISIONS, CRITICAL_GROUPS, MODULE_DECISIONS, MODULE_LABEL, type DecisionDef, type ModuleKey, decisionOf } from "./schema";
-import { sentenceAround } from "./text";
+import { sentenceAround, sentences } from "./text";
 import type { DecisionView, Message, Readiness, Reason, Requirement } from "./types";
 
 const isCurrent = (r: Requirement) => r.active && r.provenance === "client" && (r.context === "current" || r.context === "example" || r.context === "unknown");
@@ -49,6 +49,24 @@ function completenessCue(r: Requirement, msgs: Message[]): boolean {
   });
 }
 
+/**
+ * Reply Loop: the client answers "Is that the full list?" in a later message ("Yes, that's the full list",
+ * "bas yahi pages", "बस इतने ही पेज"). The quote is the client's own words, so the page list is settled.
+ * Only at or after the message that named the last page, never in a question or a "not the full list".
+ */
+export function listClosedBy(members: Requirement[], msgs: Message[]): { messageId: string; text: string } | null {
+  const last = Math.max(...members.map((m) => msgs.findIndex((x) => x.id === m.evidence[0]?.messageId)));
+  if (last < 0) return null;
+  for (const m of msgs.slice(last)) {
+    for (const s of sentences(m.originalText)) {
+      const t = s.text.trim();
+      if (!t || /[?？]\s*$/.test(t) || /\b(not|isn'?t|nahi hai)\s+(the\s+)?(full|complete)\b/i.test(t)) continue;
+      if (has(LIST_CLOSED, t) || (has(LIST_DONE, t) && has(PAGE_WORD, t))) return { messageId: m.id, text: t };
+    }
+  }
+  return null;
+}
+
 function decide(def: DecisionDef, reqs: Requirement[], msgs: Message[], complete: boolean): DecisionView {
   const records = reqs.filter((r) => decisionOf(r.decisionKey) === def.key && r.provenance === "client");
   const current = records.filter(isCurrent);
@@ -66,6 +84,7 @@ function decide(def: DecisionDef, reqs: Requirement[], msgs: Message[], complete
     const shown = [...new Set(members.map((m) => (m.value ?? "").replace(/^./, (c) => c.toUpperCase())))];
     if (count !== null && names.size === count) settled = true;
     else if (names.size > 0 && count === null && members.some((m) => completenessCue(m, msgs))) settled = true;
+    else if (names.size > 0 && count === null && listClosedBy(members, msgs)) settled = true;
     else if (count !== null && names.size > count) note = `Client named ${names.size} pages but said ${count}.`;
     else if (count !== null && names.size === 0) note = `${count} pages stated, but which ones is open.`;
     else if (names.size > 0) note = `Named so far: ${shown.join(", ")}. Is that the full list?`;
