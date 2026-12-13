@@ -1,0 +1,50 @@
+{
+ "id": "th-05",
+ "recordedAt": "2026-12-13T21:18:30.197Z",
+ "provider": "gemini",
+ "calls": [
+  {
+   "purpose": "extract",
+   "ok": true,
+   "ms": 2699,
+   "model": "gemini-3.1-flash-lite",
+   "tokensIn": 881,
+   "tokensOut": 778,
+   "user": "HINTS (found by rules; make sure each is represented if it is a requirement, exclusion or past context):\n- money in m1: \"Rs 30,000\"\n- page in m1: \"Home\"\n- page in m1: \"About\"\n- page in m1: \"Services\"\n- page in m1: \"Contact\"\n- page in m2: \"Services\"\n- page in m2: \"Portfolio\"\n\n<message id=\"m1\">\nWe need Home, About, Services and Contact pages. Budget is Rs 30,000.\n</message>\n<message id=\"m2\">\nSmall change: instead of Services, make it a Portfolio page.\n</message>",
+   "response": "{\n  \"requirements\": [\n    {\n      \"decisionKey\": \"pages.list\",\n      \"subject\": \"page\",\n      \"value\": \"Home\",\n      \"unit\": null,\n      \"owner\": null,\n      \"modality\": \"required\",\n      \"polarity\": \"include\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"Home\"\n        }\n      ]\n    },\n    {\n      \"decisionKey\": \"pages.list\",\n      \"subject\": \"page\",\n      \"value\": \"About\",\n      \"unit\": null,\n      \"owner\": null,\n      \"modality\": \"required\",\n      \"polarity\": \"include\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"About\"\n        }\n      ]\n    },\n    {\n      \"decisionKey\": \"pages.list\",\n      \"subject\": \"page\",\n      \"value\": \"Contact\",\n      \"unit\": null,\n      \"owner\": null,\n      \"modality\": \"required\",\n      \"polarity\": \"include\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"Contact\"\n        }\n      ]\n    },\n    {\n      \"decisionKey\": \"budget\",\n      \"subject\": \"budget\",\n      \"value\": \"Rs 30,000\",\n      \"unit\": null,\n      \"owner\": null,\n      \"modality\": \"required\",\n      \"polarity\": \"include\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"Budget is Rs 30,000\"\n        }\n      ]\n    },\n    {\n      \"decisionKey\": \"pages.list\",\n      \"subject\": \"page\",\n      \"value\": \"Services\",\n      \"unit\": null,\n      \"owner\": null,\n      \"modality\": \"required\",\n      \"polarity\": \"exclude\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m2\",\n          \"quote\": \"instead of Services\"\n        }\n      ]\n    },\n    {\n      \"decisionKey\": \"pages.list\",\n      \"subject\": \"page\",\n      \"value\": \"Portfolio\",\n      \"unit\": null,\n      \"owner\": null,\n      \"modality\": \"required\",\n      \"polarity\": \"include\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m2\",\n          \"quote\": \"make it a Portfolio page\"\n        }\n      ]\n    }\n  ]\n}"
+  },
+  {
+   "purpose": "recover",
+   "ok": true,
+   "ms": 2034,
+   "model": "gemini-3.1-flash-lite",
+   "tokensIn": 837,
+   "tokensOut": 791,
+   "user": "Your previous extraction did not cover these snippets. Extract records ONLY for what these snippets state (or mark them past/example/exclusion as appropriate). If a snippet states no requirement, return nothing for it.\nSNIPPETS:\n- page in m1: \"Services\"\n\n<message id=\"m1\">\nWe need Home, About, Services and Contact pages. Budget is Rs 30,000.\n</message>\n<message id=\"m2\">\nSmall change: instead of Services, make it a Portfolio page.\n</message>",
+   "response": "{\n  \"requirements\": [\n    {\n      \"decisionKey\": \"pages.list\",\n      \"subject\": \"Home\",\n      \"value\": \"Home\",\n      \"unit\": null,\n      \"owner\": null,\n      \"modality\": \"required\",\n      \"polarity\": \"include\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"Home\"\n        }\n      ]\n    },\n    {\n      \"decisionKey\": \"pages.list\",\n      \"subject\": \"About\",\n      \"value\": \"About\",\n      \"unit\": null,\n      \"owner\": null,\n      \"modality\": \"required\",\n      \"polarity\": \"include\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"About\"\n        }\n      ]\n    },\n    {\n      \"decisionKey\": \"pages.list\",\n      \"subject\": \"Contact\",\n      \"value\": \"Contact\",\n      \"unit\": null,\n      \"owner\": null,\n      \"modality\": \"required\",\n      \"polarity\": \"include\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"Contact\"\n        }\n      ]\n    },\n    {\n      \"decisionKey\": \"budget\",\n      \"subject\": \"budget\",\n      \"value\": \"Rs 30,000\",\n      \"unit\": null,\n      \"owner\": null,\n      \"modality\": \"required\",\n      \"polarity\": \"include\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"Budget is Rs 30,000\"\n        }\n      ]\n    },\n    {\n      \"decisionKey\": \"pages.list\",\n      \"subject\": \"Services\",\n      \"value\": \"Services\",\n      \"unit\": null,\n      \"owner\": null,\n      \"modality\": \"required\",\n      \"polarity\": \"exclude\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m2\",\n          \"quote\": \"instead of Services\"\n        }\n      ]\n    },\n    {\n      \"decisionKey\": \"pages.list\",\n      \"subject\": \"Portfolio\",\n      \"value\": \"Portfolio\",\n      \"unit\": null,\n      \"owner\": null,\n      \"modality\": \"required\",\n      \"polarity\": \"include\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m2\",\n          \"quote\": \"make it a Portfolio page\"\n        }\n      ]\n    }\n  ]\n}"
+  },
+  {
+   "purpose": "verify",
+   "ok": true,
+   "ms": 1035,
+   "model": "gemini-3.1-flash-lite",
+   "tokensIn": 280,
+   "tokensOut": 236,
+   "user": "ID: r4\nCLAIM: The client requires: Budget: ₹30,000. This is about the current project.\nQUOTE: \"Budget is Rs 30,000\"\n<context>We need Home, About, Services and Contact pages. Budget is Rs 30,000.</context>\n\nID: r5\nCLAIM: The client requires: No services page (this is an EXCLUSION: the client does NOT want it). This is about the current project.\nQUOTE: \"instead of Services\"\n<context>Small change: instead of Services, make it a Portfolio page.</context>",
+   "response": "{\n  \"results\": [\n    {\n      \"id\": \"r4\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The text explicitly states the budget for the current project is Rs 30,000.\"\n    },\n    {\n      \"id\": \"r5\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The text explicitly requests a change to replace the Services page with a Portfolio page, effectively excluding the Services page.\"\n    }\n  ]\n}"
+  }
+ ],
+ "live": {
+  "mode": "ai",
+  "complete": true,
+  "totalMs": 5777,
+  "calls": 3,
+  "rejections": []
+ },
+ "attempts": [
+  {
+   "at": "2026-12-13T21:18:30.197Z",
+   "complete": true
+  }
+ ]
+}
