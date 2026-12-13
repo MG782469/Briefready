@@ -1,0 +1,40 @@
+{
+ "id": "th-13",
+ "recordedAt": "2026-12-13T21:20:10.271Z",
+ "provider": "gemini",
+ "calls": [
+  {
+   "purpose": "extract",
+   "ok": true,
+   "ms": 3629,
+   "model": "gemini-3.1-flash-lite",
+   "tokensIn": 844,
+   "tokensOut": 436,
+   "user": "HINTS (found by rules; make sure each is represented if it is a requirement, exclusion or past context):\n- page_count in m1: \"8 pages\"\n- page_count in m2: \"6 pages\"\n- page_count in m3: \"5 pages\"\n\n<message id=\"m1\">\nWe need 8 pages.\n</message>\n<message id=\"m2\">\nMake it 6 pages.\n</message>\n<message id=\"m3\">\nActually, let's go with 5 pages.\n</message>",
+   "response": "[\n  {\n    \"decisionKey\": \"pages.count\",\n    \"subject\": \"pages\",\n    \"value\": \"8\",\n    \"unit\": null,\n    \"owner\": null,\n    \"modality\": \"required\",\n    \"polarity\": \"include\",\n    \"context\": \"past\",\n    \"evidence\": [\n      {\n        \"messageId\": \"m1\",\n        \"quote\": \"8 pages\"\n      }\n    ]\n  },\n  {\n    \"decisionKey\": \"pages.count\",\n    \"subject\": \"pages\",\n    \"value\": \"6\",\n    \"unit\": null,\n    \"owner\": null,\n    \"modality\": \"required\",\n    \"polarity\": \"include\",\n    \"context\": \"past\",\n    \"evidence\": [\n      {\n        \"messageId\": \"m2\",\n        \"quote\": \"6 pages\"\n      }\n    ]\n  },\n  {\n    \"decisionKey\": \"pages.count\",\n    \"subject\": \"pages\",\n    \"value\": \"5\",\n    \"unit\": null,\n    \"owner\": null,\n    \"modality\": \"required\",\n    \"polarity\": \"include\",\n    \"context\": \"current\",\n    \"evidence\": [\n      {\n        \"messageId\": \"m3\",\n        \"quote\": \"5 pages\"\n      }\n    ]\n  }\n]"
+  },
+  {
+   "purpose": "extract",
+   "ok": true,
+   "ms": 1649,
+   "model": "gemini-3.1-flash-lite",
+   "tokensIn": 859,
+   "tokensOut": 436,
+   "user": "HINTS (found by rules; make sure each is represented if it is a requirement, exclusion or past context):\n- page_count in m1: \"8 pages\"\n- page_count in m2: \"6 pages\"\n- page_count in m3: \"5 pages\"\n\n<message id=\"m1\">\nWe need 8 pages.\n</message>\n<message id=\"m2\">\nMake it 6 pages.\n</message>\n<message id=\"m3\">\nActually, let's go with 5 pages.\n</message>\n\nYour previous answer was not valid JSON. Return ONLY the JSON object.",
+   "response": "{\n  \"requirements\": [\n    {\n      \"decisionKey\": \"pages.count\",\n      \"subject\": \"pages\",\n      \"value\": \"8\",\n      \"unit\": null,\n      \"owner\": null,\n      \"modality\": \"required\",\n      \"polarity\": \"include\",\n      \"context\": \"past\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"8 pages\"\n        }\n      ]\n    },\n    {\n      \"decisionKey\": \"pages.count\",\n      \"subject\": \"pages\",\n      \"value\": \"6\",\n      \"unit\": null,\n      \"owner\": null,\n      \"modality\": \"required\",\n      \"polarity\": \"include\",\n      \"context\": \"past\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m2\",\n          \"quote\": \"6 pages\"\n        }\n      ]\n    },\n    {\n      \"decisionKey\": \"pages.count\",\n      \"subject\": \"pages\",\n      \"value\": \"5\",\n      \"unit\": null,\n      \"owner\": null,\n      \"modality\": \"required\",\n      \"polarity\": \"include\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m3\",\n          \"quote\": \"5 pages\"\n        }\n      ]\n    }\n  ]\n}"
+  }
+ ],
+ "live": {
+  "mode": "ai",
+  "complete": true,
+  "totalMs": 5943,
+  "calls": 2,
+  "rejections": []
+ },
+ "attempts": [
+  {
+   "at": "2026-12-13T21:20:10.271Z",
+   "complete": true
+  }
+ ]
+}

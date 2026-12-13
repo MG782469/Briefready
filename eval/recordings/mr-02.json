@@ -1,0 +1,40 @@
+{
+ "id": "mr-02",
+ "recordedAt": "2026-12-13T21:23:59.465Z",
+ "provider": "gemini",
+ "calls": [
+  {
+   "purpose": "extract",
+   "ok": true,
+   "ms": 3789,
+   "model": "gemini-3.1-flash-lite",
+   "tokensIn": 815,
+   "tokensOut": 700,
+   "user": "HINTS (found by rules; make sure each is represented if it is a requirement, exclusion or past context):\n- money in m1: \"25 हजार\"\n- page_count in m1: \"5 पानांची\"\n\n<message id=\"m1\">\nमाझे कपड्यांचे दुकान आहे. 5 पानांची वेबसाइट हवी. बजेट 25 हजार आहे. मजकूर आणि फोटो मी देईन.\n</message>",
+   "response": "{\n  \"requirements\": [\n    {\n      \"decisionKey\": \"business\",\n      \"subject\": \"business type\",\n      \"value\": \"कपड्यांचे दुकान\",\n      \"unit\": null,\n      \"owner\": null,\n      \"modality\": \"required\",\n      \"polarity\": \"include\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"माझे कपड्यांचे दुकान आहे\"\n        }\n      ]\n    },\n    {\n      \"decisionKey\": \"pages.count\",\n      \"subject\": \"page count\",\n      \"value\": \"5\",\n      \"unit\": \"पानांची\",\n      \"owner\": null,\n      \"modality\": \"required\",\n      \"polarity\": \"include\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"5 पानांची वेबसाइट हवी\"\n        }\n      ]\n    },\n    {\n      \"decisionKey\": \"budget\",\n      \"subject\": \"budget\",\n      \"value\": \"25 हजार\",\n      \"unit\": null,\n      \"owner\": null,\n      \"modality\": \"required\",\n      \"polarity\": \"include\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"बजेट 25 हजार आहे\"\n        }\n      ]\n    },\n    {\n      \"decisionKey\": \"content.text.owner\",\n      \"subject\": \"text content\",\n      \"value\": \"client\",\n      \"unit\": null,\n      \"owner\": \"client\",\n      \"modality\": \"required\",\n      \"polarity\": \"include\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"मजकूर आणि फोटो मी देईन\"\n        }\n      ]\n    },\n    {\n      \"decisionKey\": \"content.images.owner\",\n      \"subject\": \"image content\",\n      \"value\": \"client\",\n      \"unit\": null,\n      \"owner\": \"client\",\n      \"modality\": \"required\",\n      \"polarity\": \"include\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"मजकूर आणि फोटो मी देईन\"\n        }\n      ]\n    }\n  ]\n}"
+  },
+  {
+   "purpose": "verify",
+   "ok": true,
+   "ms": 900,
+   "model": "gemini-3.1-flash-lite",
+   "tokensIn": 341,
+   "tokensOut": 273,
+   "user": "ID: r3\nCLAIM: The client requires: Budget: 25,000 (currency not stated). This is about the current project.\nQUOTE: \"बजेट 25 हजार आहे\"\n<context>5 पानांची वेबसाइट हवी. बजेट 25 हजार आहे. मजकूर आणि फोटो मी देईन.</context>\n\nID: r4\nCLAIM: The client requires: Client provides the text. This is about the current project.\nQUOTE: \"मजकूर आणि फोटो मी देईन\"\n<context>बजेट 25 हजार आहे. मजकूर आणि फोटो मी देईन.</context>\n\nID: r5\nCLAIM: The client requires: Client provides the images. This is about the current project.\nQUOTE: \"मजकूर आणि फोटो मी देईन\"\n<context>बजेट 25 हजार आहे. मजकूर आणि फोटो मी देईन.</context>",
+   "response": "{\n  \"results\": [\n    {\n      \"id\": \"r3\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The text explicitly states the budget is 25,000.\"\n    },\n    {\n      \"id\": \"r4\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The text explicitly states the client will provide the text ('मजकूर').\"\n    },\n    {\n      \"id\": \"r5\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The text explicitly states the client will provide the images ('फोटो').\"\n    }\n  ]\n}"
+  }
+ ],
+ "live": {
+  "mode": "ai",
+  "complete": true,
+  "totalMs": 5286,
+  "calls": 2,
+  "rejections": []
+ },
+ "attempts": [
+  {
+   "at": "2026-12-13T21:23:59.465Z",
+   "complete": true
+  }
+ ]
+}

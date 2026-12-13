@@ -1,0 +1,40 @@
+{
+ "id": "mr-08",
+ "recordedAt": "2026-12-13T21:25:05.060Z",
+ "provider": "gemini",
+ "calls": [
+  {
+   "purpose": "extract",
+   "ok": true,
+   "ms": 1981,
+   "model": "gemini-3.1-flash-lite",
+   "tokensIn": 778,
+   "tokensOut": 450,
+   "user": "HINTS (found by rules; make sure each is represented if it is a requirement, exclusion or past context):\n- none\n\n<message id=\"m1\">\nलोगो आमच्याकडे आहे. वेबसाइट WordPress वर बनवा. लॉन्चनंतर अपडेट आम्ही स्वतः करू.\n</message>",
+   "response": "{\n  \"requirements\": [\n    {\n      \"decisionKey\": \"content.logo.owner\",\n      \"subject\": \"logo\",\n      \"value\": \"client\",\n      \"unit\": null,\n      \"owner\": \"client\",\n      \"modality\": \"required\",\n      \"polarity\": \"include\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"लोगो आमच्याकडे आहे\"\n        }\n      ]\n    },\n    {\n      \"decisionKey\": \"platform\",\n      \"subject\": \"website platform\",\n      \"value\": \"WordPress\",\n      \"unit\": null,\n      \"owner\": \"freelancer\",\n      \"modality\": \"required\",\n      \"polarity\": \"include\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"वेबसाइट WordPress वर बनवा\"\n        }\n      ]\n    },\n    {\n      \"decisionKey\": \"maintenance\",\n      \"subject\": \"updates\",\n      \"value\": \"client\",\n      \"unit\": null,\n      \"owner\": \"client\",\n      \"modality\": \"required\",\n      \"polarity\": \"include\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"लॉन्चनंतर अपडेट आम्ही स्वतः करू\"\n        }\n      ]\n    }\n  ]\n}"
+  },
+  {
+   "purpose": "verify",
+   "ok": true,
+   "ms": 1895,
+   "model": "gemini-3.1-flash-lite",
+   "tokensIn": 316,
+   "tokensOut": 245,
+   "user": "ID: r1\nCLAIM: The client requires: Client provides the logo. This is about the current project.\nQUOTE: \"लोगो आमच्याकडे आहे\"\n<context>लोगो आमच्याकडे आहे. वेबसाइट WordPress वर बनवा.</context>\n\nID: r2\nCLAIM: The client requires: Platform / technology: WordPress. This is about the current project.\nQUOTE: \"वेबसाइट WordPress वर बनवा\"\n<context>लोगो आमच्याकडे आहे. वेबसाइट WordPress वर बनवा. लॉन्चनंतर अपडेट आम्ही स्वतः करू.</context>\n\nID: r3\nCLAIM: The client requires: Maintenance after launch: client. This is about the current project.\nQUOTE: \"लॉन्चनंतर अपडेट आम्ही स्वतः करू\"\n<context>वेबसाइट WordPress वर बनवा. लॉन्चनंतर अपडेट आम्ही स्वतः करू.</context>",
+   "response": "{\n  \"results\": [\n    {\n      \"id\": \"r1\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The client explicitly states they have the logo, implying they will provide it.\"\n    },\n    {\n      \"id\": \"r2\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The client explicitly requests the website to be built on WordPress.\"\n    },\n    {\n      \"id\": \"r3\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The client explicitly states they will handle updates themselves after launch.\"\n    }\n  ]\n}"
+  }
+ ],
+ "live": {
+  "mode": "ai",
+  "complete": true,
+  "totalMs": 3893,
+  "calls": 2,
+  "rejections": []
+ },
+ "attempts": [
+  {
+   "at": "2026-12-13T21:25:05.060Z",
+   "complete": true
+  }
+ ]
+}

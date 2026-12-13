@@ -1,0 +1,30 @@
+{
+ "id": "mr-06",
+ "recordedAt": "2026-12-13T21:24:42.617Z",
+ "provider": "gemini",
+ "calls": [
+  {
+   "purpose": "extract",
+   "ok": true,
+   "ms": 1999,
+   "model": "gemini-3.1-flash-lite",
+   "tokensIn": 849,
+   "tokensOut": 688,
+   "user": "HINTS (found by rules; make sure each is represented if it is a requirement, exclusion or past context):\n- page_count in m1: \"12 पाने\"\n- page_count in m1: \"3 पाने\"\n- page in m1: \"होम\"\n- page in m1: \"संपर्क\"\n- page in m1: \"गॅलरी\"\n\n<message id=\"m1\">\nआमच्या जुन्या वेबसाइटवर 12 पाने होती. नवीन वेबसाइटमध्ये फक्त 3 पाने हवीत: होम, गॅलरी आणि संपर्क.\n</message>",
+   "response": "{\n  \"requirements\": [\n    {\n      \"decisionKey\": \"pages.count\",\n      \"subject\": \"website pages\",\n      \"value\": \"12\",\n      \"unit\": \"पाने\",\n      \"owner\": null,\n      \"modality\": \"required\",\n      \"polarity\": \"include\",\n      \"context\": \"past\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"आमच्या जुन्या वेबसाइटवर 12 पाने होती\"\n        }\n      ]\n    },\n    {\n      \"decisionKey\": \"pages.count\",\n      \"subject\": \"website pages\",\n      \"value\": \"3\",\n      \"unit\": \"पाने\",\n      \"owner\": null,\n      \"modality\": \"required\",\n      \"polarity\": \"include\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"नवीन वेबसाइटमध्ये फक्त 3 पाने हवीत\"\n        }\n      ]\n    },\n    {\n      \"decisionKey\": \"pages.list\",\n      \"subject\": \"page\",\n      \"value\": \"होम\",\n      \"unit\": null,\n      \"owner\": null,\n      \"modality\": \"required\",\n      \"polarity\": \"include\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"होम\"\n        }\n      ]\n    },\n    {\n      \"decisionKey\": \"pages.list\",\n      \"subject\": \"page\",\n      \"value\": \"गॅलरी\",\n      \"unit\": null,\n      \"owner\": null,\n      \"modality\": \"required\",\n      \"polarity\": \"include\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"गॅलरी\"\n        }\n      ]\n    },\n    {\n      \"decisionKey\": \"pages.list\",\n      \"subject\": \"page\",\n      \"value\": \"संपर्क\",\n      \"unit\": null,\n      \"owner\": null,\n      \"modality\": \"required\",\n      \"polarity\": \"include\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"संपर्क\"\n        }\n      ]\n    }\n  ]\n}"
+  }
+ ],
+ "live": {
+  "mode": "ai",
+  "complete": true,
+  "totalMs": 2081,
+  "calls": 1,
+  "rejections": []
+ },
+ "attempts": [
+  {
+   "at": "2026-12-13T21:24:42.617Z",
+   "complete": true
+  }
+ ]
+}

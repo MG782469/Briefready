@@ -1,0 +1,40 @@
+{
+ "id": "th-11",
+ "recordedAt": "2026-12-13T21:19:44.921Z",
+ "provider": "gemini",
+ "calls": [
+  {
+   "purpose": "extract",
+   "ok": true,
+   "ms": 2003,
+   "model": "gemini-3.1-flash-lite",
+   "tokensIn": 812,
+   "tokensOut": 352,
+   "user": "HINTS (found by rules; make sure each is represented if it is a requirement, exclusion or past context):\n- page_count in m1: \"6 पेज\"\n- page_count in m2: \"4 पेज\"\n\n<message id=\"m1\">\nहमें 6 पेज की वेबसाइट चाहिए।\n</message>\n<message id=\"m2\">\n6 की जगह 4 पेज कर दो।\n</message>",
+   "response": "{\n  \"requirements\": [\n    {\n      \"decisionKey\": \"pages.count\",\n      \"subject\": \"website\",\n      \"value\": \"6\",\n      \"unit\": \"पेज\",\n      \"owner\": null,\n      \"modality\": \"required\",\n      \"polarity\": \"exclude\",\n      \"context\": \"past\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"6 पेज की वेबसाइट चाहिए\"\n        }\n      ]\n    },\n    {\n      \"decisionKey\": \"pages.count\",\n      \"subject\": \"website\",\n      \"value\": \"4\",\n      \"unit\": \"पेज\",\n      \"owner\": null,\n      \"modality\": \"required\",\n      \"polarity\": \"include\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m2\",\n          \"quote\": \"4 पेज कर दो\"\n        }\n      ]\n    }\n  ]\n}"
+  },
+  {
+   "purpose": "verify",
+   "ok": true,
+   "ms": 1675,
+   "model": "gemini-3.1-flash-lite",
+   "tokensIn": 209,
+   "tokensOut": 219,
+   "user": "ID: r1\nCLAIM: The client requires: No 6 pages in total (this is an EXCLUSION: the client does NOT want it). This is about the current project.\nQUOTE: \"6 पेज की वेबसाइट चाहिए\"\n<context>हमें 6 पेज की वेबसाइट चाहिए।</context>",
+   "response": "{\n  \"results\": [\n    {\n      \"id\": \"r1\",\n      \"verdict\": \"not_supported\",\n      \"reason\": \"The claim states the client does NOT want 6 pages, but the quote explicitly says '6 पेज की वेबसाइट चाहिए' (We want a 6-page website), which is an inclusion, not an exclusion.\"\n    }\n  ]\n}"
+  }
+ ],
+ "live": {
+  "mode": "ai",
+  "complete": true,
+  "totalMs": 3927,
+  "calls": 2,
+  "rejections": []
+ },
+ "attempts": [
+  {
+   "at": "2026-12-13T21:19:44.921Z",
+   "complete": true
+  }
+ ]
+}

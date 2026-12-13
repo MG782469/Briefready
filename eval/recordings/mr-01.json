@@ -1,0 +1,40 @@
+{
+ "id": "mr-01",
+ "recordedAt": "2026-12-13T21:23:46.160Z",
+ "provider": "gemini",
+ "calls": [
+  {
+   "purpose": "extract",
+   "ok": true,
+   "ms": 2204,
+   "model": "gemini-3.1-flash-lite",
+   "tokensIn": 886,
+   "tokensOut": 888,
+   "user": "HINTS (found by rules; make sure each is represented if it is a requirement, exclusion or past context):\n- date in m1: \"20 जानेवारीपर्यंत\"\n- money in m1: \"30,000 रुपये\"\n- page in m1: \"होम\"\n- page in m1: \"संपर्क\"\n- page in m1: \"क्लासेस\"\n- transaction in m1: \"ऑनलाइन बुकिंग\"\n\n<message id=\"m1\">\nआम्ही पुण्यात एक जिम चालवतो. आम्हाला होम, क्लासेस आणि संपर्क पाने असलेली वेबसाइट हवी आहे. सदस्यांना ऑनलाइन बुकिंग करता यायला हवी. 20 जानेवारीपर्यंत वेबसाइट तयार हवी. बजेट 30,000 रुपये आहे.\n</message>",
+   "response": "{\n  \"requirements\": [\n    {\n      \"decisionKey\": \"business\",\n      \"subject\": \"business type\",\n      \"value\": \"जिम\",\n      \"unit\": null,\n      \"owner\": null,\n      \"modality\": \"required\",\n      \"polarity\": \"include\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"आम्ही पुण्यात एक जिम चालवतो\"\n        }\n      ]\n    },\n    {\n      \"decisionKey\": \"pages.list\",\n      \"subject\": \"page\",\n      \"value\": \"होम\",\n      \"unit\": null,\n      \"owner\": null,\n      \"modality\": \"required\",\n      \"polarity\": \"include\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"होम\"\n        }\n      ]\n    },\n    {\n      \"decisionKey\": \"pages.list\",\n      \"subject\": \"page\",\n      \"value\": \"क्लासेस\",\n      \"unit\": null,\n      \"owner\": null,\n      \"modality\": \"required\",\n      \"polarity\": \"include\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"क्लासेस\"\n        }\n      ]\n    },\n    {\n      \"decisionKey\": \"pages.list\",\n      \"subject\": \"page\",\n      \"value\": \"संपर्क\",\n      \"unit\": null,\n      \"owner\": null,\n      \"modality\": \"required\",\n      \"polarity\": \"include\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"संपर्क\"\n        }\n      ]\n    },\n    {\n      \"decisionKey\": \"transactions\",\n      \"subject\": \"booking capability\",\n      \"value\": \"booking\",\n      \"unit\": null,\n      \"owner\": null,\n      \"modality\": \"required\",\n      \"polarity\": \"include\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"ऑनलाइन बुकिंग करता यायला हवी\"\n        }\n      ]\n    },\n    {\n      \"decisionKey\": \"deadline\",\n      \"subject\": \"project deadline\",\n      \"value\": \"20 जानेवारीपर्यंत\",\n      \"unit\": null,\n      \"owner\": null,\n      \"modality\": \"required\",\n      \"polarity\": \"include\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"20 जानेवारीपर्यंत\"\n        }\n      ]\n    },\n    {\n      \"decisionKey\": \"budget\",\n      \"subject\": \"project budget\",\n      \"value\": \"30,000 रुपये\",\n      \"unit\": null,\n      \"owner\": null,\n      \"modality\": \"required\",\n      \"polarity\": \"include\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"30,000 रुपये\"\n        }\n      ]\n    }\n  ]\n}"
+  },
+  {
+   "purpose": "verify",
+   "ok": true,
+   "ms": 1057,
+   "model": "gemini-3.1-flash-lite",
+   "tokensIn": 288,
+   "tokensOut": 247,
+   "user": "ID: r5\nCLAIM: The client requires: Online bookings. This is about the current project.\nQUOTE: \"ऑनलाइन बुकिंग करता यायला हवी\"\n<context>आम्हाला होम, क्लासेस आणि संपर्क पाने असलेली वेबसाइट हवी आहे. सदस्यांना ऑनलाइन बुकिंग करता यायला हवी. 20 जानेवारीपर्यंत वेबसाइट तयार हवी.</context>\n\nID: r7\nCLAIM: The client requires: Budget: ₹30,000. This is about the current project.\nQUOTE: \"30,000 रुपये\"\n<context>20 जानेवारीपर्यंत वेबसाइट तयार हवी. बजेट 30,000 रुपये आहे.</context>",
+   "response": "{\n  \"results\": [\n    {\n      \"id\": \"r5\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The context explicitly states that members should be able to do online booking for the website being built.\"\n    },\n    {\n      \"id\": \"r7\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The context explicitly mentions the budget is 30,000 rupees for the current project.\"\n    }\n  ]\n}"
+  }
+ ],
+ "live": {
+  "mode": "ai",
+  "complete": true,
+  "totalMs": 3372,
+  "calls": 2,
+  "rejections": []
+ },
+ "attempts": [
+  {
+   "at": "2026-12-13T21:23:46.160Z",
+   "complete": true
+  }
+ ]
+}

@@ -1,0 +1,40 @@
+{
+ "id": "th-20",
+ "recordedAt": "2026-12-13T21:21:36.633Z",
+ "provider": "gemini",
+ "calls": [
+  {
+   "purpose": "extract",
+   "ok": true,
+   "ms": 5522,
+   "model": "gemini-3.1-flash-lite",
+   "tokensIn": 818,
+   "tokensOut": 470,
+   "user": "HINTS (found by rules; make sure each is represented if it is a requirement, exclusion or past context):\n- money in m1: \"20k\"\n- page_count in m1: \"5 page\"\n\n<message id=\"m1\">\n5 page chahiye, budget 20k.\n</message>\n<message id=\"m2\">\nActually ek baat aur: mobile pe bhi achha dikhna chahiye.\n</message>",
+   "response": "{\n  \"requirements\": [\n    {\n      \"decisionKey\": \"pages.count\",\n      \"subject\": \"pages\",\n      \"value\": \"5\",\n      \"unit\": null,\n      \"owner\": null,\n      \"modality\": \"required\",\n      \"polarity\": \"include\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"5 page chahiye\"\n        }\n      ]\n    },\n    {\n      \"decisionKey\": \"budget\",\n      \"subject\": \"budget\",\n      \"value\": \"20k\",\n      \"unit\": null,\n      \"owner\": null,\n      \"modality\": \"required\",\n      \"polarity\": \"include\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"budget 20k\"\n        }\n      ]\n    },\n    {\n      \"decisionKey\": \"design.style\",\n      \"subject\": \"mobile responsiveness\",\n      \"value\": \"mobile pe bhi achha dikhna chahiye\",\n      \"unit\": null,\n      \"owner\": null,\n      \"modality\": \"required\",\n      \"polarity\": \"include\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m2\",\n          \"quote\": \"mobile pe bhi achha dikhna chahiye\"\n        }\n      ]\n    }\n  ]\n}"
+  },
+  {
+   "purpose": "verify",
+   "ok": true,
+   "ms": 1197,
+   "model": "gemini-3.1-flash-lite",
+   "tokensIn": 267,
+   "tokensOut": 232,
+   "user": "ID: r2\nCLAIM: The client requires: Budget: 20,000 (currency not stated). This is about the current project.\nQUOTE: \"budget 20k\"\n<context>5 page chahiye, budget 20k.</context>\n\nID: r3\nCLAIM: The client requires: Design style: mobile pe bhi achha dikhna chahiye. This is about the current project.\nQUOTE: \"mobile pe bhi achha dikhna chahiye\"\n<context>Actually ek baat aur: mobile pe bhi achha dikhna chahiye.</context>",
+   "response": "{\n  \"results\": [\n    {\n      \"id\": \"r2\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The text explicitly states 'budget 20k' in the context of the current project requirements.\"\n    },\n    {\n      \"id\": \"r3\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The text explicitly states 'mobile pe bhi achha dikhna chahiye' as a requirement for the current project.\"\n    }\n  ]\n}"
+  }
+ ],
+ "live": {
+  "mode": "ai",
+  "complete": true,
+  "totalMs": 6720,
+  "calls": 2,
+  "rejections": []
+ },
+ "attempts": [
+  {
+   "at": "2026-12-13T21:21:36.633Z",
+   "complete": true
+  }
+ ]
+}

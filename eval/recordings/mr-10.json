@@ -1,0 +1,40 @@
+{
+ "id": "mr-10",
+ "recordedAt": "2026-12-13T21:25:29.362Z",
+ "provider": "gemini",
+ "calls": [
+  {
+   "purpose": "extract",
+   "ok": true,
+   "ms": 1247,
+   "model": "gemini-3.1-flash-lite",
+   "tokensIn": 785,
+   "tokensOut": 340,
+   "user": "HINTS (found by rules; make sure each is represented if it is a requirement, exclusion or past context):\n- money in m1: \"50 हजार\"\n\n<message id=\"m1\">\nAmazon सारखी वेबसाइट हवी, पण छोटी. बजेट 50 हजार.\n</message>",
+   "response": "{\n  \"requirements\": [\n    {\n      \"decisionKey\": \"project.type\",\n      \"subject\": \"website\",\n      \"value\": \"Amazon सारखी वेबसाइट\",\n      \"unit\": null,\n      \"owner\": null,\n      \"modality\": \"required\",\n      \"polarity\": \"include\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"Amazon सारखी वेबसाइट हवी\"\n        }\n      ]\n    },\n    {\n      \"decisionKey\": \"budget\",\n      \"subject\": \"budget\",\n      \"value\": \"50 हजार\",\n      \"unit\": null,\n      \"owner\": null,\n      \"modality\": \"required\",\n      \"polarity\": \"include\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"बजेट 50 हजार\"\n        }\n      ]\n    }\n  ]\n}"
+  },
+  {
+   "purpose": "verify",
+   "ok": true,
+   "ms": 1866,
+   "model": "gemini-3.1-flash-lite",
+   "tokensIn": 211,
+   "tokensOut": 201,
+   "user": "ID: r2\nCLAIM: The client requires: Budget: 50,000 (currency not stated). This is about the current project.\nQUOTE: \"बजेट 50 हजार\"\n<context>Amazon सारखी वेबसाइट हवी, पण छोटी. बजेट 50 हजार.</context>",
+   "response": "{\n  \"results\": [\n    {\n      \"id\": \"r2\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The text explicitly states 'बजेट 50 हजार' (Budget 50 thousand) in the context of wanting a website like Amazon, confirming the budget for the current project.\"\n    }\n  ]\n}"
+  }
+ ],
+ "live": {
+  "mode": "ai",
+  "complete": true,
+  "totalMs": 3601,
+  "calls": 2,
+  "rejections": []
+ },
+ "attempts": [
+  {
+   "at": "2026-12-13T21:25:29.362Z",
+   "complete": true
+  }
+ ]
+}

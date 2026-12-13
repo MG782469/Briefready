@@ -1,0 +1,40 @@
+{
+ "id": "mr-03",
+ "recordedAt": "2026-12-13T21:24:10.516Z",
+ "provider": "gemini",
+ "calls": [
+  {
+   "purpose": "extract",
+   "ok": true,
+   "ms": 1688,
+   "model": "gemini-3.1-flash-lite",
+   "tokensIn": 852,
+   "tokensOut": 689,
+   "user": "HINTS (found by rules; make sure each is represented if it is a requirement, exclusion or past context):\n- money in m1: \"40,000 रुपये\"\n- page in m1: \"होम\"\n- page in m1: \"संपर्क\"\n- page in m1: \"मेनू\"\n- transaction in m1: \"ऑनलाइन पेमेंट\"\n\n<message id=\"m1\">\nवेबसाइटवर ऑनलाइन पेमेंट नको. फक्त होम, मेनू आणि संपर्क पाने हवीत. मागील वेबसाइटसाठी 40,000 रुपये खर्च झाले होते.\n</message>",
+   "response": "{\n  \"requirements\": [\n    {\n      \"decisionKey\": \"transactions\",\n      \"subject\": \"online payment\",\n      \"value\": \"payment\",\n      \"unit\": null,\n      \"owner\": null,\n      \"modality\": \"required\",\n      \"polarity\": \"exclude\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"वेबसाइटवर ऑनलाइन पेमेंट नको\"\n        }\n      ]\n    },\n    {\n      \"decisionKey\": \"pages.list\",\n      \"subject\": \"page\",\n      \"value\": \"होम\",\n      \"unit\": null,\n      \"owner\": null,\n      \"modality\": \"required\",\n      \"polarity\": \"include\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"फक्त होम\"\n        }\n      ]\n    },\n    {\n      \"decisionKey\": \"pages.list\",\n      \"subject\": \"page\",\n      \"value\": \"मेनू\",\n      \"unit\": null,\n      \"owner\": null,\n      \"modality\": \"required\",\n      \"polarity\": \"include\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"मेनू\"\n        }\n      ]\n    },\n    {\n      \"decisionKey\": \"pages.list\",\n      \"subject\": \"page\",\n      \"value\": \"संपर्क\",\n      \"unit\": null,\n      \"owner\": null,\n      \"modality\": \"required\",\n      \"polarity\": \"include\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"संपर्क पाने हवीत\"\n        }\n      ]\n    },\n    {\n      \"decisionKey\": \"budget\",\n      \"subject\": \"previous project cost\",\n      \"value\": \"40,000 रुपये\",\n      \"unit\": null,\n      \"owner\": null,\n      \"modality\": \"required\",\n      \"polarity\": \"include\",\n      \"context\": \"past\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"मागील वेबसाइटसाठी 40,000 रुपये खर्च झाले होते\"\n        }\n      ]\n    }\n  ]\n}"
+  },
+  {
+   "purpose": "verify",
+   "ok": true,
+   "ms": 1196,
+   "model": "gemini-3.1-flash-lite",
+   "tokensIn": 442,
+   "tokensOut": 332,
+   "user": "ID: r1\nCLAIM: The client requires: No online payments (this is an EXCLUSION: the client does NOT want it). This is about the current project.\nQUOTE: \"वेबसाइटवर ऑनलाइन पेमेंट नको\"\n<context>वेबसाइटवर ऑनलाइन पेमेंट नको. फक्त होम, मेनू आणि संपर्क पाने हवीत.</context>\n\nID: r2\nCLAIM: The client requires: Home page. This is about the current project.\nQUOTE: \"फक्त होम\"\n<context>वेबसाइटवर ऑनलाइन पेमेंट नको. फक्त होम, मेनू आणि संपर्क पाने हवीत. मागील वेबसाइटसाठी 40,000 रुपये खर्च झाले होते.</context>\n\nID: r3\nCLAIM: The client requires: Menu page. This is about the current project.\nQUOTE: \"मेनू\"\n<context>वेबसाइटवर ऑनलाइन पेमेंट नको. फक्त होम, मेनू आणि संपर्क पाने हवीत. मागील वेबसाइटसाठी 40,000 रुपये खर्च झाले होते.</context>\n\nID: r4\nCLAIM: The client requires: Contact page. This is about the current project.\nQUOTE: \"संपर्क पाने हवीत\"\n<context>वेबसाइटवर ऑनलाइन पेमेंट नको. फक्त होम, मेनू आणि संपर्क पाने हवीत. मागील वेबसाइटसाठी 40,000 रुपये खर्च झाले होते.</context>",
+   "response": "{\n  \"results\": [\n    {\n      \"id\": \"r1\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The text explicitly states 'वेबसाइटवर ऑनलाइन पेमेंट नको' which translates to 'No online payment on the website', confirming the exclusion.\"\n    },\n    {\n      \"id\": \"r2\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The text explicitly lists 'होम' (Home) as a required page for the current project.\"\n    },\n    {\n      \"id\": \"r3\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The text explicitly lists 'मेनू' (Menu) as a required page for the current project.\"\n    },\n    {\n      \"id\": \"r4\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The text explicitly lists 'संपर्क पाने' (Contact pages) as a required page for the current project.\"\n    }\n  ]\n}"
+  }
+ ],
+ "live": {
+  "mode": "ai",
+  "complete": true,
+  "totalMs": 3033,
+  "calls": 2,
+  "rejections": []
+ },
+ "attempts": [
+  {
+   "at": "2026-12-13T21:24:10.516Z",
+   "complete": true
+  }
+ ]
+}

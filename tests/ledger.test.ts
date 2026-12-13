@@ -10,7 +10,7 @@ import { applyUpdates, changeCue } from "../src/lib/engine/ledger";
 import { analyze, type Provider } from "../src/lib/engine/pipeline";
 import type { Analysis, Message } from "../src/lib/engine/types";
 
-type Rec = { decisionKey: string; value: string | null; quote: string; messageId?: string; polarity?: string; modality?: string; unit?: string };
+type Rec = { decisionKey: string; value: string | null; quote: string; messageId?: string; polarity?: string; modality?: string; unit?: string; context?: string };
 
 /** Extraction double: returns the given records; the verifier answers `verdict` for every claim. */
 function scripted(records: Rec[], verdict: "supported" | "unclear" | "not_supported" = "supported"): Provider {
@@ -30,7 +30,7 @@ function scripted(records: Rec[], verdict: "supported" | "unclear" | "not_suppor
           unit: r.unit ?? null,
           modality: r.modality ?? "required",
           polarity: r.polarity ?? "include",
-          context: "current",
+          context: r.context ?? "current",
           evidence: [{ messageId: r.messageId ?? "m1", quote: r.quote }],
         })),
       });
@@ -242,5 +242,61 @@ describe("rules-only budget updates", () => {
     expect(a.updates.map((u) => [u.kind, u.recordKey, u.cue.text])).toEqual([["replace", "budget", "Sorry"]]);
     // rules mode cannot verify the new quote, so the update is shown but cannot be applied yet
     expect(a.updates[0].applicable).toBe(false);
+  });
+});
+
+/**
+ * Found by the Round 3 recording run with the live model: the extractor sometimes settles a change by itself.
+ * It leaves the earlier answer out, or labels it "excluded" / "past" with nothing in the text saying so.
+ * The later answer must still not reach the brief before the freelancer applies it.
+ */
+describe("the extractor settles a change by itself", () => {
+  const confirmedOf = (a: Analysis, key: string) => a.requirements.filter((r) => r.active && r.decisionKey === key && r.status === "confirmed" && !r.conflicted);
+
+  it("an old deadline labelled 'excluded, past' with no cue in the text still gives an update card", async () => {
+    const texts = ["Please make the site live by 1 March.", "Scratch that, we need it live by 15 February."];
+    const a = await run(texts, [
+      { decisionKey: "deadline", value: "1 March", quote: "Please make the site live by 1 March.", polarity: "exclude", context: "past" },
+      { decisionKey: "deadline", value: "15 February", quote: "we need it live by 15 February.", messageId: "m2" },
+    ]);
+    expect(a.updates.map((u) => [u.kind, u.recordKey, u.cue.text, u.applicable])).toEqual([["replace", "deadline", "Scratch that", true]]);
+    expect(confirmedOf(a, "deadline")).toHaveLength(0);
+    const after = applyUpdates(a, [a.updates[0].id]);
+    expect(confirmedOf(after, "deadline").map((r) => r.value)).toEqual(["15 February"]);
+  });
+
+  it("an earlier answer the extractor left out (found by the rules) still gives an update card, and a duplicate quote joins it", async () => {
+    const texts = ["We want a WhatsApp chat button and online payments on the site.", "On second thought, drop the online payments for now."];
+    const a = await run(texts, [
+      { decisionKey: "features", value: "WhatsApp chat button", quote: "We want a WhatsApp chat button" },
+      { decisionKey: "transactions", value: "online payments", quote: "drop the online payments for now", messageId: "m2", polarity: "exclude" },
+      { decisionKey: "transactions", value: "payment", quote: "drop the online payments", messageId: "m2", polarity: "exclude" },
+    ]);
+    expect(a.updates.map((u) => [u.kind, u.recordKey, u.cue.text, u.applicable])).toEqual([["remove", "transactions", "On second thought", true]]);
+    expect(confirmedOf(a, "transactions")).toHaveLength(0);
+    const after = applyUpdates(a, [a.updates[0].id]);
+    expect(confirmedOf(after, "transactions").map((r) => r.polarity)).toContain("exclude");
+    expect(confirmedOf(after, "transactions").some((r) => r.polarity === "include")).toBe(false);
+  });
+
+  it("without a change cue the two answers stay a conflict for the client, never a silent overwrite", async () => {
+    const texts = ["Please make the site live by 1 March.", "We need it live by 15 February."];
+    const a = await run(texts, [
+      { decisionKey: "deadline", value: "1 March", quote: "Please make the site live by 1 March.", polarity: "exclude", context: "past" },
+      { decisionKey: "deadline", value: "15 February", quote: "We need it live by 15 February.", messageId: "m2" },
+    ]);
+    expect(a.updates).toHaveLength(0);
+    expect(confirmedOf(a, "deadline")).toHaveLength(0);
+    expect(a.decisions.find((d) => d.key === "deadline")?.reason).toBe("conflict");
+  });
+
+  it("a real past mention stays history: the later answer is confirmed with no card", async () => {
+    const texts = ["My previous website cost Rs 20,000.", "Budget is Rs 25,000 for this one."];
+    const a = await run(texts, [
+      { decisionKey: "budget", value: "Rs 20,000", quote: "My previous website cost Rs 20,000", polarity: "exclude", context: "past" },
+      { decisionKey: "budget", value: "Rs 25,000", quote: "Budget is Rs 25,000", messageId: "m2" },
+    ]);
+    expect(a.updates).toHaveLength(0);
+    expect(confirmedOf(a, "budget").map((r) => r.value)).toEqual(["25000"]);
   });
 });

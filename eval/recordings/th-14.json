@@ -1,0 +1,40 @@
+{
+ "id": "th-14",
+ "recordedAt": "2026-12-13T21:20:21.266Z",
+ "provider": "gemini",
+ "calls": [
+  {
+   "purpose": "extract",
+   "ok": true,
+   "ms": 1748,
+   "model": "gemini-3.1-flash-lite",
+   "tokensIn": 822,
+   "tokensOut": 653,
+   "user": "HINTS (found by rules; make sure each is represented if it is a requirement, exclusion or past context):\n- page in m1: \"Home\"\n- page in m1: \"Menu\"\n- page in m1: \"Contact\"\n\n<message id=\"m1\">\nNo blog for now. We need Home, Menu and Contact pages.\n</message>\n<message id=\"m2\">\nActually, please add the blog after all.\n</message>",
+   "response": "{\n  \"requirements\": [\n    {\n      \"decisionKey\": \"blog.frequency\",\n      \"subject\": \"blog\",\n      \"value\": \"no\",\n      \"unit\": null,\n      \"owner\": null,\n      \"modality\": \"required\",\n      \"polarity\": \"exclude\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"No blog for now.\"\n        }\n      ]\n    },\n    {\n      \"decisionKey\": \"pages.list\",\n      \"subject\": \"page\",\n      \"value\": \"Home\",\n      \"unit\": null,\n      \"owner\": null,\n      \"modality\": \"required\",\n      \"polarity\": \"include\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"We need Home\"\n        }\n      ]\n    },\n    {\n      \"decisionKey\": \"pages.list\",\n      \"subject\": \"page\",\n      \"value\": \"Menu\",\n      \"unit\": null,\n      \"owner\": null,\n      \"modality\": \"required\",\n      \"polarity\": \"include\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"Menu\"\n        }\n      ]\n    },\n    {\n      \"decisionKey\": \"pages.list\",\n      \"subject\": \"page\",\n      \"value\": \"Contact\",\n      \"unit\": null,\n      \"owner\": null,\n      \"modality\": \"required\",\n      \"polarity\": \"include\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"Contact pages\"\n        }\n      ]\n    },\n    {\n      \"decisionKey\": \"blog.frequency\",\n      \"subject\": \"blog\",\n      \"value\": \"add\",\n      \"unit\": null,\n      \"owner\": null,\n      \"modality\": \"required\",\n      \"polarity\": \"include\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m2\",\n          \"quote\": \"please add the blog after all.\"\n        }\n      ]\n    }\n  ]\n}"
+  },
+  {
+   "purpose": "verify",
+   "ok": true,
+   "ms": 1215,
+   "model": "gemini-3.1-flash-lite",
+   "tokensIn": 406,
+   "tokensOut": 351,
+   "user": "ID: r1\nCLAIM: The client requires: No blog (this is an EXCLUSION: the client does NOT want it). This is about the current project.\nQUOTE: \"No blog for now.\"\n<context>No blog for now. We need Home, Menu and Contact pages.</context>\n\nID: r2\nCLAIM: The client requires: Home page. This is about the current project.\nQUOTE: \"We need Home\"\n<context>No blog for now. We need Home, Menu and Contact pages.</context>\n\nID: r3\nCLAIM: The client requires: Menu page. This is about the current project.\nQUOTE: \"Menu\"\n<context>No blog for now. We need Home, Menu and Contact pages.</context>\n\nID: r4\nCLAIM: The client requires: Contact page. This is about the current project.\nQUOTE: \"Contact pages\"\n<context>No blog for now. We need Home, Menu and Contact pages.</context>\n\nID: r5\nCLAIM: The client requires: Posting frequency: add. This is about the current project.\nQUOTE: \"please add the blog after all.\"\n<context>Actually, please add the blog after all.</context>",
+   "response": "{\n  \"results\": [\n    {\n      \"id\": \"r1\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The text explicitly states 'No blog for now', which matches the exclusion requirement.\"\n    },\n    {\n      \"id\": \"r2\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The text explicitly lists 'Home' as a required page.\"\n    },\n    {\n      \"id\": \"r3\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The text explicitly lists 'Menu' as a required page.\"\n    },\n    {\n      \"id\": \"r4\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The text explicitly lists 'Contact' as a required page.\"\n    },\n    {\n      \"id\": \"r5\",\n      \"verdict\": \"not_supported\",\n      \"reason\": \"The claim is about 'Posting frequency', but the text only mentions adding the blog itself, not a frequency.\"\n    }\n  ]\n}"
+  }
+ ],
+ "live": {
+  "mode": "ai",
+  "complete": true,
+  "totalMs": 2970,
+  "calls": 2,
+  "rejections": []
+ },
+ "attempts": [
+  {
+   "at": "2026-12-13T21:20:21.266Z",
+   "complete": true
+  }
+ ]
+}

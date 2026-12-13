@@ -1,0 +1,40 @@
+{
+ "id": "mr-05",
+ "recordedAt": "2026-12-13T21:24:32.517Z",
+ "provider": "gemini",
+ "calls": [
+  {
+   "purpose": "extract",
+   "ok": true,
+   "ms": 1730,
+   "model": "gemini-3.1-flash-lite",
+   "tokensIn": 838,
+   "tokensOut": 580,
+   "user": "HINTS (found by rules; make sure each is represented if it is a requirement, exclusion or past context):\n- money in m1: \"12,000 रुपये\"\n- page in m1: \"होम\"\n- page in m1: \"संपर्क\"\n- page in m1: \"गॅलरी\"\n\n<message id=\"m1\">\nशक्य असल्यास गॅलरी पान पण जोडा. होम आणि संपर्क पाने नक्की हवीत. बजेट 12,000 रुपये.\n</message>",
+   "response": "{\n  \"requirements\": [\n    {\n      \"decisionKey\": \"pages.list\",\n      \"subject\": \"page\",\n      \"value\": \"गॅलरी\",\n      \"unit\": null,\n      \"owner\": null,\n      \"modality\": \"optional\",\n      \"polarity\": \"include\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"शक्य असल्यास गॅलरी पान पण जोडा\"\n        }\n      ]\n    },\n    {\n      \"decisionKey\": \"pages.list\",\n      \"subject\": \"page\",\n      \"value\": \"होम\",\n      \"unit\": null,\n      \"owner\": null,\n      \"modality\": \"required\",\n      \"polarity\": \"include\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"होम आणि संपर्क पाने नक्की हवीत\"\n        }\n      ]\n    },\n    {\n      \"decisionKey\": \"pages.list\",\n      \"subject\": \"page\",\n      \"value\": \"संपर्क\",\n      \"unit\": null,\n      \"owner\": null,\n      \"modality\": \"required\",\n      \"polarity\": \"include\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"होम आणि संपर्क पाने नक्की हवीत\"\n        }\n      ]\n    },\n    {\n      \"decisionKey\": \"budget\",\n      \"subject\": \"budget\",\n      \"value\": \"12,000 रुपये\",\n      \"unit\": null,\n      \"owner\": null,\n      \"modality\": \"required\",\n      \"polarity\": \"include\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"बजेट 12,000 रुपये\"\n        }\n      ]\n    }\n  ]\n}"
+  },
+  {
+   "purpose": "verify",
+   "ok": true,
+   "ms": 1084,
+   "model": "gemini-3.1-flash-lite",
+   "tokensIn": 286,
+   "tokensOut": 276,
+   "user": "ID: r1\nCLAIM: The client would like, if possible,: Gallery page (if possible). This is about the current project.\nQUOTE: \"शक्य असल्यास गॅलरी पान पण जोडा\"\n<context>शक्य असल्यास गॅलरी पान पण जोडा. होम आणि संपर्क पाने नक्की हवीत.</context>\n\nID: r4\nCLAIM: The client requires: Budget: ₹12,000. This is about the current project.\nQUOTE: \"बजेट 12,000 रुपये\"\n<context>होम आणि संपर्क पाने नक्की हवीत. बजेट 12,000 रुपये.</context>",
+   "response": "{\n  \"results\": [\n    {\n      \"id\": \"r1\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The text explicitly states 'शक्य असल्यास गॅलरी पान पण जोडा' which translates to 'If possible, add a gallery page too', matching the claim.\"\n    },\n    {\n      \"id\": \"r4\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The text explicitly states 'बजेट 12,000 रुपये' which translates to 'Budget 12,000 rupees', matching the claim.\"\n    }\n  ]\n}"
+  }
+ ],
+ "live": {
+  "mode": "ai",
+  "complete": true,
+  "totalMs": 3421,
+  "calls": 2,
+  "rejections": []
+ },
+ "attempts": [
+  {
+   "at": "2026-12-13T21:24:32.517Z",
+   "complete": true
+  }
+ ]
+}

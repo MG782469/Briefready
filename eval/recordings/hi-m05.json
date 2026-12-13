@@ -1,0 +1,40 @@
+{
+ "id": "hi-m05",
+ "recordedAt": "2026-12-13T21:22:34.141Z",
+ "provider": "gemini",
+ "calls": [
+  {
+   "purpose": "extract",
+   "ok": true,
+   "ms": 2897,
+   "model": "gemini-3.1-flash-lite",
+   "tokensIn": 834,
+   "tokensOut": 676,
+   "user": "HINTS (found by rules; make sure each is represented if it is a requirement, exclusion or past context):\n- money in m1: \"15,000 रुपये\"\n- page in m1: \"होम\"\n- page in m1: \"संपर्क\"\n- page in m1: \"मेनू\"\n\n<message id=\"m1\">\nअगर बजट हो तो ब्लॉग भी जोड़ देना। वरना सिर्फ़ होम, मेनू और संपर्क पेज। बजट 15,000 रुपये।\n</message>",
+   "response": "{\n  \"requirements\": [\n    {\n      \"decisionKey\": \"features\",\n      \"subject\": \"blog\",\n      \"value\": \"blog\",\n      \"unit\": null,\n      \"owner\": null,\n      \"modality\": \"conditional\",\n      \"polarity\": \"include\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"अगर बजट हो तो ब्लॉग भी जोड़ देना\"\n        }\n      ]\n    },\n    {\n      \"decisionKey\": \"pages.list\",\n      \"subject\": \"page\",\n      \"value\": \"होम\",\n      \"unit\": null,\n      \"owner\": null,\n      \"modality\": \"required\",\n      \"polarity\": \"include\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"होम\"\n        }\n      ]\n    },\n    {\n      \"decisionKey\": \"pages.list\",\n      \"subject\": \"page\",\n      \"value\": \"मेनू\",\n      \"unit\": null,\n      \"owner\": null,\n      \"modality\": \"required\",\n      \"polarity\": \"include\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"मेनू\"\n        }\n      ]\n    },\n    {\n      \"decisionKey\": \"pages.list\",\n      \"subject\": \"page\",\n      \"value\": \"संपर्क\",\n      \"unit\": null,\n      \"owner\": null,\n      \"modality\": \"required\",\n      \"polarity\": \"include\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"संपर्क\"\n        }\n      ]\n    },\n    {\n      \"decisionKey\": \"budget\",\n      \"subject\": \"budget\",\n      \"value\": \"15,000 रुपये\",\n      \"unit\": null,\n      \"owner\": null,\n      \"modality\": \"required\",\n      \"polarity\": \"include\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"बजट 15,000 रुपये\"\n        }\n      ]\n    }\n  ]\n}"
+  },
+  {
+   "purpose": "verify",
+   "ok": true,
+   "ms": 1232,
+   "model": "gemini-3.1-flash-lite",
+   "tokensIn": 285,
+   "tokensOut": 244,
+   "user": "ID: r1\nCLAIM: Under a condition, the client wants: Blog (conditional). This is about the current project.\nQUOTE: \"अगर बजट हो तो ब्लॉग भी जोड़ देना\"\n<context>अगर बजट हो तो ब्लॉग भी जोड़ देना। वरना सिर्फ़ होम, मेनू और संपर्क पेज।</context>\n\nID: r5\nCLAIM: The client requires: Budget: ₹15,000. This is about the current project.\nQUOTE: \"बजट 15,000 रुपये\"\n<context>वरना सिर्फ़ होम, मेनू और संपर्क पेज। बजट 15,000 रुपये।</context>",
+   "response": "{\n  \"results\": [\n    {\n      \"id\": \"r1\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The text explicitly states that the blog should be added if there is a budget, making it a conditional requirement.\"\n    },\n    {\n      \"id\": \"r5\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The text explicitly mentions the budget of 15,000 rupees for the project.\"\n    }\n  ]\n}"
+  }
+ ],
+ "live": {
+  "mode": "ai",
+  "complete": true,
+  "totalMs": 4169,
+  "calls": 2,
+  "rejections": []
+ },
+ "attempts": [
+  {
+   "at": "2026-12-13T21:22:34.141Z",
+   "complete": true
+  }
+ ]
+}

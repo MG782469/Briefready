@@ -1,0 +1,40 @@
+{
+ "id": "th-08",
+ "recordedAt": "2026-12-13T21:19:06.982Z",
+ "provider": "gemini",
+ "calls": [
+  {
+   "purpose": "extract",
+   "ok": true,
+   "ms": 3767,
+   "model": "gemini-3.1-flash-lite",
+   "tokensIn": 831,
+   "tokensOut": 456,
+   "user": "HINTS (found by rules; make sure each is represented if it is a requirement, exclusion or past context):\n- money in m1: \"15k\"\n- page_count in m1: \"4 pages\"\n- money in m2: \"20k\"\n\n<message id=\"m1\">\nBudget 15k hai, 4 pages chahiye.\n</message>\n<message id=\"m2\">\nBudget 20k kar do, pages same rahenge.\n</message>",
+   "response": "{\n  \"requirements\": [\n    {\n      \"decisionKey\": \"budget\",\n      \"subject\": \"budget\",\n      \"value\": \"15k\",\n      \"unit\": null,\n      \"owner\": null,\n      \"modality\": \"required\",\n      \"polarity\": \"include\",\n      \"context\": \"past\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"Budget 15k hai\"\n        }\n      ]\n    },\n    {\n      \"decisionKey\": \"pages.count\",\n      \"subject\": \"pages count\",\n      \"value\": \"4\",\n      \"unit\": \"pages\",\n      \"owner\": null,\n      \"modality\": \"required\",\n      \"polarity\": \"include\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"4 pages chahiye\"\n        }\n      ]\n    },\n    {\n      \"decisionKey\": \"budget\",\n      \"subject\": \"budget\",\n      \"value\": \"20k\",\n      \"unit\": null,\n      \"owner\": null,\n      \"modality\": \"required\",\n      \"polarity\": \"include\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m2\",\n          \"quote\": \"Budget 20k kar do\"\n        }\n      ]\n    }\n  ]\n}"
+  },
+  {
+   "purpose": "verify",
+   "ok": true,
+   "ms": 1417,
+   "model": "gemini-3.1-flash-lite",
+   "tokensIn": 208,
+   "tokensOut": 195,
+   "user": "ID: r3\nCLAIM: The client requires: Budget: 20,000 (currency not stated). This is about the current project.\nQUOTE: \"Budget 20k kar do\"\n<context>Budget 20k kar do, pages same rahenge.</context>",
+   "response": "{\n  \"results\": [\n    {\n      \"id\": \"r3\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The client explicitly states 'Budget 20k kar do' (make the budget 20k) in the context of the current project.\"\n    }\n  ]\n}"
+  }
+ ],
+ "live": {
+  "mode": "ai",
+  "complete": true,
+  "totalMs": 5187,
+  "calls": 2,
+  "rejections": []
+ },
+ "attempts": [
+  {
+   "at": "2026-12-13T21:19:06.982Z",
+   "complete": true
+  }
+ ]
+}

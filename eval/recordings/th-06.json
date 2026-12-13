@@ -1,0 +1,30 @@
+{
+ "id": "th-06",
+ "recordedAt": "2026-12-13T21:18:40.838Z",
+ "provider": "gemini",
+ "calls": [
+  {
+   "purpose": "extract",
+   "ok": true,
+   "ms": 2621,
+   "model": "gemini-3.1-flash-lite",
+   "tokensIn": 816,
+   "tokensOut": 346,
+   "user": "HINTS (found by rules; make sure each is represented if it is a requirement, exclusion or past context):\n- date in m1: \"1 March.\"\n- date in m2: \"15 February.\"\n\n<message id=\"m1\">\nPlease make the site live by 1 March.\n</message>\n<message id=\"m2\">\nScratch that, we need it live by 15 February.\n</message>",
+   "response": "{\n  \"requirements\": [\n    {\n      \"decisionKey\": \"deadline\",\n      \"subject\": \"deadline\",\n      \"value\": \"1 March\",\n      \"unit\": null,\n      \"owner\": null,\n      \"modality\": \"required\",\n      \"polarity\": \"exclude\",\n      \"context\": \"past\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"Please make the site live by 1 March.\"\n        }\n      ]\n    },\n    {\n      \"decisionKey\": \"deadline\",\n      \"subject\": \"deadline\",\n      \"value\": \"15 February\",\n      \"unit\": null,\n      \"owner\": null,\n      \"modality\": \"required\",\n      \"polarity\": \"include\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m2\",\n          \"quote\": \"we need it live by 15 February.\"\n        }\n      ]\n    }\n  ]\n}"
+  }
+ ],
+ "live": {
+  "mode": "ai",
+  "complete": true,
+  "totalMs": 2622,
+  "calls": 1,
+  "rejections": []
+ },
+ "attempts": [
+  {
+   "at": "2026-12-13T21:18:40.838Z",
+   "complete": true
+  }
+ ]
+}

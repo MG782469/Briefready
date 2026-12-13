@@ -1,0 +1,50 @@
+{
+ "id": "th-17",
+ "recordedAt": "2026-12-13T21:20:59.284Z",
+ "provider": "gemini",
+ "calls": [
+  {
+   "purpose": "extract",
+   "ok": true,
+   "ms": 2005,
+   "model": "gemini-3.1-flash-lite",
+   "tokensIn": 815,
+   "tokensOut": 338,
+   "user": "HINTS (found by rules; make sure each is represented if it is a requirement, exclusion or past context):\n- date in m1: \"30 June\"\n- date in m2: \"30 June\"\n\n<message id=\"m1\">\nDeadline 30 June hai.\n</message>\n<message id=\"m2\">\nHaan 30 June theek hai, aur logo bhi banana hai.\n</message>",
+   "response": "[\n  {\n    \"decisionKey\": \"deadline\",\n    \"subject\": \"deadline\",\n    \"value\": \"30 June\",\n    \"unit\": null,\n    \"owner\": null,\n    \"modality\": \"required\",\n    \"polarity\": \"include\",\n    \"context\": \"current\",\n    \"evidence\": [\n      {\n        \"messageId\": \"m1\",\n        \"quote\": \"Deadline 30 June hai\"\n      }\n    ]\n  },\n  {\n    \"decisionKey\": \"project.type\",\n    \"subject\": \"logo\",\n    \"value\": \"logo\",\n    \"unit\": null,\n    \"owner\": null,\n    \"modality\": \"required\",\n    \"polarity\": \"include\",\n    \"context\": \"current\",\n    \"evidence\": [\n      {\n        \"messageId\": \"m2\",\n        \"quote\": \"logo bhi banana hai\"\n      }\n    ]\n  }\n]"
+  },
+  {
+   "purpose": "extract",
+   "ok": true,
+   "ms": 2608,
+   "model": "gemini-3.1-flash-lite",
+   "tokensIn": 830,
+   "tokensOut": 345,
+   "user": "HINTS (found by rules; make sure each is represented if it is a requirement, exclusion or past context):\n- date in m1: \"30 June\"\n- date in m2: \"30 June\"\n\n<message id=\"m1\">\nDeadline 30 June hai.\n</message>\n<message id=\"m2\">\nHaan 30 June theek hai, aur logo bhi banana hai.\n</message>\n\nYour previous answer was not valid JSON. Return ONLY the JSON object.",
+   "response": "{\n  \"requirements\": [\n    {\n      \"decisionKey\": \"deadline\",\n      \"subject\": \"deadline\",\n      \"value\": \"30 June\",\n      \"unit\": null,\n      \"owner\": null,\n      \"modality\": \"required\",\n      \"polarity\": \"include\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"Deadline 30 June hai.\"\n        }\n      ]\n    },\n    {\n      \"decisionKey\": \"project.type\",\n      \"subject\": \"logo\",\n      \"value\": \"logo\",\n      \"unit\": null,\n      \"owner\": null,\n      \"modality\": \"required\",\n      \"polarity\": \"include\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m2\",\n          \"quote\": \"logo bhi banana hai\"\n        }\n      ]\n    }\n  ]\n}"
+  },
+  {
+   "purpose": "verify",
+   "ok": true,
+   "ms": 1313,
+   "model": "gemini-3.1-flash-lite",
+   "tokensIn": 194,
+   "tokensOut": 174,
+   "user": "ID: r1\nCLAIM: The client requires: Timing: 30 June. This is about the current project.\nQUOTE: \"Deadline 30 June hai.\"\n<context>Deadline 30 June hai.</context>",
+   "response": "{\n  \"results\": [\n    {\n      \"id\": \"r1\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The client explicitly states the deadline is 30 June.\"\n    }\n  ]\n}"
+  }
+ ],
+ "live": {
+  "mode": "ai",
+  "complete": true,
+  "totalMs": 6524,
+  "calls": 3,
+  "rejections": []
+ },
+ "attempts": [
+  {
+   "at": "2026-12-13T21:20:59.284Z",
+   "complete": true
+  }
+ ]
+}
