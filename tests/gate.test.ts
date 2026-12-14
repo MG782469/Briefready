@@ -302,3 +302,66 @@ describe("found by manual Hinglish tests", () => {
     expect(r.status).toBe("unclear");
   });
 });
+
+describe("bugs found by the blind test on real client messages", () => {
+  const t = "Need about 6-7 pages, service details, fleet gallery and contact form.";
+  it("'about 6-7 pages' is not the About page", () => {
+    const r = gate(t, { decisionKey: "pages.list", value: "about", modality: "required", evidence: [{ messageId: "m1", quote: "about" }] });
+    expect("rejectReason" in r && r.rejectReason).toMatch(/roughly/);
+    // a real About page still counts
+    expect(ok(gate("Pages: Home, about us and Contact.", { decisionKey: "pages.list", value: "About", modality: "required", evidence: [{ messageId: "m1", quote: "about us" }] })).status).not.toBe("rejected");
+  });
+  it("'6-7' pages is not a deadline", () => {
+    const r = gate(t, { decisionKey: "deadline", value: "6-7", modality: "required", evidence: [{ messageId: "m1", quote: "6-7" }] });
+    expect("rejectReason" in r && r.rejectReason).toMatch(/not a date/);
+    const whole = gate(t, { decisionKey: "deadline", value: "6-7", modality: "required", evidence: [{ messageId: "m1", quote: "6-7 pages" }] });
+    expect("rejectReason" in whole).toBe(true);
+    const sentence = gate(t, { decisionKey: "deadline", value: "6-7", modality: "required", evidence: [{ messageId: "m1", quote: "Need about 6-7 pages" }] });
+    expect("rejectReason" in sentence).toBe(true);
+    // a real date is untouched
+    expect(ok(gate("Need it live by 15 March.", { decisionKey: "deadline", value: "15 March", modality: "required", evidence: [{ messageId: "m1", quote: "live by 15 March" }] })).status).toBe("confirmed");
+  });
+  it("'next month' has no date, so the deadline stays open", () => {
+    const r = ok(gate("jaldi chahiye next month exhibition hai", { decisionKey: "deadline", value: "next month exhibition hai", modality: "required", evidence: [{ messageId: "m1", quote: "next month exhibition hai" }] }));
+    expect(r.status).toBe("unclear");
+    expect(r.reason).toBe("vague_time");
+  });
+  it("a budget the client hedges ('maybe 12-15k') is not settled", () => {
+    const r = ok(gate("my budget is tight right now maybe 12-15k.", { decisionKey: "budget", value: "12000-15000", modality: "optional", evidence: [{ messageId: "m1", quote: "maybe 12-15k" }] }));
+    expect(r.status).toBe("unclear");
+    expect(r.reason).toBe("vague_budget");
+    // a plain budget still confirms
+    expect(ok(gate("Budget is Rs 20,000.", { decisionKey: "budget", value: "20000", modality: "required", evidence: [{ messageId: "m1", quote: "Budget is Rs 20,000" }] })).status).toBe("confirmed");
+  });
+  it("'table booking rehne do' in a reply un-confirms the earlier 'nice to have' booking and proposes the change", async () => {
+    const m1 = "bro ek restaurant website chahiye, table booking bhi ho jaye toh badhiya.";
+    const m2 = "table booking rehne do abhi, bas menu daal dena";
+    const scripted: Provider = {
+      name: "test",
+      model: "scripted",
+      async complete(purpose, _s, user) {
+        if (purpose === "verify") {
+          const blocks = user.split(/^(?=ID: r\d+$)/m);
+          // the verifier is unsure about the drop, as it was in the live run
+          const results = blocks.flatMap((b) => {
+            const id = /^ID: (r\d+)$/m.exec(b)?.[1];
+            return id ? [{ id, verdict: b.includes("rehne do") ? "not_supported" : "supported" }] : [];
+          });
+          return JSON.stringify({ results });
+        }
+        if (purpose === "extract")
+          return JSON.stringify({
+            requirements: [
+              { decisionKey: "transactions", value: "booking", modality: "preferred", polarity: "include", context: "current", evidence: [{ messageId: "m1", quote: "table booking bhi ho jaye toh badhiya" }] },
+              { decisionKey: "transactions", value: "booking", modality: "required", polarity: "exclude", context: "current", evidence: [{ messageId: "m2", quote: "table booking rehne do abhi" }] },
+            ],
+          });
+        return JSON.stringify({ requirements: [] });
+      },
+    };
+    const a = await analyze({ messages: [{ text: m1 }, { text: m2 }], provider: scripted, mode: "ai" });
+    const booking = a.requirements.filter((r) => r.decisionKey === "transactions");
+    expect(booking.some((r) => r.status === "confirmed")).toBe(false);
+    expect(a.updates.some((u) => u.member === "booking" && !u.applied)).toBe(true);
+  });
+});

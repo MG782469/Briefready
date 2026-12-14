@@ -82,6 +82,8 @@ export function gateOne(raw: unknown, msgs: Message[], seen: SeenText, source: "
     if (!found) return { rejectReason: "V2 quote not found in client text" };
     spans.push(found);
   }
+  const miscount = countMisread(c, spans[0], msgs);
+  if (miscount) return { rejectReason: miscount };
   checks.push({
     name: "V2 Exact span",
     result: "pass",
@@ -130,6 +132,25 @@ export function gateOne(raw: unknown, msgs: Message[], seen: SeenText, source: "
   if (r.fastPath) r.needsVerify = false;
   if ((META_KEYS as readonly string[]).includes(r.decisionKey)) r.needsVerify = false; // context only, never scored
   return r;
+}
+
+// V3 a count read as something else ---------------------------------------------
+const COUNT_UNIT = /^\s*(?:pages?|products?|items?|sections?|screens?|rounds?|revisions?|languages?|photos?|images?|पेज|पन्ने)(?![\p{L}\p{M}])/iu;
+const NUMBER_WORD = /^about\s*(?:\d|one|two|three|four|five|six|seven|eight|nine|ten)(?![a-z])/i;
+/**
+ * "Need about 6-7 pages": "6-7" counts pages, so it is not a date, and "about" means roughly, so it is not the
+ * About page. Found by the blind test on real client messages. Returns the rejection reason, or null.
+ */
+function countMisread(c: Candidate, s: Span, msgs: Message[]): string | null {
+  const text = msgs.find((m) => m.id === s.messageId)?.originalText ?? "";
+  if (c.decisionKey === "deadline" && /\d\s*$/.test(s.text) && COUNT_UNIT.test(text.slice(s.end))) return "V3 the number counts pages or items, not a date";
+  if (c.decisionKey === "deadline" && /^\W*\d+(?:\s*[-–]\s*\d+)?\s*(?:pages?|products?|items?|sections?)\W*$/i.test(s.text)) return "V3 the number counts pages or items, not a date";
+  // the date the candidate names sits right before a count unit inside a longer quote ("Need about 6-7 pages")
+  const at = c.decisionKey === "deadline" && c.value && /\d/.test(c.value) ? s.text.indexOf(c.value) : -1;
+  if (at >= 0 && COUNT_UNIT.test(text.slice(s.start + at + c.value!.length))) return "V3 the number counts pages or items, not a date";
+  if (c.decisionKey === "pages.list" && /^about/i.test(c.value ?? "") && !/about\s+(?:us|me|page)/i.test(s.text) && NUMBER_WORD.test(text.slice(s.start).trimStart()))
+    return "V3 'about' before a number means roughly, not the About page";
+  return null;
 }
 
 function downgrade(r: Requirement, reason: Requirement["reason"]) {
@@ -461,6 +482,15 @@ function applyInstruction(r: Requirement, text: string, span: Span) {
 
 // V8 vagueness ------------------------------------------------------------------
 function applyVagueness(r: Requirement) {
+  // "maybe 12-15k": a budget the client hedges is not settled (a budget cannot be optional)
+  if (r.decisionKey === "budget" && (r.modality === "optional" || r.modality === "conditional")) {
+    r.vagueTerm = r.evidence[0].text;
+    if (r.status === "confirmed") r.status = "unclear";
+    r.reason = "vague_budget";
+    r.needsVerify = false;
+    r.checks.push({ name: "V8 Vagueness", result: "fail", detail: `The client hedges the budget ("${r.evidence[0].text}"), so it is not settled yet.` });
+    return;
+  }
   const cat = DECISION_VAGUE[r.decisionKey];
   if (!cat) {
     r.checks.push({ name: "V8 Vagueness", result: "pass", detail: "No vagueness lexicon for this decision." });
@@ -576,6 +606,29 @@ export function resolveConflicts(reqs: Requirement[], msgs?: Message[]) {
       const values = new Set(firm.map((g) => normValue(g.value)));
       if (values.size > 1) for (const g of firm) markConflict(g, `Different values for the same decision: ${[...values].join(" vs ")}.`);
     }
+  }
+  if (msgs) laterDrops(reqs, msgs);
+}
+
+/**
+ * "Table booking bhi ho jaye toh badhiya", then "table booking rehne do abhi": a later message that drops an item in
+ * the client's own words (a negation in the text, whatever the extractor or verifier said) means the earlier ask is
+ * no longer settled, even if it was only a preference. Both become a conflict, so the freelancer sees the change.
+ * This only ever takes a Confirmed away. Found by the blind test on real client messages.
+ */
+function laterDrops(reqs: Requirement[], msgs: Message[]) {
+  const at = (r: Requirement) => msgs.findIndex((m) => m.id === r.evidence[0]?.messageId);
+  const setLike = (k: string) => DECISION_BY_KEY[decisionOf(k)]?.valueType === "set" && k !== "pages.count";
+  for (const d of reqs) {
+    if (!d.active || d.provenance !== "client" || d.context !== "current" || d.status !== "confirmed" || d.polarity !== "include" || d.conflicted || !setLike(d.decisionKey)) continue;
+    const drops = reqs.filter((c) => {
+      if (c === d || !c.active || c.provenance !== "client" || c.conflicted || c.decisionKey !== d.decisionKey || c.polarity !== "exclude") return false;
+      if (at(c) <= at(d) || normValue(c.value) !== normValue(d.value)) return false;
+      const m = msgs[at(c)];
+      return !!m && plainReading(m.originalText, c.evidence[0]) === "exclude";
+    });
+    if (!drops.length) continue;
+    for (const g of [d, ...drops]) markConflict(g, `The client dropped this in a later message (${drops[0].evidence[0].messageId}).`);
   }
 }
 

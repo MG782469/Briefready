@@ -179,7 +179,21 @@ const DRAFTS: Draft[] = [
 ];
 
 /** The first run on this set, before any fix: the blind number. Filled in after that run is committed. */
-export const BLIND_FIRST_RUN: { commit: string; precision: number | null; recall: number | null; unsupported: number; missingRecall: number | null; confirmedOut: number; bugs: string[] } | null = null;
+export const BLIND_FIRST_RUN: { commit: string; precision: number | null; recall: number | null; unsupported: number; missingRecall: number | null; confirmedOut: number; bugs: string[] } | null = {
+  commit: "7cd8450",
+  precision: 83.3,
+  recall: 73.9,
+  unsupported: 0,
+  missingRecall: 100,
+  confirmedOut: 30,
+  bugs: [
+    "\"about 6-7 pages\": \"about\" was taken as the About page",
+    "\"6-7\" (pages) was taken as a deadline",
+    "\"next month\" was taken as a firm deadline with no date",
+    "\"maybe 12-15k\" was taken as a firm budget",
+    "\"table booking rehne do\" was not read as dropping the booking, so it stayed confirmed",
+  ],
+};
 
 /** Ids the team leader has re-checked by hand against the client's text. */
 export const BLIND_REVIEWED: string[] = [];
