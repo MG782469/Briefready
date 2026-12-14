@@ -135,8 +135,58 @@ export const scopeLink = (origin: string, code: string) => `${origin}/scope#d=${
 
 /** The code from a pasted link or a bare fragment. */
 export function codeFromLink(s: string): string | null {
-  const m = /[#&]d=([zj][A-Za-z0-9_-]+)/.exec(s) ?? /^([zj][A-Za-z0-9_-]{20,})$/.exec(s.trim());
+  const m = /[#&]d=([zjp][A-Za-z0-9_-]+)/.exec(s) ?? /^([zjp][A-Za-z0-9_-]{20,})$/.exec(s.trim());
   return m ? m[1] : null;
+}
+
+// ------------------------------------------------------------------ optional PIN
+// "p" + salt(16) | iv(12) | AES-GCM(kind byte + payload), with the key derived from the PIN (PBKDF2,
+// SHA-256). The PIN is never in the link: without it the brief cannot be read, and a cut or changed
+// link fails the GCM tag check instead of showing something else.
+
+export const PIN_MIN = 6;
+const PIN_ITERATIONS = 150_000;
+const SALT = 16;
+const IV = 12;
+
+export const isProtected = (code: string) => code[0] === "p";
+
+async function pinKey(pin: string, salt: Uint8Array): Promise<CryptoKey> {
+  const base = await crypto.subtle.importKey("raw", new TextEncoder().encode(pin.trim().normalize("NFC")), "PBKDF2", false, ["deriveKey"]);
+  return crypto.subtle.deriveKey({ name: "PBKDF2", hash: "SHA-256", salt: salt as BufferSource, iterations: PIN_ITERATIONS }, base, { name: "AES-GCM", length: 256 }, false, ["encrypt", "decrypt"]);
+}
+
+/** Locks a link code ("z…" or "j…") with a PIN of at least PIN_MIN characters. */
+export async function protectCode(code: string, pin: string): Promise<string> {
+  if (pin.trim().length < PIN_MIN) throw new Error(`The PIN needs at least ${PIN_MIN} characters.`);
+  if (code[0] !== "z" && code[0] !== "j") throw new Error("Not a scope link code.");
+  const payload = unb64url(code.slice(1));
+  const plain = new Uint8Array(1 + payload.length);
+  plain[0] = code.charCodeAt(0);
+  plain.set(payload, 1);
+  const salt = crypto.getRandomValues(new Uint8Array(SALT));
+  const iv = crypto.getRandomValues(new Uint8Array(IV));
+  const ct = new Uint8Array(await crypto.subtle.encrypt({ name: "AES-GCM", iv }, await pinKey(pin, salt), plain));
+  const out = new Uint8Array(SALT + IV + ct.length);
+  out.set(salt);
+  out.set(iv, SALT);
+  out.set(ct, SALT + IV);
+  return "p" + b64url(out);
+}
+
+/** The inner link code, or null for a wrong PIN or a cut or changed link. Never throws. */
+export async function unprotectCode(code: string, pin: string): Promise<string | null> {
+  try {
+    if (!isProtected(code) || !pin.trim()) return null;
+    const body = unb64url(code.slice(1));
+    if (body.length < SALT + IV + 17 || body.length > 64_000) return null;
+    const key = await pinKey(pin, body.slice(0, SALT));
+    const plain = new Uint8Array(await crypto.subtle.decrypt({ name: "AES-GCM", iv: body.slice(SALT, SALT + IV) }, key, body.slice(SALT + IV)));
+    const kind = String.fromCharCode(plain[0]);
+    return kind === "z" || kind === "j" ? kind + b64url(plain.slice(1)) : null;
+  } catch {
+    return null;
+  }
 }
 
 // ------------------------------------------------------------------ the client's answer
@@ -278,13 +328,14 @@ export function checkScope(locked: LockedScope, a: Analysis): ScopeFinding[] {
 
 /** What the freelancer's tab keeps (session + saved reviews): the version they sent, and the locked scope. */
 export interface ScopeState {
-  sent?: { doc: ScopeDoc; code: string; at: string };
+  sent?: { doc: ScopeDoc; code: string; at: string; /** set when the link is locked with a PIN (kept in this browser only) */ pin?: string };
   locked?: LockedScope;
 }
 
 /** WhatsApp text the freelancer sends with the link. */
-export const shareMessage = (link: string) =>
-  `Hi! Before I send the quote, please check the project scope. Every line is in your own words. Tick yes or change on each line and send me the reply: ${link}`;
+export const shareMessage = (link: string, withPin = false) =>
+  `Hi! Before I send the quote, please check the project scope. Every line is in your own words. Tick yes or change on each line and send me the reply: ${link}` +
+  (withPin ? "\nThe page is protected with a PIN. I will send you the PIN separately." : "");
 
 /** WhatsApp text for the change requests found after the lock. */
 export function changeRequestMessage(locked: LockedScope, findings: ScopeFinding[]): string {

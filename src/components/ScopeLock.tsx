@@ -13,6 +13,8 @@ import {
   encodeScope,
   lockScope,
   parseReply,
+  PIN_MIN,
+  protectCode,
   scopeHash,
   scopeLink,
   shareMessage,
@@ -24,6 +26,8 @@ import {
 } from "@/lib/engine/scope";
 
 const origin = () => (typeof window === "undefined" ? "" : window.location.origin);
+/** 8 random digits: easy to say on a call or type on a phone. */
+const randomPin = () => Array.from(crypto.getRandomValues(new Uint32Array(8)), (n) => n % 10).join("");
 
 async function openScope(brief: Brief, ver: number, mode: "print" | "preview") {
   // open the tab first (popup blockers allow it only inside the click), then point it at the link
@@ -40,18 +44,24 @@ export function ScopePanel({ brief, ver, messagesCount, scope, setScope }: { bri
   const [reply, setReply] = useState<{ parsed: ScopeReply } | { error: string } | null>(null);
   const [confirmUnlock, setConfirmUnlock] = useState(false);
   const [open, setOpen] = useState(false);
+  const [pin, setPin] = useState("");
+  const pinShort = pin.trim().length > 0 && pin.trim().length < PIN_MIN;
   const current = useMemo(() => buildScope(brief, ver, new Date(scope.sent?.at ?? Date.now())), [brief, ver, scope.sent?.at]);
   const signable = current.lines.length;
   const stale = !!scope.sent && scopeHash({ ...current, at: scope.sent.doc.at }) !== scopeHash(scope.sent.doc);
   const link = scope.sent ? scopeLink(origin(), scope.sent.code) : "";
 
   async function create() {
+    // a new link for a changed brief keeps the PIN of the one it replaces
+    const p = (pin.trim() || scope.sent?.pin || "").trim();
+    if (p && p.length < PIN_MIN) return;
     const doc = buildScope(brief, ver, new Date());
-    const code = await encodeScope(doc);
-    setScope({ ...scope, sent: { doc, code, at: new Date().toISOString() } });
+    const plain = await encodeScope(doc);
+    const code = p ? await protectCode(plain, p) : plain;
+    setScope({ ...scope, sent: { doc, code, at: new Date().toISOString(), ...(p ? { pin: p } : {}) } });
     setReply(null);
     setReplyText("");
-    toast("Sign-off link ready: send it to the client");
+    toast(p ? "Sign-off link ready, locked with a PIN: send the PIN separately" : "Sign-off link ready: send it to the client");
   }
 
   function check() {
@@ -157,8 +167,28 @@ export function ScopePanel({ brief, ver, messagesCount, scope, setScope }: { bri
           {signable === 0 ? (
             <p className="mt-1 text-[13px] text-ink-2">Nothing is confirmed yet. Settle at least one line (or add your own) before asking for a sign-off.</p>
           ) : !scope.sent ? (
-            <div className="mt-2 flex flex-wrap gap-2">
-              <Button variant="primary" size="sm" onClick={() => void create()}>
+            <>
+              <div className="mt-2 flex flex-wrap items-center gap-2 text-[12.5px]">
+                <label htmlFor="scope-pin-set" className="font-semibold text-ink-2">
+                  PIN (optional)
+                </label>
+                <input
+                  id="scope-pin-set"
+                  value={pin}
+                  onChange={(e) => setPin(e.target.value)}
+                  placeholder={`at least ${PIN_MIN} characters`}
+                  autoComplete="off"
+                  className="h-8 w-44 rounded-lg border border-line bg-white px-2 font-mono text-[12.5px] focus:border-brand focus:outline-none"
+                />
+                <Button size="sm" variant="ghost" onClick={() => setPin(randomPin())}>
+                  Make one
+                </Button>
+                <span className={pinShort ? "text-warn" : "text-muted"}>
+                  {pinShort ? `The PIN needs at least ${PIN_MIN} characters.` : "Only someone with the PIN can open the link. Send the PIN separately."}
+                </span>
+              </div>
+              <div className="mt-2 flex flex-wrap gap-2">
+              <Button variant="primary" size="sm" onClick={() => void create()} disabled={pinShort}>
                 <Send size={14} /> Create sign-off link ({signable} line{signable === 1 ? "" : "s"})
               </Button>
               <Button size="sm" onClick={() => void openScope(brief, ver, "preview")}>
@@ -167,7 +197,8 @@ export function ScopePanel({ brief, ver, messagesCount, scope, setScope }: { bri
               <Button size="sm" onClick={() => void openScope(brief, ver, "print")}>
                 <Download size={14} /> PDF
               </Button>
-            </div>
+              </div>
+            </>
           ) : (
             <div className="mt-2 flex flex-col gap-2">
               <div className="flex gap-2">
@@ -178,7 +209,7 @@ export function ScopePanel({ brief, ver, messagesCount, scope, setScope }: { bri
               </div>
               <div className="flex flex-wrap gap-2">
                 <a
-                  href={`https://wa.me/?text=${encodeURIComponent(shareMessage(link))}`}
+                  href={`https://wa.me/?text=${encodeURIComponent(shareMessage(link, !!scope.sent.pin))}`}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="inline-flex h-8 items-center gap-1.5 rounded-lg bg-[#1fa855] px-2.5 text-[13px] font-semibold text-white hover:bg-[#178a45]"
@@ -193,6 +224,17 @@ export function ScopePanel({ brief, ver, messagesCount, scope, setScope }: { bri
                 </a>
                 <span className="self-center font-mono text-[11px] text-muted">v{scope.sent.doc.ver} · ref {scopeHash(scope.sent.doc)}</span>
               </div>
+              {scope.sent.pin && (
+                <p className="flex flex-wrap items-center gap-2 rounded-lg bg-brand-soft/60 px-2.5 py-1.5 text-[12.5px] text-ink-2" data-testid="scope-pin-note">
+                  <Lock size={13} className="text-brand" />
+                  <span>
+                    Locked with PIN <b className="font-mono tracking-widest text-ink">{scope.sent.pin}</b>. Send the PIN separately, not in the same message as the link.
+                  </span>
+                  <Button size="sm" variant="ghost" onClick={async () => (await copy(scope.sent?.pin ?? "")) && toast("PIN copied")}>
+                    <Copy size={13} /> Copy PIN
+                  </Button>
+                </p>
+              )}
               {stale && (
                 <p className="flex flex-wrap items-center gap-2 rounded-lg bg-warn-soft px-2.5 py-1.5 text-[12.5px] text-warn" role="status">
                   <Alert size={14} /> The brief changed after you sent this link. Send a new one, so the client signs what you will deliver.

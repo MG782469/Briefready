@@ -122,3 +122,45 @@ test("scope lock: the freelancer's own note reaches the client page and its PDF"
   await expect(c.getByRole("region", { name: "Still to agree" }).getByRole("listitem").filter({ hasText: "I will suggest a plan on the call" })).toBeVisible();
   await ctx.close();
 });
+
+test("scope lock with a PIN: the link opens only with the PIN, then signs off and locks as usual", async ({ page, browser, isMobile }) => {
+  test.skip(isMobile, "the freelancer side runs on desktop; the client side always runs on a phone context");
+  await trapBrief(page);
+  await page.getByRole("tab", { name: /Brief/ }).click();
+  await page.getByLabel("PIN (optional)").fill("12345");
+  await expect(page.getByRole("button", { name: /Create sign-off link/ })).toBeDisabled();
+  await page.getByRole("button", { name: "Make one" }).click();
+  const pin = await page.getByLabel("PIN (optional)").inputValue();
+  expect(pin).toMatch(/^\d{8}$/);
+  await page.getByRole("button", { name: /Create sign-off link/ }).click();
+  await expect(page.getByTestId("scope-pin-note")).toContainText(pin);
+  const link = await page.getByLabel("Sign-off link").inputValue();
+  expect(new URL(link).hash.startsWith("#d=p")).toBe(true);
+  expect(link).not.toContain(pin);
+  const wa = decodeURIComponent((await page.getByRole("link", { name: /Send on WhatsApp/ }).getAttribute("href"))!);
+  expect(wa).toContain("protected with a PIN");
+  expect(wa).not.toContain(pin);
+
+  // the client sees nothing until the PIN is right
+  const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
+  const c = await ctx.newPage();
+  await c.goto(link);
+  await expect(c.getByRole("heading", { name: /protected with a PIN/ })).toBeVisible();
+  await expect(c.getByTestId("scope-line-1")).toHaveCount(0);
+  await c.getByLabel("PIN", { exact: true }).fill("00000000");
+  await c.getByRole("button", { name: "Open the scope" }).click();
+  await expect(c.getByRole("alert").filter({ hasText: "PIN" })).toContainText("does not open this link");
+  await expect(c.getByTestId("scope-line-1")).toHaveCount(0);
+  await c.getByLabel("PIN", { exact: true }).fill(pin);
+  await c.getByRole("button", { name: "Open the scope" }).click();
+  await expect(c.getByTestId("scope-line-1")).toContainText("You said:");
+  await c.getByRole("button", { name: /Everything is right/ }).click();
+  const href = await c.getByRole("link", { name: /Send reply on WhatsApp/ }).getAttribute("href");
+  await ctx.close();
+
+  // the reply code is the same as without a PIN, so the lock works as before
+  await page.getByLabel("Client's reply").fill(decodeURIComponent(href!.split("text=")[1]));
+  await page.getByRole("button", { name: /Check reply/ }).click();
+  await page.getByRole("button", { name: /Lock scope/ }).click();
+  await expect(page.getByTestId("scope-locked")).toContainText(/Scope locked · v1/);
+});

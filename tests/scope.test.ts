@@ -12,12 +12,16 @@ import {
   codeFromLink,
   decodeScope,
   encodeScope,
+  isProtected,
   lockScope,
   parseReply,
+  protectCode,
   replyCode,
   replyMessage,
   scopeHash,
   scopeLink,
+  shareMessage,
+  unprotectCode,
   verifyReply,
   type Answer,
   type ScopeDoc,
@@ -115,6 +119,53 @@ describe("the scope document", () => {
       const bad = await decodeScope(code.slice(0, i) + c + code.slice(i + 1));
       if (bad) expect(JSON.stringify(bad) === JSON.stringify(doc) || scopeHash(bad) !== scopeHash(doc)).toBe(true);
     }
+  });
+});
+
+describe("a link locked with a PIN", () => {
+  it("opens only with the right PIN, gives the same brief and reply code, and never carries the PIN", async () => {
+    const { doc } = await signedOff();
+    const plain = await encodeScope(doc);
+    const code = await protectCode(plain, "4829 13");
+    expect(isProtected(code)).toBe(true);
+    const link = scopeLink("https://briefready.example", code);
+    expect(new URL(link).search).toBe("");
+    expect(link).not.toContain("4829");
+    expect(codeFromLink(link)).toBe(code);
+    // without the PIN the brief is unreadable: no client words appear in the link
+    expect(await decodeScope(code)).toBeNull();
+    expect(Buffer.from(code.slice(1), "base64url").toString("latin1")).not.toContain("pages");
+    // spaces around the PIN do not matter; the PIN itself does
+    const inner = await unprotectCode(code, " 4829 13 ");
+    expect(inner).toBe(plain);
+    const back = await decodeScope(inner!);
+    expect(back).toEqual(doc);
+    expect(scopeHash(back!)).toBe(scopeHash(doc));
+    expect(await unprotectCode(code, "482913")).toBeNull();
+    expect(await unprotectCode(code, "")).toBeNull();
+    // the same brief and PIN give a different link each time (fresh salt and IV)
+    expect(await protectCode(plain, "4829 13")).not.toBe(code);
+  });
+
+  it("refuses a cut or changed link, a short PIN, and a code that is not a scope", async () => {
+    const { doc } = await signedOff();
+    const code = await protectCode(await encodeScope(doc), "correct horse");
+    expect(await unprotectCode(code.slice(0, code.length - 4), "correct horse")).toBeNull();
+    for (let i = 2; i < code.length; i += 11) {
+      const c = code[i] === "A" ? "B" : "A";
+      expect(await unprotectCode(code.slice(0, i) + c + code.slice(i + 1), "correct horse")).toBeNull();
+    }
+    expect(await unprotectCode("p", "correct horse")).toBeNull();
+    expect(await unprotectCode(await encodeScope(doc), "correct horse")).toBeNull();
+    await expect(protectCode(await encodeScope(doc), "12345")).rejects.toThrow(/at least 6/);
+    await expect(protectCode("pXYZ", "correct horse")).rejects.toThrow();
+  });
+
+  it("the WhatsApp message says the PIN comes separately, and does not contain it", () => {
+    const msg = shareMessage("https://briefready.example/scope#d=pABC", true);
+    expect(msg).toMatch(/protected with a PIN/);
+    expect(msg).toMatch(/separately/);
+    expect(shareMessage("https://briefready.example/scope#d=zABC")).not.toMatch(/PIN/);
   });
 });
 

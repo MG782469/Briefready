@@ -3,12 +3,12 @@
  * The page the CLIENT opens (Scope Lock). The brief arrives inside the link's #fragment, which the
  * browser never sends to a server. Answers stay in this tab until the client sends the WhatsApp reply.
  */
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { Check, CheckCircle, Copy, Download, Info, Lock, Pencil, Quote, Send, Shield } from "./icons";
 import { Button, Logo, Toaster, toast, useCopy } from "./ui";
-import { codeFromLink, decodeScope, replyCode, replyMessage, SCOPE_SECTION, scopeHash, type Answer, type ScopeDoc, type ScopeLine } from "@/lib/engine/scope";
+import { codeFromLink, decodeScope, isProtected, replyCode, replyMessage, SCOPE_SECTION, scopeHash, unprotectCode, type Answer, type ScopeDoc, type ScopeLine } from "@/lib/engine/scope";
 
-type Loaded = { state: "loading" } | { state: "invalid" } | { state: "ok"; doc: ScopeDoc; hash: string };
+type Loaded = { state: "loading" } | { state: "invalid" } | { state: "pin"; code: string } | { state: "ok"; doc: ScopeDoc; hash: string };
 
 export function ScopeView() {
   const [loaded, setLoaded] = useState<Loaded>({ state: "loading" });
@@ -18,30 +18,36 @@ export function ScopeView() {
   const [preview, setPreview] = useState(false);
   const copy = useCopy();
 
+  const show = useCallback((doc: ScopeDoc) => {
+    const hash = scopeHash(doc);
+    setLoaded({ state: "ok", doc, hash });
+    const params = new URLSearchParams(window.location.search);
+    setPreview(params.has("print") || params.has("preview"));
+    try {
+      const saved = JSON.parse(sessionStorage.getItem(`briefready.scope.${hash}`) ?? "null");
+      setAnswers(saved?.answers?.length === doc.lines.length ? saved.answers : doc.lines.map(() => null));
+      setNotes(saved?.notes ?? {});
+      setSent(!!saved?.sent);
+    } catch {
+      setAnswers(doc.lines.map(() => null));
+    }
+    if (params.has("print")) setTimeout(() => window.print(), 400);
+  }, []);
+
   // read the fragment (and follow it if the client pastes another link into the same tab)
   useEffect(() => {
     const load = async () => {
       const code = codeFromLink(window.location.hash);
+      // a link locked with a PIN: nothing is shown until the client types the PIN
+      if (code && isProtected(code)) return setLoaded({ state: "pin", code });
       const doc = code ? await decodeScope(code) : null;
       if (!doc) return setLoaded({ state: "invalid" });
-      const hash = scopeHash(doc);
-      setLoaded({ state: "ok", doc, hash });
-      const params = new URLSearchParams(window.location.search);
-      setPreview(params.has("print") || params.has("preview"));
-      try {
-        const saved = JSON.parse(sessionStorage.getItem(`briefready.scope.${hash}`) ?? "null");
-        setAnswers(saved?.answers?.length === doc.lines.length ? saved.answers : doc.lines.map(() => null));
-        setNotes(saved?.notes ?? {});
-        setSent(!!saved?.sent);
-      } catch {
-        setAnswers(doc.lines.map(() => null));
-      }
-      if (params.has("print")) setTimeout(() => window.print(), 400);
+      show(doc);
     };
     void load();
     window.addEventListener("hashchange", load);
     return () => window.removeEventListener("hashchange", load);
-  }, []);
+  }, [show]);
 
   // a refresh keeps the client's ticks (this tab only)
   useEffect(() => {
@@ -58,6 +64,7 @@ export function ScopeView() {
   const message = useMemo(() => (loaded.state === "ok" && complete ? replyMessage(loaded.doc, answers as Answer[], notes) : ""), [loaded, complete, answers, notes]);
 
   if (loaded.state === "loading") return <Shell><p className="py-20 text-center text-sm text-muted">Opening the scope…</p></Shell>;
+  if (loaded.state === "pin") return <PinGate code={loaded.code} onOpen={show} />;
   if (loaded.state === "invalid")
     return (
       <Shell>
@@ -273,6 +280,64 @@ function LineCard({ line, answer, note, preview, onAnswer, onNote }: { line: Sco
         </label>
       )}
     </li>
+  );
+}
+
+/** Asks for the PIN of a locked link. The PIN is checked in this browser only; a wrong PIN shows nothing. */
+function PinGate({ code, onOpen }: { code: string; onOpen: (doc: ScopeDoc) => void }) {
+  const [pin, setPin] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [wrong, setWrong] = useState(false);
+  const submit = async () => {
+    if (!pin.trim() || busy) return;
+    setBusy(true);
+    setWrong(false);
+    const inner = await unprotectCode(code, pin);
+    const doc = inner ? await decodeScope(inner) : null;
+    setBusy(false);
+    if (doc) onOpen(doc);
+    else setWrong(true);
+  };
+  return (
+    <Shell>
+      <form
+        className="card mx-auto mt-10 max-w-md p-6"
+        onSubmit={(e) => {
+          e.preventDefault();
+          void submit();
+        }}
+      >
+        <Lock size={22} className="text-brand" />
+        <h1 className="mt-2 text-lg font-bold">This scope is protected with a PIN</h1>
+        <p className="mt-1 text-sm text-ink-2">Your freelancer sends the PIN separately from the link, for example on a call or in another message.</p>
+        <label htmlFor="scope-pin" className="mt-4 block text-[13px] font-semibold">
+          PIN
+        </label>
+        <input
+          id="scope-pin"
+          type="password"
+          autoComplete="off"
+          autoFocus
+          value={pin}
+          onChange={(e) => {
+            setPin(e.target.value);
+            setWrong(false);
+          }}
+          className="mt-1 h-10 w-full rounded-lg border border-line bg-white px-3 text-[15px] tracking-widest focus:border-brand focus:outline-none"
+        />
+        {wrong && (
+          <p className="mt-2 text-[13px] text-bad" role="alert">
+            That PIN does not open this link. Check the PIN with your freelancer, and that the link was opened in full.
+          </p>
+        )}
+        <Button type="submit" variant="primary" className="mt-4 w-full" disabled={!pin.trim() || busy}>
+          {busy ? "Checking…" : "Open the scope"}
+        </Button>
+        <p className="mt-3 flex items-start gap-1.5 text-[12px] text-muted">
+          <Shield size={13} className="mt-0.5 shrink-0" /> The PIN is checked on this phone. It is never sent anywhere.
+        </p>
+      </form>
+    </Shell>
   );
 }
 
