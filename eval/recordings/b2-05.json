@@ -1,0 +1,40 @@
+{
+ "id": "b2-05",
+ "recordedAt": "2026-12-14T08:49:34.169Z",
+ "provider": "gemini",
+ "calls": [
+  {
+   "purpose": "extract",
+   "ok": true,
+   "ms": 2412,
+   "model": "gemini-3.1-flash-lite",
+   "tokensIn": 848,
+   "tokensOut": 1074,
+   "user": "HINTS (found by rules; make sure each is represented if it is a requirement, exclusion or past context):\n- date in m1: \"6-7\"\n- money in m1: \"6\"\n- money in m1: \"7k\"\n- page_count in m1: \"1-page\"\n\n<message id=\"m1\">\nHi! Looking to get a simple 1-page event website made for our college fest next month. Schedule, speakers, sponsors and registration link. Budget is limited since its student funded, around 6-7k.\n</message>",
+   "response": "{\n  \"requirements\": [\n    {\n      \"decisionKey\": \"project.type\",\n      \"subject\": \"website\",\n      \"value\": \"event website\",\n      \"unit\": null,\n      \"owner\": null,\n      \"modality\": \"required\",\n      \"polarity\": \"include\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"event website\"\n        }\n      ]\n    },\n    {\n      \"decisionKey\": \"pages.count\",\n      \"subject\": \"pages\",\n      \"value\": \"1-page\",\n      \"unit\": \"page\",\n      \"owner\": null,\n      \"modality\": \"required\",\n      \"polarity\": \"include\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"1-page\"\n        }\n      ]\n    },\n    {\n      \"decisionKey\": \"design.style\",\n      \"subject\": \"design\",\n      \"value\": \"simple\",\n      \"unit\": null,\n      \"owner\": null,\n      \"modality\": \"required\",\n      \"polarity\": \"include\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"simple\"\n        }\n      ]\n    },\n    {\n      \"decisionKey\": \"deadline\",\n      \"subject\": \"deadline\",\n      \"value\": \"next month\",\n      \"unit\": null,\n      \"owner\": null,\n      \"modality\": \"required\",\n      \"polarity\": \"include\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"next month\"\n        }\n      ]\n    },\n    {\n      \"decisionKey\": \"features\",\n      \"subject\": \"feature\",\n      \"value\": \"Schedule\",\n      \"unit\": null,\n      \"owner\": null,\n      \"modality\": \"required\",\n      \"polarity\": \"include\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"Schedule\"\n        }\n      ]\n    },\n    {\n      \"decisionKey\": \"features\",\n      \"subject\": \"feature\",\n      \"value\": \"speakers\",\n      \"unit\": null,\n      \"owner\": null,\n      \"modality\": \"required\",\n      \"polarity\": \"include\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"speakers\"\n        }\n      ]\n    },\n    {\n      \"decisionKey\": \"features\",\n      \"subject\": \"feature\",\n      \"value\": \"sponsors\",\n      \"unit\": null,\n      \"owner\": null,\n      \"modality\": \"required\",\n      \"polarity\": \"include\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"sponsors\"\n        }\n      ]\n    },\n    {\n      \"decisionKey\": \"features\",\n      \"subject\": \"feature\",\n      \"value\": \"registration link\",\n      \"unit\": null,\n      \"owner\": null,\n      \"modality\": \"required\",\n      \"polarity\": \"include\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"registration link\"\n        }\n      ]\n    },\n    {\n      \"decisionKey\": \"budget\",\n      \"subject\": \"budget\",\n      \"value\": \"6-7k\",\n      \"unit\": null,\n      \"owner\": null,\n      \"modality\": \"required\",\n      \"polarity\": \"include\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"6-7k\"\n        }\n      ]\n    }\n  ]\n}"
+  },
+  {
+   "purpose": "verify",
+   "ok": true,
+   "ms": 3484,
+   "model": "gemini-3.1-flash-lite",
+   "tokensIn": 528,
+   "tokensOut": 378,
+   "user": "ID: r5\nCLAIM: The client requires: Schedule. This is about the current project.\nQUOTE: \"Schedule\"\n<context>Looking to get a simple 1-page event website made for our college fest next month. Schedule, speakers, sponsors and registration link. Budget is limited since its student funded, around 6-7k.</context>\n\nID: r6\nCLAIM: The client requires: Speakers. This is about the current project.\nQUOTE: \"speakers\"\n<context>Looking to get a simple 1-page event website made for our college fest next month. Schedule, speakers, sponsors and registration link. Budget is limited since its student funded, around 6-7k.</context>\n\nID: r7\nCLAIM: The client requires: Sponsors. This is about the current project.\nQUOTE: \"sponsors\"\n<context>Looking to get a simple 1-page event website made for our college fest next month. Schedule, speakers, sponsors and registration link. Budget is limited since its student funded, around 6-7k.</context>\n\nID: r8\nCLAIM: The client requires: Registration link. This is about the current project.\nQUOTE: \"registration link\"\n<context>Looking to get a simple 1-page event website made for our college fest next month. Schedule, speakers, sponsors and registration link. Budget is limited since its student funded, around 6-7k.</context>\n\nID: r9\nCLAIM: The client requires: Budget: 6,000–7,000 (currency not stated). This is about the current project.\nQUOTE: \"6-7k\"\n<context>Schedule, speakers, sponsors and registration link. Budget is limited since its student funded, around 6-7k.</context>",
+   "response": "{\n  \"results\": [\n    {\n      \"id\": \"r5\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The client explicitly lists 'Schedule' as a component of the website they want to be made.\"\n    },\n    {\n      \"id\": \"r6\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The client explicitly lists 'speakers' as a component of the website they want to be made.\"\n    },\n    {\n      \"id\": \"r7\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The client explicitly lists 'sponsors' as a component of the website they want to be made.\"\n    },\n    {\n      \"id\": \"r8\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The client explicitly lists 'registration link' as a component of the website they want to be made.\"\n    },\n    {\n      \"id\": \"r9\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The client explicitly states the budget is 'around 6-7k' for the current project.\"\n    }\n  ]\n}"
+  }
+ ],
+ "live": {
+  "mode": "ai",
+  "complete": true,
+  "totalMs": 5902,
+  "calls": 2,
+  "rejections": []
+ },
+ "attempts": [
+  {
+   "at": "2026-12-14T08:49:34.169Z",
+   "complete": true
+  }
+ ]
+}

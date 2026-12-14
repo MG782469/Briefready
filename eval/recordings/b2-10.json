@@ -1,0 +1,40 @@
+{
+ "id": "b2-10",
+ "recordedAt": "2026-12-14T08:50:46.722Z",
+ "provider": "gemini",
+ "calls": [
+  {
+   "purpose": "extract",
+   "ok": true,
+   "ms": 2500,
+   "model": "gemini-3.1-flash-lite",
+   "tokensIn": 856,
+   "tokensOut": 994,
+   "user": "HINTS (found by rules; make sure each is represented if it is a requirement, exclusion or past context):\n- page_count in m1: \"5 pages\"\n- page in m1: \"home\"\n- page in m1: \"services\"\n- page in m1: \"blog\"\n- page in m1: \"contact\"\n\n<message id=\"m1\">\nhi, last developer left our wordpress site half done. we basically need 5 pages—home, services, case studies, blog, contact. content is already written in a word doc. need it finished within 10 days.\n</message>",
+   "response": "{\n  \"requirements\": [\n    {\n      \"decisionKey\": \"pages.count\",\n      \"subject\": \"pages\",\n      \"value\": \"5\",\n      \"unit\": \"pages\",\n      \"owner\": null,\n      \"modality\": \"required\",\n      \"polarity\": \"include\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"we basically need 5 pages\"\n        }\n      ]\n    },\n    {\n      \"decisionKey\": \"pages.list\",\n      \"subject\": \"page\",\n      \"value\": \"home\",\n      \"unit\": null,\n      \"owner\": null,\n      \"modality\": \"required\",\n      \"polarity\": \"include\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"home\"\n        }\n      ]\n    },\n    {\n      \"decisionKey\": \"pages.list\",\n      \"subject\": \"page\",\n      \"value\": \"services\",\n      \"unit\": null,\n      \"owner\": null,\n      \"modality\": \"required\",\n      \"polarity\": \"include\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"services\"\n        }\n      ]\n    },\n    {\n      \"decisionKey\": \"pages.list\",\n      \"subject\": \"page\",\n      \"value\": \"case studies\",\n      \"unit\": null,\n      \"owner\": null,\n      \"modality\": \"required\",\n      \"polarity\": \"include\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"case studies\"\n        }\n      ]\n    },\n    {\n      \"decisionKey\": \"pages.list\",\n      \"subject\": \"page\",\n      \"value\": \"blog\",\n      \"unit\": null,\n      \"owner\": null,\n      \"modality\": \"required\",\n      \"polarity\": \"include\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"blog\"\n        }\n      ]\n    },\n    {\n      \"decisionKey\": \"pages.list\",\n      \"subject\": \"page\",\n      \"value\": \"contact\",\n      \"unit\": null,\n      \"owner\": null,\n      \"modality\": \"required\",\n      \"polarity\": \"include\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"contact\"\n        }\n      ]\n    },\n    {\n      \"decisionKey\": \"content.text.owner\",\n      \"subject\": \"content\",\n      \"value\": \"client\",\n      \"unit\": null,\n      \"owner\": \"client\",\n      \"modality\": \"required\",\n      \"polarity\": \"include\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"content is already written in a word doc\"\n        }\n      ]\n    },\n    {\n      \"decisionKey\": \"deadline\",\n      \"subject\": \"deadline\",\n      \"value\": \"10 days\",\n      \"unit\": \"days\",\n      \"owner\": null,\n      \"modality\": \"required\",\n      \"polarity\": \"include\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"need it finished within 10 days\"\n        }\n      ]\n    }\n  ]\n}"
+  },
+  {
+   "purpose": "verify",
+   "ok": true,
+   "ms": 868,
+   "model": "gemini-3.1-flash-lite",
+   "tokensIn": 223,
+   "tokensOut": 191,
+   "user": "ID: r7\nCLAIM: The client requires: Client provides the text. This is about the current project.\nQUOTE: \"content is already written in a word doc\"\n<context>we basically need 5 pages—home, services, case studies, blog, contact. content is already written in a word doc. need it finished within 10 days.</context>",
+   "response": "{\n  \"results\": [\n    {\n      \"id\": \"r7\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The client explicitly states that the content is already written in a word document for the current project, implying they will provide it.\"\n    }\n  ]\n}"
+  }
+ ],
+ "live": {
+  "mode": "ai",
+  "complete": true,
+  "totalMs": 3669,
+  "calls": 2,
+  "rejections": []
+ },
+ "attempts": [
+  {
+   "at": "2026-12-14T08:50:46.722Z",
+   "complete": true
+  }
+ ]
+}

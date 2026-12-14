@@ -1,0 +1,40 @@
+{
+ "id": "b2-09",
+ "recordedAt": "2026-12-14T08:50:35.032Z",
+ "provider": "gemini",
+ "calls": [
+  {
+   "purpose": "extract",
+   "ok": true,
+   "ms": 2632,
+   "model": "gemini-3.1-flash-lite",
+   "tokensIn": 832,
+   "tokensOut": 714,
+   "user": "HINTS (found by rules; make sure each is represented if it is a requirement, exclusion or past context):\n- money in m1: \"25\"\n- money in m1: \"30k\"\n\n<message id=\"m1\">\nbhai mere papa ka hardware aur sanitaryware ka showroom hai, uske liye ek catalog type website chahiye dealers ko dikhane ke liye. rate list login ke baad dikhe aisa ho sakta hai kya? budget 25-30k tak dekh lenge\n</message>",
+   "response": "{\n  \"requirements\": [\n    {\n      \"decisionKey\": \"business\",\n      \"subject\": \"business type\",\n      \"value\": \"hardware aur sanitaryware ka showroom\",\n      \"unit\": null,\n      \"owner\": null,\n      \"modality\": \"required\",\n      \"polarity\": \"include\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"papa ka hardware aur sanitaryware ka showroom hai\"\n        }\n      ]\n    },\n    {\n      \"decisionKey\": \"project.type\",\n      \"subject\": \"website type\",\n      \"value\": \"catalog type website\",\n      \"unit\": null,\n      \"owner\": null,\n      \"modality\": \"required\",\n      \"polarity\": \"include\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"ek catalog type website chahiye\"\n        }\n      ]\n    },\n    {\n      \"decisionKey\": \"goal\",\n      \"subject\": \"website purpose\",\n      \"value\": \"dealers ko dikhane ke liye\",\n      \"unit\": null,\n      \"owner\": null,\n      \"modality\": \"required\",\n      \"polarity\": \"include\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"dealers ko dikhane ke liye\"\n        }\n      ]\n    },\n    {\n      \"decisionKey\": \"features\",\n      \"subject\": \"rate list access\",\n      \"value\": \"rate list login ke baad dikhe\",\n      \"unit\": null,\n      \"owner\": null,\n      \"modality\": \"preferred\",\n      \"polarity\": \"include\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"rate list login ke baad dikhe aisa ho sakta hai kya?\"\n        }\n      ]\n    },\n    {\n      \"decisionKey\": \"budget\",\n      \"subject\": \"project budget\",\n      \"value\": \"25-30k\",\n      \"unit\": null,\n      \"owner\": null,\n      \"modality\": \"required\",\n      \"polarity\": \"include\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"budget 25-30k tak dekh lenge\"\n        }\n      ]\n    }\n  ]\n}"
+  },
+  {
+   "purpose": "verify",
+   "ok": true,
+   "ms": 2713,
+   "model": "gemini-3.1-flash-lite",
+   "tokensIn": 435,
+   "tokensOut": 281,
+   "user": "ID: r3\nCLAIM: The client requires: Goal of the website: dealers ko dikhane ke liye. This is about the current project.\nQUOTE: \"dealers ko dikhane ke liye\"\n<context>bhai mere papa ka hardware aur sanitaryware ka showroom hai, uske liye ek catalog type website chahiye dealers ko dikhane ke liye. rate list login ke baad dikhe aisa ho sakta hai kya?</context>\n\nID: r4\nCLAIM: The client would prefer (not a firm requirement): Rate list login ke baad dikhe (preferred). This is about the current project.\nQUOTE: \"rate list login ke baad dikhe aisa ho sakta hai kya?\"\n<context>bhai mere papa ka hardware aur sanitaryware ka showroom hai, uske liye ek catalog type website chahiye dealers ko dikhane ke liye. rate list login ke baad dikhe aisa ho sakta hai kya? budget 25-30k tak dekh lenge</context>\n\nID: r5\nCLAIM: The client requires: Budget: 25,000–30,000 (currency not stated). This is about the current project.\nQUOTE: \"budget 25-30k tak dekh lenge\"\n<context>rate list login ke baad dikhe aisa ho sakta hai kya? budget 25-30k tak dekh lenge</context>",
+   "response": "{\n  \"results\": [\n    {\n      \"id\": \"r3\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The client explicitly states the purpose of the website is to show it to dealers.\"\n    },\n    {\n      \"id\": \"r4\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The client asks if it is possible to have the rate list visible only after login, which indicates a preference for this feature.\"\n    },\n    {\n      \"id\": \"r5\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The client explicitly mentions a budget range of 25-30k for the project.\"\n    }\n  ]\n}"
+  }
+ ],
+ "live": {
+  "mode": "ai",
+  "complete": true,
+  "totalMs": 5818,
+  "calls": 2,
+  "rejections": []
+ },
+ "attempts": [
+  {
+   "at": "2026-12-14T08:50:35.032Z",
+   "complete": true
+  }
+ ]
+}

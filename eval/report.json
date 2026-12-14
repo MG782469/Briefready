@@ -1,5 +1,5 @@
 {
- "generatedAt": "2026-12-14T08:20:32.482Z",
+ "generatedAt": "2026-12-14T08:51:32.993Z",
  "versions": {
   "schema": "website-1.0",
   "prompt": "extract-v2",
@@ -984,7 +984,7 @@
      "missed": 0
     },
     "p50ms": 1,
-    "p95ms": 8,
+    "p95ms": 3,
     "callsPerReview": 0,
     "tokensPerReview": 0,
     "incomplete": 18
@@ -1006,7 +1006,7 @@
       "missed": 0
      },
      "p50ms": 1,
-     "p95ms": 2,
+     "p95ms": 3,
      "callsPerReview": 0,
      "tokensPerReview": 0,
      "incomplete": 10
@@ -1027,7 +1027,7 @@
       "missed": 0
      },
      "p50ms": 0,
-     "p95ms": 2,
+     "p95ms": 1,
      "callsPerReview": 0,
      "tokensPerReview": 0,
      "incomplete": 10
@@ -1048,7 +1048,7 @@
       "missed": 0
      },
      "p50ms": 1,
-     "p95ms": 8,
+     "p95ms": 2,
      "callsPerReview": 0,
      "tokensPerReview": 0,
      "incomplete": 10
@@ -1068,7 +1068,7 @@
       "not_analysed": 6,
       "missed": 0
      },
-     "p50ms": 0,
+     "p50ms": 1,
      "p95ms": 1,
      "callsPerReview": 0,
      "tokensPerReview": 0,
@@ -1110,7 +1110,7 @@
       "not_analysed": 4,
       "missed": 0
      },
-     "p50ms": 1,
+     "p50ms": 0,
      "p95ms": 1,
      "callsPerReview": 0,
      "tokensPerReview": 0,
@@ -1131,7 +1131,7 @@
       "not_analysed": 1,
       "missed": 0
      },
-     "p50ms": 1,
+     "p50ms": 0,
      "p95ms": 1,
      "callsPerReview": 0,
      "tokensPerReview": 0,
@@ -1197,7 +1197,7 @@
       "missed": 0
      },
      "p50ms": 1,
-     "p95ms": 8,
+     "p95ms": 1,
      "callsPerReview": 0,
      "tokensPerReview": 0,
      "incomplete": 18
@@ -1833,7 +1833,7 @@
       "not_analysed": 0,
       "missed": 0
      },
-     "p50ms": 0,
+     "p50ms": 1,
      "p95ms": 1,
      "callsPerReview": 0,
      "tokensPerReview": 0,
@@ -1875,7 +1875,7 @@
       "not_analysed": 0,
       "missed": 0
      },
-     "p50ms": 1,
+     "p50ms": 2,
      "p95ms": 2,
      "callsPerReview": 0,
      "tokensPerReview": 0,
@@ -1897,7 +1897,7 @@
       "missed": 0
      },
      "p50ms": 1,
-     "p95ms": 4,
+     "p95ms": 3,
      "callsPerReview": 0,
      "tokensPerReview": 0,
      "incomplete": 3
@@ -1941,7 +1941,7 @@
       "missed": 0
      },
      "p50ms": 1,
-     "p95ms": 4,
+     "p95ms": 3,
      "callsPerReview": 0,
      "tokensPerReview": 0,
      "incomplete": 10
@@ -1962,7 +1962,7 @@
       "missed": 0
      },
      "p50ms": 1,
-     "p95ms": 1,
+     "p95ms": 2,
      "callsPerReview": 0,
      "tokensPerReview": 0,
      "incomplete": 10
@@ -2116,7 +2116,7 @@
     "missed": 0
    },
    "p50ms": 0,
-   "p95ms": 2,
+   "p95ms": 4,
    "callsPerReview": 0,
    "tokensPerReview": 0,
    "incomplete": 10
@@ -2163,6 +2163,114 @@
     "kind": "missed",
     "key": "content.logo.owner",
     "quote": "logo abhi ban raha hai designer se"
+   }
+  ]
+ },
+ "blind2": {
+  "dataset": {
+   "cases": 10,
+   "claims": 40,
+   "recorded": 10,
+   "reviewed": 0
+  },
+  "C": {
+   "briefs": 10,
+   "claims": 40,
+   "confirmedOut": 42,
+   "precision": 95.2,
+   "recall": 85,
+   "abstention": 10,
+   "missingRecall": 100,
+   "unsupported": 0,
+   "outcomes": {
+    "correct": 34,
+    "withheld": 4,
+    "not_analysed": 0,
+    "missed": 2
+   },
+   "p50ms": 5104,
+   "p95ms": 12320,
+   "callsPerReview": 2,
+   "tokensPerReview": 2337,
+   "incomplete": 0
+  },
+  "R": {
+   "briefs": 10,
+   "claims": 40,
+   "confirmedOut": 6,
+   "precision": 100,
+   "recall": 15,
+   "abstention": 85,
+   "missingRecall": 0,
+   "unsupported": 0,
+   "outcomes": {
+    "correct": 6,
+    "withheld": 10,
+    "not_analysed": 24,
+    "missed": 0
+   },
+   "p50ms": 1,
+   "p95ms": 2,
+   "callsPerReview": 0,
+   "tokensPerReview": 0,
+   "incomplete": 10
+  },
+  "errorsC": [
+   {
+    "sys": "C",
+    "id": "b2-02",
+    "kind": "wrong_confirmed",
+    "key": "ordering.delivery",
+    "quote": "order whatsapp pe hi lenge"
+   },
+   {
+    "sys": "C",
+    "id": "b2-04",
+    "kind": "missed",
+    "key": "features|pages.list|goal",
+    "quote": "property listing site"
+   },
+   {
+    "sys": "C",
+    "id": "b2-07",
+    "kind": "withheld",
+    "key": "pages.list|features",
+    "quote": "menu pdf hai mere paas wahi upload krni hai"
+   },
+   {
+    "sys": "C",
+    "id": "b2-07",
+    "kind": "withheld",
+    "key": "features",
+    "quote": "swiggy zomato ke links lagane hain"
+   },
+   {
+    "sys": "C",
+    "id": "b2-07",
+    "kind": "withheld",
+    "key": "transactions|features",
+    "quote": "no direct ordering on site"
+   },
+   {
+    "sys": "C",
+    "id": "b2-07",
+    "kind": "withheld",
+    "key": "content.logo.owner",
+    "quote": "logo mil gaya purana wala hi use kr lenge"
+   },
+   {
+    "sys": "C",
+    "id": "b2-08",
+    "kind": "wrong_confirmed",
+    "key": "design.style",
+    "quote": "formal, minimal website"
+   },
+   {
+    "sys": "C",
+    "id": "b2-10",
+    "kind": "missed",
+    "key": "platform",
+    "quote": "our wordpress site"
    }
   ]
  },

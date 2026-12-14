@@ -1,0 +1,38 @@
+{
+ "id": "b2-07",
+ "recordedAt": "2026-12-14T08:50:08.053Z",
+ "provider": "gemini",
+ "calls": [
+  {
+   "purpose": "extract",
+   "ok": true,
+   "ms": 2132,
+   "model": "gemini-3.1-flash-lite",
+   "tokensIn": 842,
+   "tokensOut": 806,
+   "user": "HINTS (found by rules; make sure each is represented if it is a requirement, exclusion or past context):\n- transaction in m1: \"ordering\"\n\n<message id=\"m1\">\nhey [name], need a website for my cloud kitchen. menu pdf hai mere paas wahi upload krni hai, aur swiggy zomato ke links lagane hain. no direct ordering on site. logo bhi bnana pdega kya?\n</message>\n<message id=\"m2\">\nlogo mil gaya purana wala hi use kr lenge\n</message>",
+   "response": "{\n  \"requirements\": [\n    {\n      \"decisionKey\": \"project.type\",\n      \"subject\": \"website\",\n      \"value\": \"website\",\n      \"unit\": null,\n      \"owner\": null,\n      \"modality\": \"required\",\n      \"polarity\": \"include\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"need a website\"\n        }\n      ]\n    },\n    {\n      \"decisionKey\": \"business\",\n      \"subject\": \"cloud kitchen\",\n      \"value\": \"cloud kitchen\",\n      \"unit\": null,\n      \"owner\": null,\n      \"modality\": \"required\",\n      \"polarity\": \"include\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"for my cloud kitchen\"\n        }\n      ]\n    },\n    {\n      \"decisionKey\": \"features\",\n      \"subject\": \"menu\",\n      \"value\": \"menu pdf\",\n      \"unit\": null,\n      \"owner\": null,\n      \"modality\": \"required\",\n      \"polarity\": \"include\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"menu pdf hai mere paas wahi upload krni hai\"\n        }\n      ]\n    },\n    {\n      \"decisionKey\": \"features\",\n      \"subject\": \"external links\",\n      \"value\": \"swiggy zomato ke links\",\n      \"unit\": null,\n      \"owner\": null,\n      \"modality\": \"required\",\n      \"polarity\": \"include\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"swiggy zomato ke links lagane hain\"\n        }\n      ]\n    },\n    {\n      \"decisionKey\": \"transactions\",\n      \"subject\": \"direct ordering\",\n      \"value\": \"ordering\",\n      \"unit\": null,\n      \"owner\": null,\n      \"modality\": \"required\",\n      \"polarity\": \"exclude\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"no direct ordering on site\"\n        }\n      ]\n    },\n    {\n      \"decisionKey\": \"content.logo.owner\",\n      \"subject\": \"logo\",\n      \"value\": \"purana wala\",\n      \"unit\": null,\n      \"owner\": \"client\",\n      \"modality\": \"required\",\n      \"polarity\": \"include\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m2\",\n          \"quote\": \"logo mil gaya purana wala hi use kr lenge\"\n        }\n      ]\n    }\n  ]\n}"
+  },
+  {
+   "purpose": "verify",
+   "ok": false,
+   "ms": 10003,
+   "model": "gemini-3.1-flash-lite",
+   "user": "ID: r3\nCLAIM: The client requires: Menu pdf. This is about the current project.\nQUOTE: \"menu pdf hai mere paas wahi upload krni hai\"\n<context>hey [name], need a website for my cloud kitchen. menu pdf hai mere paas wahi upload krni hai, aur swiggy zomato ke links lagane hain. no direct ordering on site.</context>\n\nID: r4\nCLAIM: The client requires: Swiggy zomato ke links. This is about the current project.\nQUOTE: \"swiggy zomato ke links lagane hain\"\n<context>hey [name], need a website for my cloud kitchen. menu pdf hai mere paas wahi upload krni hai, aur swiggy zomato ke links lagane hain. no direct ordering on site.</context>\n\nID: r5\nCLAIM: The client requires: No online ordering (this is an EXCLUSION: the client does NOT want it). This is about the current project.\nQUOTE: \"no direct ordering on site\"\n<context>menu pdf hai mere paas wahi upload krni hai, aur swiggy zomato ke links lagane hain. no direct ordering on site. logo bhi bnana pdega kya?</context>",
+   "error": "This operation was aborted"
+  }
+ ],
+ "live": {
+  "mode": "ai",
+  "complete": true,
+  "totalMs": 12320,
+  "calls": 2,
+  "rejections": []
+ },
+ "attempts": [
+  {
+   "at": "2026-12-14T08:50:08.053Z",
+   "complete": true
+  }
+ ]
+}

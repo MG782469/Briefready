@@ -210,7 +210,7 @@ The LLM only proposes; code decides what may be Confirmed.
 
 | Suite | Count | What it proves |
 |---|---:|---|
-| Vitest | 228 passing | Includes the full-system checks on the 20 recorded threads, the 30 recorded multilingual cases and the 10 blind real-client messages |
+| Vitest | 230 passing | Includes the full-system checks on the 20 recorded threads, the 30 recorded multilingual cases and the 10 blind real-client messages |
 | Playwright E2E | 15 flows × desktop and Pixel 7 (25 runs pass, 5 are desktop-only) | Full journeys, below |
 
 Round 3 suites:
@@ -313,6 +313,7 @@ The first run found two problems, fixed the same night and re-checked on product
 
 - Held-out (18 briefs, never tuned on): precision 94.0%, recall 83.0%. This is below the 97% floor that holds on the full set, and is reported as it is.
 - **Blind test on 10 real client messages** (from the team leader's client chats, anonymised; labels committed before the first run): the first run, the blind number, was **precision 83.3%, recall 73.9%**, 0 unsupported. It found 5 bugs ("about 6-7 pages" read as an About page and as a deadline; "next month" read as a firm deadline; "maybe 12-15k" read as a firm budget; "table booking rehne do" not read as a drop). All 5 are fixed with tests; after the fixes (no longer blind) precision is 100%, recall 73.9%, and no other benchmark number moved. A live re-run of one message (the AI answers differently each time) showed 3 more errors ("6 pages" from "6-7 pages", an About page from the rules backup, "let me know timeline" as a deadline), also fixed with tests.
+- **Re-measured on 10 new real client messages** (blind set 2, supplied after the fixes were merged; labels committed before the run; nothing changed between the run and this report): **precision 95.2%, recall 85.0%**, 0 unsupported, Missing recall 100%. Two wrong lines are left as measured: "order whatsapp pe hi lenge" filed as a delivery option, and "formal, minimal" confirmed as a design style.
 - The Round 3 rule changes raised rules-only recall from 16.5% to 18.0%, at the same 100% precision. The full-system numbers did not move.
 
 ## 7. Changes from the plan, and why
@@ -329,7 +330,7 @@ The first run found two problems, fixed the same night and re-checked on product
 
 | When | What | Why |
 |---|---|---|
-| Next 2 weeks | A second blind set of 30 real client messages to re-measure after the fixes; native-speaker review of Marathi and Tamil; fix the wrong-decision errors the Round 3 recordings found, measured on new cases; test with 5 more freelancers on their own client chats; make each open area in the verdict jump to its card, and show what is already covered next to the questions | Every number on `/diagnostics` is now a full-system number; next, every label reviewed by a person and a blind test set; 5 testers is a small sample, and the last two items are the Round 2 usability findings |
+| Next 2 weeks | A larger blind set (30+ real client messages) and fixes for the 2 errors blind set 2 found; native-speaker review of Marathi and Tamil; fix the wrong-decision errors the Round 3 recordings found, measured on new cases; test with 5 more freelancers on their own client chats; make each open area in the verdict jump to its card, and show what is already covered next to the questions | Every number on `/diagnostics` is now a full-system number; next, every label reviewed by a person and a blind test set; 5 testers is a small sample, and the last two items are the Round 2 usability findings |
 | 1–2 months | New project types (mobile app, logo / branding, social media) as new decision schemas; Telugu, Bengali, Gujarati, Kannada | The Gate is generic; only `schema.ts` entries and lexicons are new. Most freelance work in India is not only websites. |
 | 3 months | Quote builder: a price range per confirmed line, with the locked scope as the contract annex; change requests priced as add-ons | The locked scope already says what is in and out; the price is the next question |
 | Later | WhatsApp Business inbox import (with consent); team mode for small agencies with shared history, still with no server-side storage of client text by default | Fewer copy-paste steps without giving up the privacy promise |
@@ -360,7 +361,7 @@ The first run found two problems, fixed the same night and re-checked on product
 ## 10. Known limitations
 
 See the README's *Known limitations* section. In short:
-- Held-out precision is 94%; on 10 real client messages the first blind run was 83.3% (5 bugs found and fixed; not yet re-measured on a new blind set).
+- Held-out precision is 94%; on real client messages it is 95.2% (blind set 2, measured once after fixing the 8 bugs that blind set 1, at 83.3%, had found).
 - Hindi, Marathi and Tamil precision is 94.6% (87.9% held-out); the errors are correct quotes filed under the wrong decision.
 - Rules-only mode confirms only tested patterns.
 - Change detection needs a cue word.
