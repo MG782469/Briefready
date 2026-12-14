@@ -71,7 +71,7 @@ Also: a rules-only fallback in the browser when the server fails; Unicode-safe q
 ## Testing details
 
 ```text
-Automated (GitHub Actions on every push): type-check, lint, 223 Vitest tests (unit, property-based, metamorphic, fault injection, lifecycle, dataset replays), the benchmark replay, the build, and 15 Playwright flows on desktop and Pixel 7 (25 runs pass, 5 are desktop-only).
+Automated (GitHub Actions on every push): type-check, lint, 228 Vitest tests (unit, property-based, metamorphic, fault injection, lifecycle, dataset replays), the benchmark replay, the build, and 15 Playwright flows on desktop and Pixel 7 (25 runs pass, 5 are desktop-only).
 
 Benchmark: 60 labelled requests (194 claims) with recorded live AI output: precision 98.5%, recall 92.3%, Missing recall 100%, 0 unsupported. Held-out 18: precision 94.0%, below the 97% floor. Blind test on 10 real client messages (labels written before the run): first run 83.3% precision, 73.9% recall; its 5 bugs are fixed with tests (100% after, no longer blind).
 
