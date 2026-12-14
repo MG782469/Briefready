@@ -7,7 +7,7 @@
 [![CI](https://github.com/MG782469/Briefready/actions/workflows/ci.yml/badge.svg)](https://github.com/MG782469/Briefready/actions/workflows/ci.yml)
 ![Next.js 15](https://img.shields.io/badge/Next.js-15-black?logo=nextdotjs)
 ![TypeScript](https://img.shields.io/badge/TypeScript-strict-3178c6?logo=typescript&logoColor=white)
-![Tests](https://img.shields.io/badge/tests-215%20unit%20%C2%B7%2015%20E2E%20flows-16a34a)
+![Tests](https://img.shields.io/badge/tests-223%20unit%20%C2%B7%2015%20E2E%20flows-16a34a)
 ![Gemini](https://img.shields.io/badge/AI-Gemini%203.1%20Flash--Lite-4285f4?logo=googlegemini&logoColor=white)
 
 **[Live demo](https://briefready-theta-rosy.vercel.app)** · **[Benchmark (/diagnostics)](https://briefready-theta-rosy.vercel.app/diagnostics)** · **[Round 3 submission](docs/SUBMISSION.md)** · **[Demo script](docs/DEMO.md)**
@@ -96,6 +96,7 @@ The brief in a Scope Lock link lives only in the part of the URL after `#`. Brow
 - The Gate cuts wrong "Confirmed" items from **17.5% to 1.5%**, and recall drops by only 0.5 points.
 - **Latency:** p50 4.1 s, p95 6.6 s. **AI calls per review:** 1.9 (hard cap 3). **Fallback rate:** 1.6%.
 - **Honest gaps:** on the 18 held-out briefs, never used for tuning, precision is 94.0% and recall 83.0%, so the 98% target is not met there. Example of an error the Gate cannot catch: *"about 50 products"* filed as a feature instead of catalogue size. The quote is exact, but the meaning is wrong. All 60 labels were drafted with AI help, then each case was checked by hand against the client's text (60 of 60, no label changed). There was one reviewer, the author. Every remaining error is listed at `/diagnostics`.
+- **Blind test on real client messages:** 10 messages the team leader took from real client chats (anonymised), never written for this project. The labels were committed before the system was run on them (`eval/blind.ts`, see the git history). **First run, the blind number: precision 83.3%, recall 73.9%**, 0 unsupported, Missing recall 100%. It found 5 bugs, each now fixed with a test: "about 6-7 pages" read as an About page; "6-7" (pages) read as a deadline; "next month" read as a firm deadline; "maybe 12-15k" read as a firm budget; "table booking rehne do" not read as dropping the booking. After the fixes (no longer blind): precision 100%, recall 73.9%. The 60-case benchmark, the reply threads and the multilingual set did not move.
 
 ### Round 3 sets
 
@@ -195,7 +196,7 @@ No key? It still works: the four samples replay recorded output and any other te
 
 | Command | What it does |
 |---|---|
-| `npm test` | 215 tests: unit, property-based, metamorphic, fault injection, lifecycle, golden-set, reply-thread and multilingual replay |
+| `npm test` | 223 tests: unit, property-based, metamorphic, fault injection, lifecycle, golden-set, reply-thread, multilingual and blind-set replay |
 | `npm run eval` | Benchmark + ablation → `eval/REPORT.md` and `/diagnostics` |
 | `npm run eval:record` | Re-record live model output (needs a key and the dev server) |
 | `npm run test:e2e` | Playwright, desktop and Pixel 7: paste → review → edit → reply → apply update → export; Scope Lock sign-off on a phone, also with a PIN; a Hindi request end to end; *Agreed elsewhere* on a Review card |
@@ -226,6 +227,7 @@ Benchmarks and manual Hinglish tests found ten real bugs before submission, each
 ## Known limitations
 
 - **Held-out precision is 94.0%**, below the 97% floor that holds on the full set. The Gate cannot catch a correct quote filed under the wrong meaning ("about 50 products" read as a feature).
+- **On 10 real client messages, the first blind run scored 83.3% precision.** The 5 bugs it found are fixed, but the fixed system has not yet been measured on a new blind set. Recall there is 73.9%: on short real messages the system leaves more items Unclear (all three items of the Hindi school message stayed Unclear), which is safe but means more questions. The labels of this set are not yet re-checked by a second person.
 - **Hindi, Marathi and Tamil precision is 94.6%** with the full system (87.9% held-out), below the 97% floor of the English / Hinglish set. Every wrong line is a correct quote filed under the wrong decision. One reply-thread change in 14 is missed for the same reason.
 - **Rules-only mode** confirms only tested patterns (page counts, named pages, explicit dates); budgets and most other items stay Unclear until the AI check runs.
 - **Change detection needs a cue word** ("actually", "make it", "की जगह", "ऐवजी", "பதிலாக"…). A second answer with no cue stays a conflict to ask about, by design.
@@ -238,7 +240,7 @@ Benchmarks and manual Hinglish tests found ten real bugs before submission, each
 
 | When | What | Why |
 |---|---|---|
-| Next 2 weeks | Native-speaker review of Marathi and Tamil; fix the wrong-decision errors the Round 3 recordings found, measured on new cases; test with 5 more freelancers on their own client chats; make each open area in the verdict jump to its card, and show what is already covered next to the questions | Every number on `/diagnostics` is now a full-system number; next, every label reviewed by a person and a blind test set; 5 testers is a small sample, and the last two items are the Round 2 usability findings |
+| Next 2 weeks | A second blind set of 30 real client messages to re-measure after the fixes; native-speaker review of Marathi and Tamil; fix the wrong-decision errors the Round 3 recordings found, measured on new cases; test with 5 more freelancers on their own client chats; make each open area in the verdict jump to its card, and show what is already covered next to the questions | Every number on `/diagnostics` is now a full-system number; next, every label reviewed by a person and a blind test set; 5 testers is a small sample, and the last two items are the Round 2 usability findings |
 | 1–2 months | More project types (mobile app, logo / branding, social media management) as new decision schemas; Telugu, Bengali, Gujarati, Kannada | Same Gate, new `schema.ts` entries and lexicons; most freelance work in India is not only websites |
 | 3 months | Quote builder: price ranges per confirmed line, with the locked scope as the contract annex; change requests priced as add-ons | The locked scope already says what is in and out; pricing is the next question every freelancer asks |
 | Later | WhatsApp Business inbox import (with consent), and a team mode for small agencies with shared history, still with no server-side storage of client text by default | Fewer copy-paste steps without giving up the privacy promise |
