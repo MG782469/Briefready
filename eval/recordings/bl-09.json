@@ -1,0 +1,40 @@
+{
+ "id": "bl-09",
+ "recordedAt": "2026-12-14T07:58:47.545Z",
+ "provider": "gemini",
+ "calls": [
+  {
+   "purpose": "extract",
+   "ok": true,
+   "ms": 2541,
+   "model": "gemini-3.1-flash-lite",
+   "tokensIn": 810,
+   "tokensOut": 761,
+   "user": "HINTS (found by rules; make sure each is represented if it is a requirement, exclusion or past context):\n- page in m1: \"pricing\"\n- page in m1: \"FAQ\"\n\n<message id=\"m1\">\nHey, our startup needs a landing page for an app launch. Sections: hero, features, pricing, FAQ. Do you also write the content or should we provide?\n</message>",
+   "response": "{\n  \"requirements\": [\n    {\n      \"decisionKey\": \"project.type\",\n      \"subject\": \"project type\",\n      \"value\": \"landing page\",\n      \"unit\": null,\n      \"owner\": null,\n      \"modality\": \"required\",\n      \"polarity\": \"include\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"landing page\"\n        }\n      ]\n    },\n    {\n      \"decisionKey\": \"pages.list\",\n      \"subject\": \"page\",\n      \"value\": \"hero\",\n      \"unit\": null,\n      \"owner\": null,\n      \"modality\": \"required\",\n      \"polarity\": \"include\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"hero\"\n        }\n      ]\n    },\n    {\n      \"decisionKey\": \"pages.list\",\n      \"subject\": \"page\",\n      \"value\": \"features\",\n      \"unit\": null,\n      \"owner\": null,\n      \"modality\": \"required\",\n      \"polarity\": \"include\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"features\"\n        }\n      ]\n    },\n    {\n      \"decisionKey\": \"pages.list\",\n      \"subject\": \"page\",\n      \"value\": \"pricing\",\n      \"unit\": null,\n      \"owner\": null,\n      \"modality\": \"required\",\n      \"polarity\": \"include\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"pricing\"\n        }\n      ]\n    },\n    {\n      \"decisionKey\": \"pages.list\",\n      \"subject\": \"page\",\n      \"value\": \"FAQ\",\n      \"unit\": null,\n      \"owner\": null,\n      \"modality\": \"required\",\n      \"polarity\": \"include\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"FAQ\"\n        }\n      ]\n    },\n    {\n      \"decisionKey\": \"content.text.owner\",\n      \"subject\": \"content writing\",\n      \"value\": \"unknown\",\n      \"unit\": null,\n      \"owner\": \"unknown\",\n      \"modality\": \"required\",\n      \"polarity\": \"include\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"Do you also write the content or should we provide?\"\n        }\n      ]\n    }\n  ]\n}"
+  },
+  {
+   "purpose": "verify",
+   "ok": true,
+   "ms": 2605,
+   "model": "gemini-3.1-flash-lite",
+   "tokensIn": 211,
+   "tokensOut": 180,
+   "user": "ID: r6\nCLAIM: The client requires: Freelancer provides the text. This is about the current project.\nQUOTE: \"Do you also write the content or should we provide?\"\n<context>Sections: hero, features, pricing, FAQ. Do you also write the content or should we provide?</context>",
+   "response": "{\n  \"results\": [\n    {\n      \"id\": \"r6\",\n      \"verdict\": \"unclear\",\n      \"reason\": \"The client is asking a question about whether the freelancer provides the content, rather than stating a requirement that the freelancer must provide it.\"\n    }\n  ]\n}"
+  }
+ ],
+ "live": {
+  "mode": "ai",
+  "complete": true,
+  "totalMs": 5150,
+  "calls": 2,
+  "rejections": []
+ },
+ "attempts": [
+  {
+   "at": "2026-12-14T07:58:47.545Z",
+   "complete": true
+  }
+ ]
+}

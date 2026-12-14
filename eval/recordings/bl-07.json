@@ -1,0 +1,40 @@
+{
+ "id": "bl-07",
+ "recordedAt": "2026-12-14T07:58:21.074Z",
+ "provider": "gemini",
+ "calls": [
+  {
+   "purpose": "extract",
+   "ok": true,
+   "ms": 3055,
+   "model": "gemini-3.1-flash-lite",
+   "tokensIn": 795,
+   "tokensOut": 788,
+   "user": "HINTS (found by rules; make sure each is represented if it is a requirement, exclusion or past context):\n- none\n\n<message id=\"m1\">\nHi! Need a portfolio website for my interior design studio. Mostly high res photos and project descriptions. Domain already bought on godaddy. Need it live before 25th.\n</message>",
+   "response": "{\n  \"requirements\": [\n    {\n      \"decisionKey\": \"project.type\",\n      \"subject\": \"project type\",\n      \"value\": \"portfolio website\",\n      \"unit\": null,\n      \"owner\": null,\n      \"modality\": \"required\",\n      \"polarity\": \"include\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"Need a portfolio website\"\n        }\n      ]\n    },\n    {\n      \"decisionKey\": \"business\",\n      \"subject\": \"business type\",\n      \"value\": \"interior design studio\",\n      \"unit\": null,\n      \"owner\": null,\n      \"modality\": \"required\",\n      \"polarity\": \"include\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"for my interior design studio\"\n        }\n      ]\n    },\n    {\n      \"decisionKey\": \"features\",\n      \"subject\": \"feature\",\n      \"value\": \"high res photos\",\n      \"unit\": null,\n      \"owner\": null,\n      \"modality\": \"required\",\n      \"polarity\": \"include\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"Mostly high res photos\"\n        }\n      ]\n    },\n    {\n      \"decisionKey\": \"features\",\n      \"subject\": \"feature\",\n      \"value\": \"project descriptions\",\n      \"unit\": null,\n      \"owner\": null,\n      \"modality\": \"required\",\n      \"polarity\": \"include\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"project descriptions\"\n        }\n      ]\n    },\n    {\n      \"decisionKey\": \"domain_hosting\",\n      \"subject\": \"domain\",\n      \"value\": \"already bought on godaddy\",\n      \"unit\": null,\n      \"owner\": \"client\",\n      \"modality\": \"required\",\n      \"polarity\": \"include\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"Domain already bought on godaddy\"\n        }\n      ]\n    },\n    {\n      \"decisionKey\": \"deadline\",\n      \"subject\": \"deadline\",\n      \"value\": \"25th\",\n      \"unit\": null,\n      \"owner\": null,\n      \"modality\": \"required\",\n      \"polarity\": \"include\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"Need it live before 25th\"\n        }\n      ]\n    }\n  ]\n}"
+  },
+  {
+   "purpose": "verify",
+   "ok": true,
+   "ms": 1718,
+   "model": "gemini-3.1-flash-lite",
+   "tokensIn": 337,
+   "tokensOut": 245,
+   "user": "ID: r3\nCLAIM: The client requires: High res photos. This is about the current project.\nQUOTE: \"Mostly high res photos\"\n<context>Need a portfolio website for my interior design studio. Mostly high res photos and project descriptions. Domain already bought on godaddy.</context>\n\nID: r4\nCLAIM: The client requires: Project descriptions. This is about the current project.\nQUOTE: \"project descriptions\"\n<context>Need a portfolio website for my interior design studio. Mostly high res photos and project descriptions. Domain already bought on godaddy.</context>\n\nID: r5\nCLAIM: The client requires: Domain & hosting: already bought on godaddy. This is about the current project.\nQUOTE: \"Domain already bought on godaddy\"\n<context>Mostly high res photos and project descriptions. Domain already bought on godaddy. Need it live before 25th.</context>",
+   "response": "{\n  \"results\": [\n    {\n      \"id\": \"r3\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The text explicitly lists high res photos as a requirement for the portfolio website.\"\n    },\n    {\n      \"id\": \"r4\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The text explicitly lists project descriptions as a requirement for the portfolio website.\"\n    },\n    {\n      \"id\": \"r5\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The text explicitly states the domain is already purchased on GoDaddy.\"\n    }\n  ]\n}"
+  }
+ ],
+ "live": {
+  "mode": "ai",
+  "complete": true,
+  "totalMs": 4814,
+  "calls": 2,
+  "rejections": []
+ },
+ "attempts": [
+  {
+   "at": "2026-12-14T07:58:21.074Z",
+   "complete": true
+  }
+ ]
+}

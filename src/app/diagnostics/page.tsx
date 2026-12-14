@@ -49,6 +49,13 @@ const R = report as unknown as {
     errorsC: { id: string; kind: string; key: string; quote: string }[];
     wrongR: { id: string; kind: string; key: string; quote: string }[];
   };
+  blind?: {
+    dataset: { cases: number; claims: number; recorded: number; reviewed: number };
+    firstRun: { commit: string; precision: number | null; recall: number | null; unsupported: number; missingRecall: number | null; confirmedOut: number; bugs: string[] } | null;
+    C: M | null;
+    R: M;
+    errorsC: { id: string; kind: string; key: string; quote: string }[];
+  };
 };
 type U = { threads: number; goldUpdates: number; proposals: number; precision: number | null; recall: number | null; silent: number; appliedOk: number; blocked: number; trapThreads: number; trapsClean: number };
 const updRow = (label: string, m: U) => [label, m.threads, m.goldUpdates, m.proposals, pct(m.precision), pct(m.recall), m.silent, m.appliedOk, m.blocked, `${m.trapsClean} of ${m.trapThreads}`];
@@ -298,6 +305,30 @@ export default function Diagnostics() {
             {R.multilingual.errorsC.length + R.multilingual.wrongR.length > 0 && (
               <div className="mt-3">
                 <Table head={["Case", "System", "Kind", "Decision", "Quote"]} rows={[...R.multilingual.errorsC.map((e) => [e.id, "Full", e.kind.replace(/_/g, " "), e.key, `“${e.quote}”`]), ...R.multilingual.wrongR.map((e) => [e.id, "Rules", e.kind.replace(/_/g, " "), e.key, `“${e.quote}”`])]} />
+              </div>
+            )}
+          </section>
+        )}
+
+        {R.blind && (
+          <section id="blind" className="mt-10 scroll-mt-20">
+            <h2 className="text-lg font-bold">Blind test: 10 real client messages</h2>
+            <p className="mt-1 text-sm text-muted">
+              {R.blind.dataset.cases} messages from real client chats, anonymised by the team leader, {R.blind.dataset.claims} labelled claims. The labels were committed before the system was run on these
+              messages. Recorded live: {R.blind.dataset.recorded} of {R.blind.dataset.cases}. Labels reviewed by a human: {R.blind.dataset.reviewed} of {R.blind.dataset.cases}.
+            </p>
+            {R.blind.firstRun && (
+              <p className="mt-2 text-sm">
+                <b>First run, before any fix (the blind number):</b> precision {pct(R.blind.firstRun.precision)}, recall {pct(R.blind.firstRun.recall)}, {R.blind.firstRun.unsupported} unsupported. It found{" "}
+                {R.blind.firstRun.bugs.length} bugs, which were then fixed: {R.blind.firstRun.bugs.join("; ")}. The table below is after the fixes, so it is no longer blind.
+              </p>
+            )}
+            <div className="mt-3">
+              <Table head={METRIC_HEAD} rows={[...(R.blind.C ? [metricRow(R.blind.firstRun ? "Full system (after the fixes)" : "Full system (first run)", R.blind.C)] : []), metricRow("Rules only", R.blind.R)]} />
+            </div>
+            {R.blind.errorsC.length > 0 && (
+              <div className="mt-3">
+                <Table head={["Case", "System", "Kind", "Decision", "Quote"]} rows={R.blind.errorsC.map((e) => [e.id, "Full", e.kind.replace(/_/g, " "), e.key, `“${e.quote}”`])} />
               </div>
             )}
           </section>

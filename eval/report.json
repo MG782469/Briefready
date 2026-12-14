@@ -1,5 +1,5 @@
 {
- "generatedAt": "2026-12-13T21:36:36.551Z",
+ "generatedAt": "2026-12-14T08:03:37.721Z",
  "versions": {
   "schema": "website-1.0",
   "prompt": "extract-v2",
@@ -983,7 +983,7 @@
      "not_analysed": 18,
      "missed": 0
     },
-    "p50ms": 0,
+    "p50ms": 1,
     "p95ms": 1,
     "callsPerReview": 0,
     "tokensPerReview": 0,
@@ -1006,7 +1006,7 @@
       "missed": 0
      },
      "p50ms": 1,
-     "p95ms": 2,
+     "p95ms": 3,
      "callsPerReview": 0,
      "tokensPerReview": 0,
      "incomplete": 10
@@ -1047,7 +1047,7 @@
       "not_analysed": 16,
       "missed": 0
      },
-     "p50ms": 0,
+     "p50ms": 1,
      "p95ms": 3,
      "callsPerReview": 0,
      "tokensPerReview": 0,
@@ -1196,8 +1196,8 @@
       "not_analysed": 24,
       "missed": 0
      },
-     "p50ms": 0,
-     "p95ms": 1,
+     "p50ms": 1,
+     "p95ms": 2,
      "callsPerReview": 0,
      "tokensPerReview": 0,
      "incomplete": 18
@@ -1728,7 +1728,7 @@
      "missed": 0
     },
     "p50ms": 1,
-    "p95ms": 3,
+    "p95ms": 2,
     "callsPerReview": 0,
     "tokensPerReview": 0,
     "incomplete": 30
@@ -1749,7 +1749,7 @@
      "missed": 0
     },
     "p50ms": 1,
-    "p95ms": 3,
+    "p95ms": 2,
     "callsPerReview": 0,
     "tokensPerReview": 0,
     "incomplete": 21
@@ -1833,7 +1833,7 @@
       "not_analysed": 0,
       "missed": 0
      },
-     "p50ms": 1,
+     "p50ms": 0,
      "p95ms": 1,
      "callsPerReview": 0,
      "tokensPerReview": 0,
@@ -1897,7 +1897,7 @@
       "missed": 0
      },
      "p50ms": 1,
-     "p95ms": 4,
+     "p95ms": 2,
      "callsPerReview": 0,
      "tokensPerReview": 0,
      "incomplete": 3
@@ -1941,7 +1941,7 @@
       "missed": 0
      },
      "p50ms": 1,
-     "p95ms": 4,
+     "p95ms": 2,
      "callsPerReview": 0,
      "tokensPerReview": 0,
      "incomplete": 10
@@ -2056,6 +2056,136 @@
    }
   ],
   "wrongR": []
+ },
+ "blind": {
+  "dataset": {
+   "cases": 10,
+   "claims": 23,
+   "recorded": 10,
+   "reviewed": 0
+  },
+  "firstRun": null,
+  "C": {
+   "briefs": 10,
+   "claims": 23,
+   "confirmedOut": 30,
+   "precision": 83.3,
+   "recall": 73.9,
+   "abstention": 17.4,
+   "missingRecall": 100,
+   "unsupported": 0,
+   "outcomes": {
+    "correct": 17,
+    "withheld": 4,
+    "not_analysed": 0,
+    "missed": 2
+   },
+   "p50ms": 5150,
+   "p95ms": 13414,
+   "callsPerReview": 2.1,
+   "tokensPerReview": 2400,
+   "incomplete": 0
+  },
+  "R": {
+   "briefs": 10,
+   "claims": 23,
+   "confirmedOut": 6,
+   "precision": 83.3,
+   "recall": 4.3,
+   "abstention": 95.7,
+   "missingRecall": 0,
+   "unsupported": 0,
+   "outcomes": {
+    "correct": 1,
+    "withheld": 9,
+    "not_analysed": 13,
+    "missed": 0
+   },
+   "p50ms": 1,
+   "p95ms": 3,
+   "callsPerReview": 0,
+   "tokensPerReview": 0,
+   "incomplete": 10
+  },
+  "errorsC": [
+   {
+    "sys": "C",
+    "id": "bl-01",
+    "kind": "missed",
+    "key": "features",
+    "quote": "appointment inquiry"
+   },
+   {
+    "sys": "C",
+    "id": "bl-02",
+    "kind": "wrong_confirmed",
+    "key": "deadline",
+    "quote": "6-7"
+   },
+   {
+    "sys": "C",
+    "id": "bl-02",
+    "kind": "wrong_confirmed",
+    "key": "pages.list",
+    "quote": "about"
+   },
+   {
+    "sys": "C",
+    "id": "bl-03",
+    "kind": "wrong_confirmed",
+    "key": "deadline",
+    "quote": "next month exhibition hai"
+   },
+   {
+    "sys": "C",
+    "id": "bl-05",
+    "kind": "withheld",
+    "key": "features|goal",
+    "quote": "whatsapp pe lead aani chahiye"
+   },
+   {
+    "sys": "C",
+    "id": "bl-05",
+    "kind": "wrong_confirmed",
+    "key": "budget",
+    "quote": "maybe 12-15k"
+   },
+   {
+    "sys": "C",
+    "id": "bl-06",
+    "kind": "withheld",
+    "key": "features",
+    "quote": "एडमिशन फॉर्म"
+   },
+   {
+    "sys": "C",
+    "id": "bl-06",
+    "kind": "withheld",
+    "key": "pages.list|features",
+    "quote": "फोटो गैलरी"
+   },
+   {
+    "sys": "C",
+    "id": "bl-06",
+    "kind": "withheld",
+    "key": "pages.list|features",
+    "quote": "टीचर्स की जानकारी"
+   },
+   {
+    "sys": "C",
+    "id": "bl-08",
+    "kind": "missed",
+    "key": "content.logo.owner",
+    "quote": "logo abhi ban raha hai designer se"
+   },
+   {
+    "sys": "C",
+    "id": "bl-08",
+    "kind": "wrong_confirmed",
+    "key": "transactions",
+    "quote": "table booking bhi ho jaye toh badhiya"
+   }
+  ]
  },
  "failures": [
   {

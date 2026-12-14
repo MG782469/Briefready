@@ -5,6 +5,7 @@
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { VERSIONS } from "../src/lib/engine/types";
+import { BLIND, BLIND_FIRST_RUN } from "./blind";
 import { GOLDEN, type GoldCase } from "./golden";
 import { MULTILINGUAL } from "./multilingual";
 import { runThreads } from "./updates";
@@ -73,6 +74,21 @@ export async function buildReport() {
     errorsC: mlErrors("C", mlC),
     wrongR: mlErrors("R", mlR).filter((e) => e.kind === "wrong_confirmed"),
   };
+  // blind set: 10 real client messages, labels written before the first run (eval/blind.ts)
+  const blC: CaseScore[] = [];
+  const blR: CaseScore[] = [];
+  for (const g of BLIND) {
+    const rec = load(g.id);
+    if (rec) blC.push(scoreCase(g, await systemC(g, rec)));
+    blR.push(scoreCase(g, await systemR(g)));
+  }
+  const blind = {
+    dataset: { cases: BLIND.length, claims: BLIND.reduce((n, g) => n + g.confirmed.length, 0), recorded: blC.length, reviewed: BLIND.filter((g) => g.reviewed).length },
+    firstRun: BLIND_FIRST_RUN,
+    C: blC.length ? aggregate(blC) : null,
+    R: aggregate(blR),
+    errorsC: mlErrors("C", blC),
+  };
   const all = [...recs.values()].filter((r): r is Recording => !!r);
   const attempts = all.flatMap((r) => r.attempts);
   const rejections = new Map<string, number>();
@@ -102,6 +118,7 @@ export async function buildReport() {
     },
     updates,
     multilingual,
+    blind,
     failures: scores.C.flatMap((s) => [
       ...s.outcomes.filter((o) => o.outcome !== "correct").map((o) => ({ id: s.id, kind: o.outcome, key: o.claim.key, quote: o.claim.quote, value: o.claim.value ?? null })),
       ...s.wrong.map((w) => ({ id: s.id, kind: "wrong_confirmed", key: w.key, quote: w.spans?.[0]?.text ?? "(quote not in text)", value: w.value, polarity: w.polarity, modality: w.modality })),
@@ -146,6 +163,33 @@ function updatesMarkdown(u: UpdatesReport): string[] {
 
 type MlReport = Awaited<ReturnType<typeof buildReport>>["multilingual"];
 const LANG_NAME: Record<string, string> = { hi: "Hindi (Devanagari)", mr: "Marathi", ta: "Tamil" };
+
+type BlindReport = Awaited<ReturnType<typeof buildReport>>["blind"];
+
+function blindMarkdown(b: BlindReport, row: (label: string, x: Metrics) => string, head: string): string[] {
+  const d = b.dataset;
+  const fr = b.firstRun;
+  return [
+    "## Blind set: 10 real client messages",
+    "",
+    `Dataset: ${d.cases} messages the team leader supplied from real client chats, anonymised by them (eval/blind.ts); ${d.claims} gold-eligible claims. Recorded live: ${d.recorded} of ${d.cases}. Labels reviewed by a human: ${d.reviewed} of ${d.cases}.`,
+    "",
+    "The labels were committed before the system was ever run on these messages (see the git history).",
+    ...(fr
+      ? [
+          "",
+          `First run, before any fix (the blind number): precision ${f(fr.precision)}, recall ${f(fr.recall)}, unsupported ${fr.unsupported}, Missing recall ${f(fr.missingRecall)} (${fr.confirmedOut} confirmed lines, commit ${fr.commit}).`,
+          `That run found ${fr.bugs.length} bugs, fixed in the next commit: ${fr.bugs.join("; ")}. The numbers below are after those fixes, so they are no longer blind.`,
+        ]
+      : []),
+    "",
+    head.replace("System", "Slice"),
+    ...(b.C ? [row(fr ? "C · full system (after the fixes)" : "C · full system (first run)", b.C)] : []),
+    row("R · rules-only", b.R),
+    "",
+    ...(b.errorsC.length ? ["| Case | System | Kind | Decision | Quote |", "|---|---|---|---|---|", ...b.errorsC.map((e) => `| ${e.id} | ${e.sys} | ${e.kind} | ${esc(e.key)} | "${esc(e.quote)}" |`), ""] : []),
+  ];
+}
 
 function multilingualMarkdown(m: MlReport, row: (label: string, x: Metrics) => string, head: string): string[] {
   const d = m.dataset;
@@ -232,6 +276,7 @@ export function markdown(r: Awaited<ReturnType<typeof buildReport>>): string {
     "",
     ...updatesMarkdown(r.updates),
     ...multilingualMarkdown(r.multilingual, row, head),
+    ...blindMarkdown(r.blind, row, head),
     "Scope: 60 briefs are a workable test, not proof of general reliability (plan 14.2).",
   ];
   return lines.join("\n") + "\n";

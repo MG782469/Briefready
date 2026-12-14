@@ -1,6 +1,6 @@
 # BriefReady benchmark report
 
-Generated 2026-12-13 21:36 UTC · website-1.0 · extract-v2 · gate-2.1-r3
+Generated 2026-12-14 08:03 UTC · website-1.0 · extract-v2 · gate-2.1-r3
 
 Dataset: 60 briefs, 194 gold-eligible claims, 18 held out. Recorded live: 60 briefs (2026-12-06T05:18 to 2026-12-06T05:31 UTC). Models answering: gemini-3.1-flash-lite (112 calls).
 
@@ -141,5 +141,30 @@ Honesty notes: requests and labels were drafted with an AI coding assistant; the
 | ta-08 | C | withheld | domain_hosting | "டொமைன் மற்றும் ஹோஸ்டிங்கை நீங்களே வாங்குங்கள்" |
 | ta-09 | C | missed | transactions\|features | "முன்பதிவு வசதி வேண்டாம்" |
 | ta-09 | C | wrong_confirmed | booking.calendar | "முன்பதிவு வசதி வேண்டாம்" |
+
+## Blind set: 10 real client messages
+
+Dataset: 10 messages the team leader supplied from real client chats, anonymised by them (eval/blind.ts); 23 gold-eligible claims. Recorded live: 10 of 10. Labels reviewed by a human: 0 of 10.
+
+The labels were committed before the system was ever run on these messages (see the git history).
+
+| Slice | Briefs | Gold claims | Confirmed output | Precision | Recall | Abstention | Missing recall | Unsupported |
+|---|---|---|---|---|---|---|---|---|
+| C · full system (first run) | 10 | 23 | 30 | 83.3% | 73.9% | 17.4% | 100% | 0 |
+| R · rules-only | 10 | 23 | 6 | 83.3% | 4.3% | 95.7% | 0% | 0 |
+
+| Case | System | Kind | Decision | Quote |
+|---|---|---|---|---|
+| bl-01 | C | missed | features | "appointment inquiry" |
+| bl-02 | C | wrong_confirmed | deadline | "6-7" |
+| bl-02 | C | wrong_confirmed | pages.list | "about" |
+| bl-03 | C | wrong_confirmed | deadline | "next month exhibition hai" |
+| bl-05 | C | withheld | features\|goal | "whatsapp pe lead aani chahiye" |
+| bl-05 | C | wrong_confirmed | budget | "maybe 12-15k" |
+| bl-06 | C | withheld | features | "एडमिशन फॉर्म" |
+| bl-06 | C | withheld | pages.list\|features | "फोटो गैलरी" |
+| bl-06 | C | withheld | pages.list\|features | "टीचर्स की जानकारी" |
+| bl-08 | C | missed | content.logo.owner | "logo abhi ban raha hai designer se" |
+| bl-08 | C | wrong_confirmed | transactions | "table booking bhi ho jaye toh badhiya" |
 
 Scope: 60 briefs are a workable test, not proof of general reliability (plan 14.2).

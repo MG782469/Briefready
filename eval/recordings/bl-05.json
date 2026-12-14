@@ -1,0 +1,40 @@
+{
+ "id": "bl-05",
+ "recordedAt": "2026-12-14T07:57:46.802Z",
+ "provider": "gemini",
+ "calls": [
+  {
+   "purpose": "extract",
+   "ok": true,
+   "ms": 2310,
+   "model": "gemini-3.1-flash-lite",
+   "tokensIn": 841,
+   "tokensOut": 676,
+   "user": "HINTS (found by rules; make sure each is represented if it is a requirement, exclusion or past context):\n- date in m1: \"maybe 12\"\n- money in m1: \"12\"\n- money in m1: \"15k\"\n- transaction in m1: \"online payment\"\n\n<message id=\"m1\">\nhello [name], can u make website like [website]? my budget is tight right now maybe 12-15k. no online payment needed sirf whatsapp pe lead aani chahiye\n</message>",
+   "response": "{\n  \"requirements\": [\n    {\n      \"decisionKey\": \"project.type\",\n      \"subject\": \"website\",\n      \"value\": \"website\",\n      \"unit\": null,\n      \"owner\": null,\n      \"modality\": \"required\",\n      \"polarity\": \"include\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"can u make website\"\n        }\n      ]\n    },\n    {\n      \"decisionKey\": \"design.style\",\n      \"subject\": \"design style\",\n      \"value\": \"[website]\",\n      \"unit\": null,\n      \"owner\": null,\n      \"modality\": \"required\",\n      \"polarity\": \"include\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"like [website]\"\n        }\n      ]\n    },\n    {\n      \"decisionKey\": \"budget\",\n      \"subject\": \"budget\",\n      \"value\": \"12-15k\",\n      \"unit\": null,\n      \"owner\": null,\n      \"modality\": \"required\",\n      \"polarity\": \"include\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"maybe 12-15k\"\n        }\n      ]\n    },\n    {\n      \"decisionKey\": \"transactions\",\n      \"subject\": \"online payment\",\n      \"value\": \"payment\",\n      \"unit\": null,\n      \"owner\": null,\n      \"modality\": \"required\",\n      \"polarity\": \"exclude\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"no online payment needed\"\n        }\n      ]\n    },\n    {\n      \"decisionKey\": \"features\",\n      \"subject\": \"lead generation\",\n      \"value\": \"whatsapp pe lead aani chahiye\",\n      \"unit\": null,\n      \"owner\": null,\n      \"modality\": \"required\",\n      \"polarity\": \"include\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"sirf whatsapp pe lead aani chahiye\"\n        }\n      ]\n    }\n  ]\n}"
+  },
+  {
+   "purpose": "verify",
+   "ok": true,
+   "ms": 2405,
+   "model": "gemini-3.1-flash-lite",
+   "tokensIn": 416,
+   "tokensOut": 308,
+   "user": "ID: r3\nCLAIM: The client would like, if possible,: Budget: 12,000–15,000 (currency not stated) (if possible). This is about the current project.\nQUOTE: \"maybe 12-15k\"\n<context>hello [name], can u make website like [website]? my budget is tight right now maybe 12-15k. no online payment needed sirf whatsapp pe lead aani chahiye</context>\n\nID: r4\nCLAIM: The client requires: No online payments (this is an EXCLUSION: the client does NOT want it). This is about the current project.\nQUOTE: \"no online payment needed\"\n<context>my budget is tight right now maybe 12-15k. no online payment needed sirf whatsapp pe lead aani chahiye</context>\n\nID: r5\nCLAIM: The client requires: No whatsapp pe lead aani chahiye (this is an EXCLUSION: the client does NOT want it). This is about the current project.\nQUOTE: \"sirf whatsapp pe lead aani chahiye\"\n<context>my budget is tight right now maybe 12-15k. no online payment needed sirf whatsapp pe lead aani chahiye</context>",
+   "response": "{\n  \"results\": [\n    {\n      \"id\": \"r3\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The client explicitly mentions a budget of '12-15k' for the current project.\"\n    },\n    {\n      \"id\": \"r4\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The client explicitly states 'no online payment needed' for the current project.\"\n    },\n    {\n      \"id\": \"r5\",\n      \"verdict\": \"not_supported\",\n      \"reason\": \"The claim states the client excludes WhatsApp leads, but the text explicitly requests 'sirf whatsapp pe lead aani chahiye' (only WhatsApp leads should come).\"\n    }\n  ]\n}"
+  }
+ ],
+ "live": {
+  "mode": "ai",
+  "complete": true,
+  "totalMs": 5067,
+  "calls": 2,
+  "rejections": []
+ },
+ "attempts": [
+  {
+   "at": "2026-12-14T07:57:46.802Z",
+   "complete": true
+  }
+ ]
+}

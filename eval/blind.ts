@@ -178,6 +178,9 @@ const DRAFTS: Draft[] = [
   },
 ];
 
+/** The first run on this set, before any fix: the blind number. Filled in after that run is committed. */
+export const BLIND_FIRST_RUN: { commit: string; precision: number | null; recall: number | null; unsupported: number; missingRecall: number | null; confirmedOut: number; bugs: string[] } | null = null;
+
 /** Ids the team leader has re-checked by hand against the client's text. */
 export const BLIND_REVIEWED: string[] = [];
 
