@@ -101,7 +101,7 @@ Later: WhatsApp Business inbox import (with the client's consent) and a team mod
 ```text
 Manas Girdhar (team leader, solo): the product idea and the Round 1 plan; scope and priorities; reviewing and merging every Round 3 pull request; deployment on Vercel; testing on real devices; running the 3-user usability test; checking 30 of the 50 new test labels by hand.
 
-AI coding assistant: Claude Code (Anthropic) wrote most of the Round 3 code, tests, datasets and documentation on branches inside the event window. Those commits carry a "Co-Authored-By: Claude" line, and this is disclosed in the README.
+AI coding assistant: an AI coding assistant wrote most of the Round 3 code, tests, datasets and documentation on branches inside the event window, merged by pull request after CI passed. This is disclosed in the README.
 ```
 
 ## Changes from the original plan

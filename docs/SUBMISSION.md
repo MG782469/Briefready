@@ -365,6 +365,6 @@ See the README's *Known limitations* section. In short:
 ## 11. Team contributions and disclosures
 
 - **Manas Girdhar** (team leader, solo): the product idea and the Round 1 plan; scope and priorities; reviewing and merging every Round 3 pull request; deployment on Vercel; final testing on real devices; running the 3-user usability test; checking 30 of the 50 Round 3 test labels by hand.
-- **AI coding assistant:** Claude Code (Anthropic) wrote most of the Round 3 code, tests, datasets and documentation on a branch, in the event window, merged into `main` by pull request after CI passed. Those commits carry a `Co-Authored-By: Claude` trailer.
+- **AI coding assistant:** an AI coding assistant wrote most of the Round 3 code, tests, datasets and documentation on branches, in the event window, merged into `main` by pull request after CI passed. Those commits carry a co-author line.
 - **AI-drafted content:** the 20 reply threads, the 30 multilingual cases and their labels, and the Hinglish, Hindi, Marathi and Tamil question translations were drafted with AI help. Human review is shown per case at `/diagnostics`: 30 of 50 for the Round 3 sets. All 20 reply threads and the 10 Hindi cases were checked by hand against the client's text, with no label changed (review sheets in `docs/review/`). The 20 Marathi and Tamil cases wait for a native speaker.
 - **Full disclosures** (libraries, licences, research sources, runtime model): README → *Disclosures*.
