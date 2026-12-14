@@ -32,6 +32,10 @@ const INDIC_PAGE_COUNT_RE = new RegExp(
 );
 /** Words that say "pages" in any supported language (used to read a page name as a page). */
 const PAGE_WORD = /pages?|पेज|पन्न|पृष्ठ|पान|பக்க|பேஜ்/iu;
+/** "about 6-7 pages": "about" means roughly, and "6-7" counts pages (found by the blind test on real client messages). */
+const ABOUT_NUMBER = /^about\s*(?:\d|one|two|three|four|five|six|seven|eight|nine|ten)(?![a-z])/i;
+const COUNT_AFTER = /^\s*(?:pages?|products?|items?|sections?|पेज|पन्ने)(?![\p{L}\p{M}])/iu;
+const approxAbout = (text: string, at: number, word: string) => /^about$/i.test(word) && ABOUT_NUMBER.test(text.slice(at));
 
 /** Common page names written in Devanagari or Tamil, mapped to the English name the brief uses. */
 const INDIC_PAGES: { re: RegExp; value: string }[] = [
@@ -126,7 +130,7 @@ export function vagueHits(msg: Message): VagueHit[] {
 export function hintsFor(msg: Message): Hint[] {
   const text = msg.originalText;
   const out: Hint[] = [];
-  for (const d of datesIn(text)) out.push({ kind: "date", decisionKey: "deadline", span: spanOf(msg, d.index, d.index + d.raw.length) });
+  for (const d of datesIn(text)) if (!(/^[\d\s/.–-]+$/.test(d.raw) && COUNT_AFTER.test(text.slice(d.index + d.raw.length)))) out.push({ kind: "date", decisionKey: "deadline", span: spanOf(msg, d.index, d.index + d.raw.length) });
   for (const n of numbersIn(text)) {
     if (!n.money) continue;
     out.push({ kind: "money", decisionKey: "budget", span: spanOf(msg, n.index, n.index + n.raw.length) });
@@ -139,7 +143,7 @@ export function hintsFor(msg: Message): Hint[] {
         out.push({ kind: "page", decisionKey: "pages.list", span: spanOf(msg, m.index, m.index + m.text.length) });
   for (const s of matches(PAGE_RE, text)) {
     const sent = sentenceAround(text, s.index, s.index + s.text.length).text;
-    if (/pages?|section|tab/i.test(sent)) out.push({ kind: "page", decisionKey: "pages.list", span: spanOf(msg, s.index, s.index + s.text.length) });
+    if (/pages?|section|tab/i.test(sent) && !approxAbout(text, s.index, s.text)) out.push({ kind: "page", decisionKey: "pages.list", span: spanOf(msg, s.index, s.index + s.text.length) });
   }
   for (const { re } of OWNER_RE)
     for (const m of matches(re, text)) {
@@ -184,7 +188,7 @@ export function ruleCandidates(msg: Message): Candidate[] {
   }
   for (const m of matches(PAGE_RE, text)) {
     const s = sentenceAround(text, m.index, m.index + m.text.length);
-    if (!PAGE_WORD.test(s.text)) continue;
+    if (!PAGE_WORD.test(s.text) || approxAbout(text, m.index, m.text)) continue;
     const neg = has(NEGATION, s.text);
     add({ decisionKey: "pages.list", subject: "page", value: m.text, polarity: neg ? "exclude" : "include", evidence: [{ messageId: msg.id, quote: s.text }] });
   }

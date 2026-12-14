@@ -210,7 +210,7 @@ The LLM only proposes; code decides what may be Confirmed.
 
 | Suite | Count | What it proves |
 |---|---:|---|
-| Vitest | 223 passing | Includes the full-system checks on the 20 recorded threads, the 30 recorded multilingual cases and the 10 blind real-client messages |
+| Vitest | 228 passing | Includes the full-system checks on the 20 recorded threads, the 30 recorded multilingual cases and the 10 blind real-client messages |
 | Playwright E2E | 15 flows × desktop and Pixel 7 (25 runs pass, 5 are desktop-only) | Full journeys, below |
 
 Round 3 suites:
@@ -312,7 +312,7 @@ The first run found two problems, fixed the same night and re-checked on product
 | R · rules only | 100% | 18.0% | 82.0% | 0% (by design) | 0 |
 
 - Held-out (18 briefs, never tuned on): precision 94.0%, recall 83.0%. This is below the 97% floor that holds on the full set, and is reported as it is.
-- **Blind test on 10 real client messages** (from the team leader's client chats, anonymised; labels committed before the first run): the first run, the blind number, was **precision 83.3%, recall 73.9%**, 0 unsupported. It found 5 bugs ("about 6-7 pages" read as an About page and as a deadline; "next month" read as a firm deadline; "maybe 12-15k" read as a firm budget; "table booking rehne do" not read as a drop). All 5 are fixed with tests; after the fixes (no longer blind) precision is 100%, recall 73.9%, and no other benchmark number moved.
+- **Blind test on 10 real client messages** (from the team leader's client chats, anonymised; labels committed before the first run): the first run, the blind number, was **precision 83.3%, recall 73.9%**, 0 unsupported. It found 5 bugs ("about 6-7 pages" read as an About page and as a deadline; "next month" read as a firm deadline; "maybe 12-15k" read as a firm budget; "table booking rehne do" not read as a drop). All 5 are fixed with tests; after the fixes (no longer blind) precision is 100%, recall 73.9%, and no other benchmark number moved. A live re-run of one message (the AI answers differently each time) showed 3 more errors ("6 pages" from "6-7 pages", an About page from the rules backup, "let me know timeline" as a deadline), also fixed with tests.
 - The Round 3 rule changes raised rules-only recall from 16.5% to 18.0%, at the same 100% precision. The full-system numbers did not move.
 
 ## 7. Changes from the plan, and why

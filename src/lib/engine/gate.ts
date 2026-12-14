@@ -114,7 +114,7 @@ export function gateOne(raw: unknown, msgs: Message[], seen: SeenText, source: "
   const s0 = spans[0];
   const nb = neighbourhood(text, s0.start, s0.end);
 
-  bindEntities(r, s0);
+  bindEntities(r, s0, text);
   if (level === "receipt") {
     r.needsVerify = false;
     if (r.context === "past" || r.context === "example") downgrade(r, r.context === "past" ? "past_context" : "example");
@@ -146,10 +146,14 @@ function countMisread(c: Candidate, s: Span, msgs: Message[]): string | null {
   if (c.decisionKey === "deadline" && /\d\s*$/.test(s.text) && COUNT_UNIT.test(text.slice(s.end))) return "V3 the number counts pages or items, not a date";
   if (c.decisionKey === "deadline" && /^\W*\d+(?:\s*[-–]\s*\d+)?\s*(?:pages?|products?|items?|sections?)\W*$/i.test(s.text)) return "V3 the number counts pages or items, not a date";
   // the date the candidate names sits right before a count unit inside a longer quote ("Need about 6-7 pages")
-  const at = c.decisionKey === "deadline" && c.value && /\d/.test(c.value) ? s.text.indexOf(c.value) : -1;
+  // only an all-number "date" ("6-7") can be a count; "10 January." before "Pages: …" is a real date
+  const at = c.decisionKey === "deadline" && c.value && /^[\d\s/.–-]+$/.test(c.value) && /\d/.test(c.value) ? s.text.indexOf(c.value) : -1;
   if (at >= 0 && COUNT_UNIT.test(text.slice(s.start + at + c.value!.length))) return "V3 the number counts pages or items, not a date";
-  if (c.decisionKey === "pages.list" && /^about/i.test(c.value ?? "") && !/about\s+(?:us|me|page)/i.test(s.text) && NUMBER_WORD.test(text.slice(s.start).trimStart()))
-    return "V3 'about' before a number means roughly, not the About page";
+  if (c.decisionKey === "pages.list" && /^about/i.test(c.value ?? "") && !/about\s+(?:us|me|page)/i.test(s.text)) {
+    // every "about" in the quote (or the quoted word itself) is "about <number>": it means roughly
+    const abouts = [...s.text.matchAll(/(?<![a-z])about(?![a-z])/gi)].map((m) => s.start + (m.index ?? 0));
+    if (abouts.length && abouts.every((i) => NUMBER_WORD.test(text.slice(i)))) return "V3 'about' before a number means roughly, not the About page";
+  }
   return null;
 }
 
@@ -160,7 +164,8 @@ function downgrade(r: Requirement, reason: Requirement["reason"]) {
 
 // V3 entity binding --------------------------------------------------------------
 const PURE_NUMBER = /^\W*(?:₹|rs\.?\s*)?\d[\d,.]*\s*(?:k|thousand|hazaar|hazar|lakhs?|lac|crore|cr)?\s*(?:products?|items?|pages?|rounds?|revisions?|months?|languages?)?\W*$/i;
-function bindEntities(r: Requirement, span: Span) {
+const COUNT_RANGE = /(\d+)\s*(?:-|–|to|or|ya|se)\s*(\d+)(?=\s*(?:pages?|पेज|पन्ने)(?![\p{L}\p{M}]))/giu;
+function bindEntities(r: Requirement, span: Span, text = span.text) {
   const key = r.decisionKey;
   // free text that happens to contain a digit ("11th 12th maths coaching") is not an amount
   const numeric = key === "budget" || key === "pages.count" || (r.value !== null && key !== "deadline" && PURE_NUMBER.test(r.value));
@@ -204,6 +209,24 @@ function bindEntities(r: Requirement, span: Span) {
       r.value = `${rg.lo}-${rg.hi}`;
       r.unit = rg.currency ? "INR" : null;
       r.checks.push({ name: "V3 Entity binding", result: "pass", detail: `Range "${rg.raw}" bound as ${rg.lo}–${rg.hi}; neither end is used alone.` });
+      return;
+    }
+  }
+  // "about 6-7 pages": one end of a range is not the page count
+  if (key === "pages.count") {
+    const full = text !== span.text;
+    const lo = full ? span.start : 0;
+    const hi = full ? span.end : span.text.length;
+    const rg = [...text.matchAll(COUNT_RANGE)].find((m) => {
+      const a = m.index ?? 0;
+      return a < hi && a + m[0].length > lo && (sameNumber(Number(m[1]), v) || sameNumber(Number(m[2]), v));
+    });
+    if (rg) {
+      r.value = `${rg[1]}-${rg[2]}`;
+      r.vagueTerm = rg[0];
+      downgrade(r, "vague_size");
+      r.needsVerify = false;
+      r.checks.push({ name: "V3 Entity binding", result: "fail", detail: `"${rg[0]}" is a range, so the exact page count is still open.` });
       return;
     }
   }
@@ -481,7 +504,17 @@ function applyInstruction(r: Requirement, text: string, span: Span) {
 }
 
 // V8 vagueness ------------------------------------------------------------------
+const ASKS_BACK = /(?<![\p{L}])(?:let me know|tell me|lmk|you tell|suggest|how much|how long|batao|bata do|bataiye|bataye|kitna|kitne din|kab tak)(?![\p{L}])|बताइए|बताओ|बता दो|कितना|कितने दिन|कब तक|\?/iu;
 function applyVagueness(r: Requirement) {
+  // "let me know timeline", "kitna kharcha aayega?": the client asks the freelancer, so there is no answer yet
+  if ((r.decisionKey === "deadline" || r.decisionKey === "budget") && ASKS_BACK.test(r.evidence[0].text) && (r.decisionKey === "deadline" ? !datesIn(r.evidence[0].text).length : !numbersIn(r.evidence[0].text).length)) {
+    r.vagueTerm = r.evidence[0].text;
+    if (r.status === "confirmed") r.status = "unclear";
+    r.reason = r.decisionKey === "deadline" ? "vague_time" : "vague_budget";
+    r.needsVerify = false;
+    r.checks.push({ name: "V8 Vagueness", result: "fail", detail: `The client asks about this ("${r.evidence[0].text}"); it is not an answer yet.` });
+    return;
+  }
   // "maybe 12-15k": a budget the client hedges is not settled (a budget cannot be optional)
   if (r.decisionKey === "budget" && (r.modality === "optional" || r.modality === "conditional")) {
     r.vagueTerm = r.evidence[0].text;

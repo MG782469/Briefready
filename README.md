@@ -7,7 +7,7 @@
 [![CI](https://github.com/MG782469/Briefready/actions/workflows/ci.yml/badge.svg)](https://github.com/MG782469/Briefready/actions/workflows/ci.yml)
 ![Next.js 15](https://img.shields.io/badge/Next.js-15-black?logo=nextdotjs)
 ![TypeScript](https://img.shields.io/badge/TypeScript-strict-3178c6?logo=typescript&logoColor=white)
-![Tests](https://img.shields.io/badge/tests-223%20unit%20%C2%B7%2015%20E2E%20flows-16a34a)
+![Tests](https://img.shields.io/badge/tests-228%20unit%20%C2%B7%2015%20E2E%20flows-16a34a)
 ![Gemini](https://img.shields.io/badge/AI-Gemini%203.1%20Flash--Lite-4285f4?logo=googlegemini&logoColor=white)
 
 **[Live demo](https://briefready-theta-rosy.vercel.app)** · **[Benchmark (/diagnostics)](https://briefready-theta-rosy.vercel.app/diagnostics)** · **[Round 3 submission](docs/SUBMISSION.md)** · **[Demo script](docs/DEMO.md)**
@@ -96,7 +96,7 @@ The brief in a Scope Lock link lives only in the part of the URL after `#`. Brow
 - The Gate cuts wrong "Confirmed" items from **17.5% to 1.5%**, and recall drops by only 0.5 points.
 - **Latency:** p50 4.1 s, p95 6.6 s. **AI calls per review:** 1.9 (hard cap 3). **Fallback rate:** 1.6%.
 - **Honest gaps:** on the 18 held-out briefs, never used for tuning, precision is 94.0% and recall 83.0%, so the 98% target is not met there. Example of an error the Gate cannot catch: *"about 50 products"* filed as a feature instead of catalogue size. The quote is exact, but the meaning is wrong. All 60 labels were drafted with AI help, then each case was checked by hand against the client's text (60 of 60, no label changed). There was one reviewer, the author. Every remaining error is listed at `/diagnostics`.
-- **Blind test on real client messages:** 10 messages the team leader took from real client chats (anonymised), never written for this project. The labels were committed before the system was run on them (`eval/blind.ts`, see the git history). **First run, the blind number: precision 83.3%, recall 73.9%**, 0 unsupported, Missing recall 100%. It found 5 bugs, each now fixed with a test: "about 6-7 pages" read as an About page; "6-7" (pages) read as a deadline; "next month" read as a firm deadline; "maybe 12-15k" read as a firm budget; "table booking rehne do" not read as dropping the booking. After the fixes (no longer blind): precision 100%, recall 73.9%. The 60-case benchmark, the reply threads and the multilingual set did not move.
+- **Blind test on real client messages:** 10 messages the team leader took from real client chats (anonymised), never written for this project. The labels were committed before the system was run on them (`eval/blind.ts`, see the git history). **First run, the blind number: precision 83.3%, recall 73.9%**, 0 unsupported, Missing recall 100%. It found 5 bugs, each now fixed with a test: "about 6-7 pages" read as an About page; "6-7" (pages) read as a deadline; "next month" read as a firm deadline; "maybe 12-15k" read as a firm budget; "table booking rehne do" not read as dropping the booking. After the fixes (no longer blind): precision 100%, recall 73.9%. A live re-run of one of these messages (the AI answers differently each time) showed 3 more errors: an About page from the rules backup, "6 pages" taken from "6-7 pages", and "let me know timeline" taken as a deadline. Those are fixed with tests too. The 60-case benchmark, the reply threads and the multilingual set did not move.
 
 ### Round 3 sets
 
@@ -196,7 +196,7 @@ No key? It still works: the four samples replay recorded output and any other te
 
 | Command | What it does |
 |---|---|
-| `npm test` | 223 tests: unit, property-based, metamorphic, fault injection, lifecycle, golden-set, reply-thread, multilingual and blind-set replay |
+| `npm test` | 228 tests: unit, property-based, metamorphic, fault injection, lifecycle, golden-set, reply-thread, multilingual and blind-set replay |
 | `npm run eval` | Benchmark + ablation → `eval/REPORT.md` and `/diagnostics` |
 | `npm run eval:record` | Re-record live model output (needs a key and the dev server) |
 | `npm run test:e2e` | Playwright, desktop and Pixel 7: paste → review → edit → reply → apply update → export; Scope Lock sign-off on a phone, also with a PIN; a Hindi request end to end; *Agreed elsewhere* on a Review card |
