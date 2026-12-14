@@ -1,0 +1,40 @@
+{
+ "id": "b2-02",
+ "recordedAt": "2026-12-14T08:48:54.691Z",
+ "provider": "gemini",
+ "calls": [
+  {
+   "purpose": "extract",
+   "ok": true,
+   "ms": 3652,
+   "model": "gemini-3.1-flash-lite",
+   "tokensIn": 839,
+   "tokensOut": 803,
+   "user": "HINTS (found by rules; make sure each is represented if it is a requirement, exclusion or past context):\n- page_count in m1: \"4 pages\"\n- transaction in m1: \"order\"\n- transaction in m1: \"payment gateway\"\n\n<message id=\"m1\">\nbro ek gym supplement store ka site bnana h. catalog dikhega bas, order whatsapp pe hi lenge abhi payment gateway ka jhanjhat nhi chahiye. 3-4 pages max. kitna time lgega?\n</message>",
+   "response": "{\n  \"requirements\": [\n    {\n      \"decisionKey\": \"business\",\n      \"subject\": \"business type\",\n      \"value\": \"gym supplement store\",\n      \"unit\": null,\n      \"owner\": null,\n      \"modality\": \"required\",\n      \"polarity\": \"include\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"gym supplement store\"\n        }\n      ]\n    },\n    {\n      \"decisionKey\": \"ordering.catalogue\",\n      \"subject\": \"catalogue visibility\",\n      \"value\": \"dikhega\",\n      \"unit\": null,\n      \"owner\": null,\n      \"modality\": \"required\",\n      \"polarity\": \"include\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"catalog dikhega bas\"\n        }\n      ]\n    },\n    {\n      \"decisionKey\": \"ordering.delivery\",\n      \"subject\": \"order method\",\n      \"value\": \"whatsapp\",\n      \"unit\": null,\n      \"owner\": null,\n      \"modality\": \"required\",\n      \"polarity\": \"include\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"order whatsapp pe hi lenge\"\n        }\n      ]\n    },\n    {\n      \"decisionKey\": \"payment.provider\",\n      \"subject\": \"payment gateway\",\n      \"value\": \"payment gateway\",\n      \"unit\": null,\n      \"owner\": null,\n      \"modality\": \"required\",\n      \"polarity\": \"exclude\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"payment gateway ka jhanjhat nhi chahiye\"\n        }\n      ]\n    },\n    {\n      \"decisionKey\": \"pages.count\",\n      \"subject\": \"page count\",\n      \"value\": \"3-4\",\n      \"unit\": \"pages\",\n      \"owner\": null,\n      \"modality\": \"required\",\n      \"polarity\": \"include\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"3-4 pages max\"\n        }\n      ]\n    },\n    {\n      \"decisionKey\": \"deadline\",\n      \"subject\": \"time estimate\",\n      \"value\": \"kitna time lgega\",\n      \"unit\": null,\n      \"owner\": null,\n      \"modality\": \"required\",\n      \"polarity\": \"include\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"kitna time lgega\"\n        }\n      ]\n    }\n  ]\n}"
+  },
+  {
+   "purpose": "verify",
+   "ok": true,
+   "ms": 1420,
+   "model": "gemini-3.1-flash-lite",
+   "tokensIn": 412,
+   "tokensOut": 274,
+   "user": "ID: r2\nCLAIM: The client requires: Product catalogue size: dikhega. This is about the current project.\nQUOTE: \"catalog dikhega bas\"\n<context>bro ek gym supplement store ka site bnana h. catalog dikhega bas, order whatsapp pe hi lenge abhi payment gateway ka jhanjhat nhi chahiye. 3-4 pages max.</context>\n\nID: r3\nCLAIM: The client requires: Delivery or pickup: whatsapp. This is about the current project.\nQUOTE: \"order whatsapp pe hi lenge\"\n<context>bro ek gym supplement store ka site bnana h. catalog dikhega bas, order whatsapp pe hi lenge abhi payment gateway ka jhanjhat nhi chahiye. 3-4 pages max.</context>\n\nID: r4\nCLAIM: The client requires: No online payments (this is an EXCLUSION: the client does NOT want it). This is about the current project.\nQUOTE: \"payment gateway ka jhanjhat nhi chahiye\"\n<context>bro ek gym supplement store ka site bnana h. catalog dikhega bas, order whatsapp pe hi lenge abhi payment gateway ka jhanjhat nhi chahiye. 3-4 pages max.</context>",
+   "response": "{\n  \"results\": [\n    {\n      \"id\": \"r2\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The client explicitly states 'catalog dikhega bas', confirming the requirement for a product catalogue display.\"\n    },\n    {\n      \"id\": \"r3\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The client explicitly states 'order whatsapp pe hi lenge', confirming that orders will be handled via WhatsApp.\"\n    },\n    {\n      \"id\": \"r4\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The client explicitly states 'payment gateway ka jhanjhat nhi chahiye', confirming the exclusion of an online payment gateway.\"\n    }\n  ]\n}"
+  }
+ ],
+ "live": {
+  "mode": "ai",
+  "complete": true,
+  "totalMs": 5185,
+  "calls": 2,
+  "rejections": []
+ },
+ "attempts": [
+  {
+   "at": "2026-12-14T08:48:54.691Z",
+   "complete": true
+  }
+ ]
+}

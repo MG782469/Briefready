@@ -5,7 +5,7 @@
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { VERSIONS } from "../src/lib/engine/types";
-import { BLIND, BLIND_FIRST_RUN } from "./blind";
+import { BLIND, BLIND2, BLIND_FIRST_RUN } from "./blind";
 import { GOLDEN, type GoldCase } from "./golden";
 import { MULTILINGUAL } from "./multilingual";
 import { runThreads } from "./updates";
@@ -89,6 +89,20 @@ export async function buildReport() {
     R: aggregate(blR),
     errorsC: mlErrors("C", blC),
   };
+  // blind set 2: 10 new real messages, measured once on the fixed system, no fix in between
+  const b2C: CaseScore[] = [];
+  const b2R: CaseScore[] = [];
+  for (const g of BLIND2) {
+    const rec = load(g.id);
+    if (rec) b2C.push(scoreCase(g, await systemC(g, rec)));
+    b2R.push(scoreCase(g, await systemR(g)));
+  }
+  const blind2 = {
+    dataset: { cases: BLIND2.length, claims: BLIND2.reduce((n, g) => n + g.confirmed.length, 0), recorded: b2C.length, reviewed: BLIND2.filter((g) => g.reviewed).length },
+    C: b2C.length ? aggregate(b2C) : null,
+    R: aggregate(b2R),
+    errorsC: mlErrors("C", b2C),
+  };
   const all = [...recs.values()].filter((r): r is Recording => !!r);
   const attempts = all.flatMap((r) => r.attempts);
   const rejections = new Map<string, number>();
@@ -119,6 +133,7 @@ export async function buildReport() {
     updates,
     multilingual,
     blind,
+    blind2,
     failures: scores.C.flatMap((s) => [
       ...s.outcomes.filter((o) => o.outcome !== "correct").map((o) => ({ id: s.id, kind: o.outcome, key: o.claim.key, quote: o.claim.quote, value: o.claim.value ?? null })),
       ...s.wrong.map((w) => ({ id: s.id, kind: "wrong_confirmed", key: w.key, quote: w.spans?.[0]?.text ?? "(quote not in text)", value: w.value, polarity: w.polarity, modality: w.modality })),
@@ -185,6 +200,25 @@ function blindMarkdown(b: BlindReport, row: (label: string, x: Metrics) => strin
     "",
     head.replace("System", "Slice"),
     ...(b.C ? [row(fr ? "C · full system (after the fixes)" : "C · full system (first run)", b.C)] : []),
+    row("R · rules-only", b.R),
+    "",
+    ...(b.errorsC.length ? ["| Case | System | Kind | Decision | Quote |", "|---|---|---|---|---|", ...b.errorsC.map((e) => `| ${e.id} | ${e.sys} | ${e.kind} | ${esc(e.key)} | "${esc(e.quote)}" |`), ""] : []),
+  ];
+}
+
+type Blind2Report = Awaited<ReturnType<typeof buildReport>>["blind2"];
+
+function blind2Markdown(b: Blind2Report, row: (label: string, x: Metrics) => string, head: string): string[] {
+  const d = b.dataset;
+  return [
+    "## Blind set 2: re-measure on 10 new real client messages",
+    "",
+    `Dataset: ${d.cases} new messages from real client chats, supplied after the fixes from set 1 were merged; ${d.claims} gold-eligible claims. Recorded live: ${d.recorded} of ${d.cases}. Labels reviewed by a human: ${d.reviewed} of ${d.cases}.`,
+    "",
+    "The labels were committed before the first run, and this is that first run: nothing was changed between the run and this report, so it is a blind number for the fixed system.",
+    "",
+    head.replace("System", "Slice"),
+    ...(b.C ? [row("C · full system (first run, blind)", b.C)] : []),
     row("R · rules-only", b.R),
     "",
     ...(b.errorsC.length ? ["| Case | System | Kind | Decision | Quote |", "|---|---|---|---|---|", ...b.errorsC.map((e) => `| ${e.id} | ${e.sys} | ${e.kind} | ${esc(e.key)} | "${esc(e.quote)}" |`), ""] : []),
@@ -277,6 +311,7 @@ export function markdown(r: Awaited<ReturnType<typeof buildReport>>): string {
     ...updatesMarkdown(r.updates),
     ...multilingualMarkdown(r.multilingual, row, head),
     ...blindMarkdown(r.blind, row, head),
+    ...blind2Markdown(r.blind2, row, head),
     "Scope: 60 briefs are a workable test, not proof of general reliability (plan 14.2).",
   ];
   return lines.join("\n") + "\n";

@@ -1,0 +1,40 @@
+{
+ "id": "b2-06",
+ "recordedAt": "2026-12-14T08:49:47.715Z",
+ "provider": "gemini",
+ "calls": [
+  {
+   "purpose": "extract",
+   "ok": true,
+   "ms": 2038,
+   "model": "gemini-3.1-flash-lite",
+   "tokensIn": 796,
+   "tokensOut": 801,
+   "user": "HINTS (found by rules; make sure each is represented if it is a requirement, exclusion or past context):\n- none\n\n<message id=\"m1\">\nनमस्ते भैया, हमारी पैकर्स एंड मूवर्स की कंपनी है। एक सिंपल वेबसाइट बनवानी है जिसमें लोग शहर चुनकर रेट पूछ सकें और सीधा कॉल कर सकें। खर्च कितना आएगा?\n</message>",
+   "response": "{\n  \"requirements\": [\n    {\n      \"decisionKey\": \"business\",\n      \"subject\": \"business type\",\n      \"value\": \"पैकर्स एंड मूवर्स\",\n      \"unit\": null,\n      \"owner\": null,\n      \"modality\": \"required\",\n      \"polarity\": \"include\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"हमारी पैकर्स एंड मूवर्स की कंपनी है\"\n        }\n      ]\n    },\n    {\n      \"decisionKey\": \"project.type\",\n      \"subject\": \"project type\",\n      \"value\": \"वेबसाइट\",\n      \"unit\": null,\n      \"owner\": null,\n      \"modality\": \"required\",\n      \"polarity\": \"include\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"एक सिंपल वेबसाइट बनवानी है\"\n        }\n      ]\n    },\n    {\n      \"decisionKey\": \"design.style\",\n      \"subject\": \"design style\",\n      \"value\": \"सिंपल\",\n      \"unit\": null,\n      \"owner\": null,\n      \"modality\": \"required\",\n      \"polarity\": \"include\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"एक सिंपल वेबसाइट बनवानी है\"\n        }\n      ]\n    },\n    {\n      \"decisionKey\": \"features\",\n      \"subject\": \"feature\",\n      \"value\": \"शहर चुनकर रेट पूछ सकें\",\n      \"unit\": null,\n      \"owner\": null,\n      \"modality\": \"required\",\n      \"polarity\": \"include\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"शहर चुनकर रेट पूछ सकें\"\n        }\n      ]\n    },\n    {\n      \"decisionKey\": \"features\",\n      \"subject\": \"feature\",\n      \"value\": \"सीधा कॉल कर सकें\",\n      \"unit\": null,\n      \"owner\": null,\n      \"modality\": \"required\",\n      \"polarity\": \"include\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"सीधा कॉल कर सकें\"\n        }\n      ]\n    },\n    {\n      \"decisionKey\": \"budget\",\n      \"subject\": \"budget\",\n      \"value\": \"खर्च कितना आएगा\",\n      \"unit\": null,\n      \"owner\": null,\n      \"modality\": \"required\",\n      \"polarity\": \"include\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"खर्च कितना आएगा?\"\n        }\n      ]\n    }\n  ]\n}"
+  },
+  {
+   "purpose": "verify",
+   "ok": true,
+   "ms": 2821,
+   "model": "gemini-3.1-flash-lite",
+   "tokensIn": 301,
+   "tokensOut": 235,
+   "user": "ID: r4\nCLAIM: The client requires: शहर चुनकर रेट पूछ सकें. This is about the current project.\nQUOTE: \"शहर चुनकर रेट पूछ सकें\"\n<context>नमस्ते भैया, हमारी पैकर्स एंड मूवर्स की कंपनी है। एक सिंपल वेबसाइट बनवानी है जिसमें लोग शहर चुनकर रेट पूछ सकें और सीधा कॉल कर सकें। खर्च कितना आएगा?</context>\n\nID: r5\nCLAIM: The client requires: सीधा कॉल कर सकें. This is about the current project.\nQUOTE: \"सीधा कॉल कर सकें\"\n<context>नमस्ते भैया, हमारी पैकर्स एंड मूवर्स की कंपनी है। एक सिंपल वेबसाइट बनवानी है जिसमें लोग शहर चुनकर रेट पूछ सकें और सीधा कॉल कर सकें। खर्च कितना आएगा?</context>",
+   "response": "{\n  \"results\": [\n    {\n      \"id\": \"r4\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The text explicitly mentions the requirement for users to be able to select a city and ask for rates on the website.\"\n    },\n    {\n      \"id\": \"r5\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The text explicitly mentions the requirement for users to be able to call directly.\"\n    }\n  ]\n}"
+  }
+ ],
+ "live": {
+  "mode": "ai",
+  "complete": true,
+  "totalMs": 5518,
+  "calls": 2,
+  "rejections": []
+ },
+ "attempts": [
+  {
+   "at": "2026-12-14T08:49:47.714Z",
+   "complete": true
+  }
+ ]
+}

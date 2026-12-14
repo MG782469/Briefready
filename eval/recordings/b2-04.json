@@ -1,0 +1,40 @@
+{
+ "id": "b2-04",
+ "recordedAt": "2026-12-14T08:49:20.244Z",
+ "provider": "gemini",
+ "calls": [
+  {
+   "purpose": "extract",
+   "ok": true,
+   "ms": 1507,
+   "model": "gemini-3.1-flash-lite",
+   "tokensIn": 807,
+   "tokensOut": 571,
+   "user": "HINTS (found by rules; make sure each is represented if it is a requirement, exclusion or past context):\n- date in m1: \"diwali\"\n\n<message id=\"m1\">\nbhai sunn ek real estate property listing site chahiye, builder projects dalne hain usme. photos aur brochures main google drive pe share kr dunga. diwali tak live ho jaye toh best\n</message>",
+   "response": "{\n  \"requirements\": [\n    {\n      \"decisionKey\": \"project.type\",\n      \"subject\": \"project type\",\n      \"value\": \"real estate property listing site\",\n      \"unit\": null,\n      \"owner\": null,\n      \"modality\": \"required\",\n      \"polarity\": \"include\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"real estate property listing site\"\n        }\n      ]\n    },\n    {\n      \"decisionKey\": \"features\",\n      \"subject\": \"feature\",\n      \"value\": \"builder projects\",\n      \"unit\": null,\n      \"owner\": null,\n      \"modality\": \"required\",\n      \"polarity\": \"include\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"builder projects dalne hain\"\n        }\n      ]\n    },\n    {\n      \"decisionKey\": \"content.images.owner\",\n      \"subject\": \"photos\",\n      \"value\": \"client\",\n      \"unit\": null,\n      \"owner\": \"client\",\n      \"modality\": \"required\",\n      \"polarity\": \"include\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"photos aur brochures main google drive pe share kr dunga\"\n        }\n      ]\n    },\n    {\n      \"decisionKey\": \"deadline\",\n      \"subject\": \"deadline\",\n      \"value\": \"diwali\",\n      \"unit\": null,\n      \"owner\": null,\n      \"modality\": \"preferred\",\n      \"polarity\": \"include\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"diwali tak live ho jaye toh best\"\n        }\n      ]\n    }\n  ]\n}"
+  },
+  {
+   "purpose": "verify",
+   "ok": true,
+   "ms": 3132,
+   "model": "gemini-3.1-flash-lite",
+   "tokensIn": 373,
+   "tokensOut": 267,
+   "user": "ID: r2\nCLAIM: The client requires: Builder projects. This is about the current project.\nQUOTE: \"builder projects dalne hain\"\n<context>bhai sunn ek real estate property listing site chahiye, builder projects dalne hain usme. photos aur brochures main google drive pe share kr dunga.</context>\n\nID: r3\nCLAIM: The client requires: Client provides the images. This is about the current project.\nQUOTE: \"photos aur brochures main google drive pe share kr dunga\"\n<context>bhai sunn ek real estate property listing site chahiye, builder projects dalne hain usme. photos aur brochures main google drive pe share kr dunga. diwali tak live ho jaye toh best</context>\n\nID: r4\nCLAIM: The client would prefer (not a firm requirement): Timing: diwali (preferred). This is about the current project.\nQUOTE: \"diwali tak live ho jaye toh best\"\n<context>photos aur brochures main google drive pe share kr dunga. diwali tak live ho jaye toh best</context>",
+   "response": "{\n  \"results\": [\n    {\n      \"id\": \"r2\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The client explicitly states that builder projects need to be included in the real estate property listing site.\"\n    },\n    {\n      \"id\": \"r3\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The client explicitly states they will share photos and brochures via Google Drive.\"\n    },\n    {\n      \"id\": \"r4\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The client expresses a preference for the site to be live by Diwali using the phrase 'toh best'.\"\n    }\n  ]\n}"
+  }
+ ],
+ "live": {
+  "mode": "ai",
+  "complete": true,
+  "totalMs": 4644,
+  "calls": 2,
+  "rejections": []
+ },
+ "attempts": [
+  {
+   "at": "2026-12-14T08:49:20.244Z",
+   "complete": true
+  }
+ ]
+}

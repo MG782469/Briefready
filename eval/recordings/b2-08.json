@@ -1,0 +1,40 @@
+{
+ "id": "b2-08",
+ "recordedAt": "2026-12-14T08:50:21.178Z",
+ "provider": "gemini",
+ "calls": [
+  {
+   "purpose": "extract",
+   "ok": true,
+   "ms": 3088,
+   "model": "gemini-3.1-flash-lite",
+   "tokensIn": 803,
+   "tokensOut": 990,
+   "user": "HINTS (found by rules; make sure each is represented if it is a requirement, exclusion or past context):\n- none\n\n<message id=\"m1\">\nGood evening, we are a law firm based in [city]. Need a formal, minimal website—firm profile, practice areas, team and contact. No flashy animations. Let me know your availability for a quick call.\n</message>",
+   "response": "{\n  \"requirements\": [\n    {\n      \"decisionKey\": \"business\",\n      \"subject\": \"business type\",\n      \"value\": \"law firm\",\n      \"unit\": null,\n      \"owner\": null,\n      \"modality\": \"required\",\n      \"polarity\": \"include\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"we are a law firm\"\n        }\n      ]\n    },\n    {\n      \"decisionKey\": \"project.type\",\n      \"subject\": \"project type\",\n      \"value\": \"website\",\n      \"unit\": null,\n      \"owner\": null,\n      \"modality\": \"required\",\n      \"polarity\": \"include\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"Need a formal, minimal website\"\n        }\n      ]\n    },\n    {\n      \"decisionKey\": \"design.style\",\n      \"subject\": \"design style\",\n      \"value\": \"formal, minimal\",\n      \"unit\": null,\n      \"owner\": null,\n      \"modality\": \"required\",\n      \"polarity\": \"include\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"formal, minimal website\"\n        }\n      ]\n    },\n    {\n      \"decisionKey\": \"pages.list\",\n      \"subject\": \"page\",\n      \"value\": \"firm profile\",\n      \"unit\": null,\n      \"owner\": null,\n      \"modality\": \"required\",\n      \"polarity\": \"include\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"firm profile\"\n        }\n      ]\n    },\n    {\n      \"decisionKey\": \"pages.list\",\n      \"subject\": \"page\",\n      \"value\": \"practice areas\",\n      \"unit\": null,\n      \"owner\": null,\n      \"modality\": \"required\",\n      \"polarity\": \"include\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"practice areas\"\n        }\n      ]\n    },\n    {\n      \"decisionKey\": \"pages.list\",\n      \"subject\": \"page\",\n      \"value\": \"team\",\n      \"unit\": null,\n      \"owner\": null,\n      \"modality\": \"required\",\n      \"polarity\": \"include\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"team\"\n        }\n      ]\n    },\n    {\n      \"decisionKey\": \"pages.list\",\n      \"subject\": \"page\",\n      \"value\": \"contact\",\n      \"unit\": null,\n      \"owner\": null,\n      \"modality\": \"required\",\n      \"polarity\": \"include\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"contact\"\n        }\n      ]\n    },\n    {\n      \"decisionKey\": \"features\",\n      \"subject\": \"animations\",\n      \"value\": \"flashy animations\",\n      \"unit\": null,\n      \"owner\": null,\n      \"modality\": \"required\",\n      \"polarity\": \"exclude\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"No flashy animations\"\n        }\n      ]\n    }\n  ]\n}"
+  },
+  {
+   "purpose": "verify",
+   "ok": true,
+   "ms": 1863,
+   "model": "gemini-3.1-flash-lite",
+   "tokensIn": 577,
+   "tokensOut": 395,
+   "user": "ID: r3\nCLAIM: The client requires: Design style: formal, minimal. This is about the current project.\nQUOTE: \"formal, minimal website\"\n<context>Good evening, we are a law firm based in [city]. Need a formal, minimal website—firm profile, practice areas, team and contact. No flashy animations.</context>\n\nID: r4\nCLAIM: The client requires: Firm profile page. This is about the current project.\nQUOTE: \"firm profile\"\n<context>Good evening, we are a law firm based in [city]. Need a formal, minimal website—firm profile, practice areas, team and contact. No flashy animations.</context>\n\nID: r5\nCLAIM: The client requires: Practice areas page. This is about the current project.\nQUOTE: \"practice areas\"\n<context>Good evening, we are a law firm based in [city]. Need a formal, minimal website—firm profile, practice areas, team and contact. No flashy animations.</context>\n\nID: r6\nCLAIM: The client requires: Team page. This is about the current project.\nQUOTE: \"team\"\n<context>Good evening, we are a law firm based in [city]. Need a formal, minimal website—firm profile, practice areas, team and contact. No flashy animations.</context>\n\nID: r7\nCLAIM: The client requires: Contact page. This is about the current project.\nQUOTE: \"contact\"\n<context>Good evening, we are a law firm based in [city]. Need a formal, minimal website—firm profile, practice areas, team and contact. No flashy animations.</context>\n\nID: r8\nCLAIM: The client requires: No flashy animations (this is an EXCLUSION: the client does NOT want it). This is about the current project.\nQUOTE: \"No flashy animations\"\n<context>Need a formal, minimal website—firm profile, practice areas, team and contact. No flashy animations. Let me know your availability for a quick call.</context>",
+   "response": "{\n  \"results\": [\n    {\n      \"id\": \"r3\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The client explicitly requests a 'formal, minimal website' for the current project.\"\n    },\n    {\n      \"id\": \"r4\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The client explicitly lists 'firm profile' as a requirement for the website.\"\n    },\n    {\n      \"id\": \"r5\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The client explicitly lists 'practice areas' as a requirement for the website.\"\n    },\n    {\n      \"id\": \"r6\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The client explicitly lists 'team' as a requirement for the website.\"\n    },\n    {\n      \"id\": \"r7\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The client explicitly lists 'contact' as a requirement for the website.\"\n    },\n    {\n      \"id\": \"r8\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The client explicitly states 'No flashy animations' as a requirement for the current project.\"\n    }\n  ]\n}"
+  }
+ ],
+ "live": {
+  "mode": "ai",
+  "complete": true,
+  "totalMs": 5104,
+  "calls": 2,
+  "rejections": []
+ },
+ "attempts": [
+  {
+   "at": "2026-12-14T08:50:21.178Z",
+   "complete": true
+  }
+ ]
+}

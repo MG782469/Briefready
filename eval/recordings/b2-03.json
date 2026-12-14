@@ -1,0 +1,40 @@
+{
+ "id": "b2-03",
+ "recordedAt": "2026-12-14T08:49:07.572Z",
+ "provider": "gemini",
+ "calls": [
+  {
+   "purpose": "extract",
+   "ok": true,
+   "ms": 2490,
+   "model": "gemini-3.1-flash-lite",
+   "tokensIn": 879,
+   "tokensOut": 1316,
+   "user": "HINTS (found by rules; make sure each is represented if it is a requirement, exclusion or past context):\n- money in m1: \"22k\"\n- page in m1: \"Home\"\n- page in m1: \"About\"\n- page in m1: \"Contact\"\n- page in m2: \"home\"\n\n<message id=\"m1\">\nHello, we need a corporate website for our solar installation company. Pages: Home, About, Residential Solar, Commercial, Projects and Contact. Hosting we already have on Hostinger. Budget is around 22k.\n</message>\n<message id=\"m2\">\nalso add a free quote calculator form on the home page if possible.\n</message>",
+   "response": "{\n  \"requirements\": [\n    {\n      \"decisionKey\": \"project.type\",\n      \"subject\": \"project type\",\n      \"value\": \"corporate website\",\n      \"unit\": null,\n      \"owner\": null,\n      \"modality\": \"required\",\n      \"polarity\": \"include\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"we need a corporate website\"\n        }\n      ]\n    },\n    {\n      \"decisionKey\": \"business\",\n      \"subject\": \"business type\",\n      \"value\": \"solar installation company\",\n      \"unit\": null,\n      \"owner\": null,\n      \"modality\": \"required\",\n      \"polarity\": \"include\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"for our solar installation company\"\n        }\n      ]\n    },\n    {\n      \"decisionKey\": \"pages.list\",\n      \"subject\": \"page\",\n      \"value\": \"Home\",\n      \"unit\": null,\n      \"owner\": null,\n      \"modality\": \"required\",\n      \"polarity\": \"include\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"Home\"\n        }\n      ]\n    },\n    {\n      \"decisionKey\": \"pages.list\",\n      \"subject\": \"page\",\n      \"value\": \"About\",\n      \"unit\": null,\n      \"owner\": null,\n      \"modality\": \"required\",\n      \"polarity\": \"include\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"About\"\n        }\n      ]\n    },\n    {\n      \"decisionKey\": \"pages.list\",\n      \"subject\": \"page\",\n      \"value\": \"Residential Solar\",\n      \"unit\": null,\n      \"owner\": null,\n      \"modality\": \"required\",\n      \"polarity\": \"include\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"Residential Solar\"\n        }\n      ]\n    },\n    {\n      \"decisionKey\": \"pages.list\",\n      \"subject\": \"page\",\n      \"value\": \"Commercial\",\n      \"unit\": null,\n      \"owner\": null,\n      \"modality\": \"required\",\n      \"polarity\": \"include\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"Commercial\"\n        }\n      ]\n    },\n    {\n      \"decisionKey\": \"pages.list\",\n      \"subject\": \"page\",\n      \"value\": \"Projects\",\n      \"unit\": null,\n      \"owner\": null,\n      \"modality\": \"required\",\n      \"polarity\": \"include\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"Projects\"\n        }\n      ]\n    },\n    {\n      \"decisionKey\": \"pages.list\",\n      \"subject\": \"page\",\n      \"value\": \"Contact\",\n      \"unit\": null,\n      \"owner\": null,\n      \"modality\": \"required\",\n      \"polarity\": \"include\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"Contact\"\n        }\n      ]\n    },\n    {\n      \"decisionKey\": \"domain_hosting\",\n      \"subject\": \"hosting\",\n      \"value\": \"Hostinger\",\n      \"unit\": null,\n      \"owner\": \"client\",\n      \"modality\": \"required\",\n      \"polarity\": \"include\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"Hosting we already have on Hostinger\"\n        }\n      ]\n    },\n    {\n      \"decisionKey\": \"budget\",\n      \"subject\": \"budget\",\n      \"value\": \"22k\",\n      \"unit\": null,\n      \"owner\": null,\n      \"modality\": \"required\",\n      \"polarity\": \"include\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"Budget is around 22k\"\n        }\n      ]\n    },\n    {\n      \"decisionKey\": \"features\",\n      \"subject\": \"free quote calculator form\",\n      \"value\": \"free quote calculator form\",\n      \"unit\": null,\n      \"owner\": null,\n      \"modality\": \"optional\",\n      \"polarity\": \"include\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m2\",\n          \"quote\": \"add a free quote calculator form on the home page if possible\"\n        }\n      ]\n    }\n  ]\n}"
+  },
+  {
+   "purpose": "verify",
+   "ok": true,
+   "ms": 1962,
+   "model": "gemini-3.1-flash-lite",
+   "tokensIn": 356,
+   "tokensOut": 288,
+   "user": "ID: r9\nCLAIM: The client requires: Domain & hosting: Hostinger. This is about the current project.\nQUOTE: \"Hosting we already have on Hostinger\"\n<context>Pages: Home, About, Residential Solar, Commercial, Projects and Contact. Hosting we already have on Hostinger. Budget is around 22k.</context>\n\nID: r10\nCLAIM: The client requires: Budget: 22,000 (currency not stated). This is about the current project.\nQUOTE: \"Budget is around 22k\"\n<context>Hosting we already have on Hostinger. Budget is around 22k.</context>\n\nID: r11\nCLAIM: The client would like, if possible,: Free quote calculator form (if possible). This is about the current project.\nQUOTE: \"add a free quote calculator form on the home page if possible\"\n<context>also add a free quote calculator form on the home page if possible.</context>",
+   "response": "{\n  \"results\": [\n    {\n      \"id\": \"r9\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The client explicitly states they already have hosting on Hostinger, implying it is the platform to be used for the current project.\"\n    },\n    {\n      \"id\": \"r10\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The client explicitly states the budget is around 22k.\"\n    },\n    {\n      \"id\": \"r11\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The client explicitly requests a free quote calculator form on the home page, noting it as a preference ('if possible').\"\n    }\n  ]\n}"
+  }
+ ],
+ "live": {
+  "mode": "ai",
+  "complete": true,
+  "totalMs": 4857,
+  "calls": 2,
+  "rejections": []
+ },
+ "attempts": [
+  {
+   "at": "2026-12-14T08:49:07.572Z",
+   "complete": true
+  }
+ ]
+}

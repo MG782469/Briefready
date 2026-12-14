@@ -1,6 +1,6 @@
 # BriefReady benchmark report
 
-Generated 2026-12-14 08:20 UTC · website-1.0 · extract-v2 · gate-2.1-r3
+Generated 2026-12-14 08:51 UTC · website-1.0 · extract-v2 · gate-2.1-r3
 
 Dataset: 60 briefs, 194 gold-eligible claims, 18 held out. Recorded live: 60 briefs (2026-12-06T05:18 to 2026-12-06T05:31 UTC). Models answering: gemini-3.1-flash-lite (112 calls).
 
@@ -164,5 +164,27 @@ That run found 5 bugs, fixed in the next commit: "about 6-7 pages": "about" was 
 | bl-06 | C | withheld | pages.list\|features | "फोटो गैलरी" |
 | bl-06 | C | withheld | pages.list\|features | "टीचर्स की जानकारी" |
 | bl-08 | C | missed | content.logo.owner | "logo abhi ban raha hai designer se" |
+
+## Blind set 2: re-measure on 10 new real client messages
+
+Dataset: 10 new messages from real client chats, supplied after the fixes from set 1 were merged; 40 gold-eligible claims. Recorded live: 10 of 10. Labels reviewed by a human: 0 of 10.
+
+The labels were committed before the first run, and this is that first run: nothing was changed between the run and this report, so it is a blind number for the fixed system.
+
+| Slice | Briefs | Gold claims | Confirmed output | Precision | Recall | Abstention | Missing recall | Unsupported |
+|---|---|---|---|---|---|---|---|---|
+| C · full system (first run, blind) | 10 | 40 | 42 | 95.2% | 85% | 10% | 100% | 0 |
+| R · rules-only | 10 | 40 | 6 | 100% | 15% | 85% | 0% | 0 |
+
+| Case | System | Kind | Decision | Quote |
+|---|---|---|---|---|
+| b2-02 | C | wrong_confirmed | ordering.delivery | "order whatsapp pe hi lenge" |
+| b2-04 | C | missed | features\|pages.list\|goal | "property listing site" |
+| b2-07 | C | withheld | pages.list\|features | "menu pdf hai mere paas wahi upload krni hai" |
+| b2-07 | C | withheld | features | "swiggy zomato ke links lagane hain" |
+| b2-07 | C | withheld | transactions\|features | "no direct ordering on site" |
+| b2-07 | C | withheld | content.logo.owner | "logo mil gaya purana wala hi use kr lenge" |
+| b2-08 | C | wrong_confirmed | design.style | "formal, minimal website" |
+| b2-10 | C | missed | platform | "our wordpress site" |
 
 Scope: 60 briefs are a workable test, not proof of general reliability (plan 14.2).

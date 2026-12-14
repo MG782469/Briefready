@@ -56,6 +56,12 @@ const R = report as unknown as {
     R: M;
     errorsC: { id: string; kind: string; key: string; quote: string }[];
   };
+  blind2?: {
+    dataset: { cases: number; claims: number; recorded: number; reviewed: number };
+    C: M | null;
+    R: M;
+    errorsC: { id: string; kind: string; key: string; quote: string }[];
+  };
 };
 type U = { threads: number; goldUpdates: number; proposals: number; precision: number | null; recall: number | null; silent: number; appliedOk: number; blocked: number; trapThreads: number; trapsClean: number };
 const updRow = (label: string, m: U) => [label, m.threads, m.goldUpdates, m.proposals, pct(m.precision), pct(m.recall), m.silent, m.appliedOk, m.blocked, `${m.trapsClean} of ${m.trapThreads}`];
@@ -329,6 +335,24 @@ export default function Diagnostics() {
             {R.blind.errorsC.length > 0 && (
               <div className="mt-3">
                 <Table head={["Case", "System", "Kind", "Decision", "Quote"]} rows={R.blind.errorsC.map((e) => [e.id, "Full", e.kind.replace(/_/g, " "), e.key, `“${e.quote}”`])} />
+              </div>
+            )}
+          </section>
+        )}
+
+        {R.blind2 && (
+          <section id="blind-2" className="mt-10 scroll-mt-20">
+            <h2 className="text-lg font-bold">Blind test 2: re-measured on 10 new real client messages</h2>
+            <p className="mt-1 text-sm text-muted">
+              {R.blind2.dataset.cases} new messages from real client chats, supplied after the fixes above were merged, {R.blind2.dataset.claims} labelled claims. Labels were committed before the first
+              run, and this is that first run with nothing changed since: a blind number for the fixed system. Labels reviewed by a human: {R.blind2.dataset.reviewed} of {R.blind2.dataset.cases}.
+            </p>
+            <div className="mt-3">
+              <Table head={METRIC_HEAD} rows={[...(R.blind2.C ? [metricRow("Full system (first run, blind)", R.blind2.C)] : []), metricRow("Rules only", R.blind2.R)]} />
+            </div>
+            {R.blind2.errorsC.length > 0 && (
+              <div className="mt-3">
+                <Table head={["Case", "System", "Kind", "Decision", "Quote"]} rows={R.blind2.errorsC.map((e) => [e.id, "Full", e.kind.replace(/_/g, " "), e.key, `“${e.quote}”`])} />
               </div>
             )}
           </section>
