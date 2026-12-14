@@ -287,8 +287,8 @@ The first run found two problems, fixed the same night and re-checked on product
 - Page names read by the live model in Hindi, Marathi or Tamil showed in the brief as "होम page". The Gate now files them under the English name; the quote is unchanged.
 - The landing page was 4 px wider than a phone screen.
 
-**Usability test with 3 users (14 Dec 2026).**
-- **Who:** a freelance web developer, a designer, and a student freelancer, each with 1.5 to 2 years of client work. They used the live site on desktop and phone, with no help.
+**Usability test with 5 users in two rounds (14 Dec 2026).**
+- **Round 1, who:** a freelance web developer, a designer, and a student freelancer, each with 1.5 to 2 years of client work. They used the live site on desktop and phone, with no help.
 - **Tasks:** 27 of 30 were done without help and 3 needed a hint. None failed.
 - **Ratings (mean, out of 5):** trust 4.0, questions 4.0, understanding 4.0, would use 3.7.
 - **What changed because of it:**
@@ -296,7 +296,8 @@ The first run found two problems, fixed the same night and re-checked on product
   - 2 of 3 said "hover" does not fit phones. Touch screens now say "tap".
   - 2 of 3 found that a named page list stays Unclear until the client confirms it is complete. It still needs the client's words or yours, but a reply like "that's the full list" now settles it, and *Agreed with the client elsewhere?* settles it in one step, marked as yours.
   - 1 of 3 found the paste box and the example looked like two ways in. The paste box is now marked *Start here* and the example *Read-only*.
-  - These later fixes are covered by tests but have not been re-tested with users.
+- **Round 2, re-test of the fixes:** 2 new people (a freelance developer and a UI/UX designer) tried only the parts that changed: the start screen, the "full list" reply, *Agreed with the client elsewhere?* and the Scope Lock PIN. 7 of 8 tasks were done without help and 1 needed a hint; none failed. They rated the new parts 5 and 4 out of 5.
+  - Two smaller findings are recorded, not fixed: the questions do not show what is already covered, and finding where to record an off-chat agreement takes a scan of the Review cards. Both are on the roadmap.
 - **Details:** [`USER_TEST.md`](USER_TEST.md).
 
 ## 6. Measured results: golden set (Round 2 benchmark, unchanged)
@@ -327,7 +328,7 @@ The first run found two problems, fixed the same night and re-checked on product
 
 | When | What | Why |
 |---|---|---|
-| Next 2 weeks | Native-speaker review of Marathi and Tamil; fix the wrong-decision errors the Round 3 recordings found, measured on new cases; test with 5 more freelancers on their own client chats, including the new page-list and *Agreed elsewhere* fixes | Every number on `/diagnostics` is now a full-system number; next, every label reviewed by a person and a blind test set; 3 testers is a small sample, and the fixes they led to are not re-tested with users yet |
+| Next 2 weeks | Native-speaker review of Marathi and Tamil; fix the wrong-decision errors the Round 3 recordings found, measured on new cases; test with 5 more freelancers on their own client chats; make each open area in the verdict jump to its card, and show what is already covered next to the questions | Every number on `/diagnostics` is now a full-system number; next, every label reviewed by a person and a blind test set; 5 testers is a small sample, and the last two items are the Round 2 usability findings |
 | 1–2 months | New project types (mobile app, logo / branding, social media) as new decision schemas; Telugu, Bengali, Gujarati, Kannada | The Gate is generic; only `schema.ts` entries and lexicons are new. Most freelance work in India is not only websites. |
 | 3 months | Quote builder: a price range per confirmed line, with the locked scope as the contract annex; change requests priced as add-ons | The locked scope already says what is in and out; the price is the next question |
 | Later | WhatsApp Business inbox import (with consent); team mode for small agencies with shared history, still with no server-side storage of client text by default | Fewer copy-paste steps without giving up the privacy promise |
@@ -364,12 +365,12 @@ See the README's *Known limitations* section. In short:
 - Change detection needs a cue word.
 - Marathi and Tamil have not been reviewed by a native speaker.
 - Scope Lock links are long; without a PIN they are readable by anyone who holds them, and a short PIN can be guessed by someone who has the link.
-- The usability test had 3 people and one moderator.
+- The usability test had 5 people in two rounds and one moderator.
 - Only websites are modelled.
 
 ## 11. Team contributions and disclosures
 
-- **Manas Girdhar** (team leader, solo): the product idea and the Round 1 plan; scope and priorities; reviewing and merging every Round 3 pull request; deployment on Vercel; final testing on real devices; running the 3-user usability test; checking 30 of the 50 Round 3 test labels by hand.
+- **Manas Girdhar** (team leader, solo): the product idea and the Round 1 plan; scope and priorities; reviewing and merging every Round 3 pull request; deployment on Vercel; final testing on real devices; running the usability tests (5 people, two rounds); checking 30 of the 50 Round 3 test labels by hand.
 - **AI coding assistant:** an AI coding assistant wrote most of the Round 3 code, tests, datasets and documentation on branches, in the event window, merged into `main` by pull request after CI passed. Those commits carry a co-author line.
 - **AI-drafted content:** the 20 reply threads, the 30 multilingual cases and their labels, and the Hinglish, Hindi, Marathi and Tamil question translations were drafted with AI help. Human review is shown per case at `/diagnostics`: 30 of 50 for the Round 3 sets. All 20 reply threads and the 10 Hindi cases were checked by hand against the client's text, with no label changed (review sheets in `docs/review/`). The 20 Marathi and Tamil cases wait for a native speaker.
 - **Full disclosures** (libraries, licences, research sources, runtime model): README → *Disclosures*.
