@@ -1,0 +1,38 @@
+{
+ "id": "bl-06",
+ "recordedAt": "2026-12-14T07:58:08.242Z",
+ "provider": "gemini",
+ "calls": [
+  {
+   "purpose": "extract",
+   "ok": true,
+   "ms": 3170,
+   "model": "gemini-3.1-flash-lite",
+   "tokensIn": 795,
+   "tokensOut": 892,
+   "user": "HINTS (found by rules; make sure each is represented if it is a requirement, exclusion or past context):\n- none\n\n<message id=\"m1\">\nनमस्ते, मुझे अपने स्कूल के लिए वेबसाइट बनवानी है। एडमिशन फॉर्म, फोटो गैलरी और टीचर्स की जानकारी डालनी है। कब तक बन जाएगी और कितना खर्च आएगा?\n</message>",
+   "response": "{\n  \"requirements\": [\n    {\n      \"decisionKey\": \"project.type\",\n      \"subject\": \"website\",\n      \"value\": \"वेबसाइट\",\n      \"unit\": null,\n      \"owner\": null,\n      \"modality\": \"required\",\n      \"polarity\": \"include\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"वेबसाइट बनवानी है\"\n        }\n      ]\n    },\n    {\n      \"decisionKey\": \"business\",\n      \"subject\": \"school\",\n      \"value\": \"स्कूल\",\n      \"unit\": null,\n      \"owner\": null,\n      \"modality\": \"required\",\n      \"polarity\": \"include\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"अपने स्कूल के लिए\"\n        }\n      ]\n    },\n    {\n      \"decisionKey\": \"features\",\n      \"subject\": \"admission form\",\n      \"value\": \"एडमिशन फॉर्म\",\n      \"unit\": null,\n      \"owner\": null,\n      \"modality\": \"required\",\n      \"polarity\": \"include\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"एडमिशन फॉर्म\"\n        }\n      ]\n    },\n    {\n      \"decisionKey\": \"features\",\n      \"subject\": \"photo gallery\",\n      \"value\": \"फोटो गैलरी\",\n      \"unit\": null,\n      \"owner\": null,\n      \"modality\": \"required\",\n      \"polarity\": \"include\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"फोटो गैलरी\"\n        }\n      ]\n    },\n    {\n      \"decisionKey\": \"features\",\n      \"subject\": \"teachers information\",\n      \"value\": \"टीचर्स की जानकारी\",\n      \"unit\": null,\n      \"owner\": null,\n      \"modality\": \"required\",\n      \"polarity\": \"include\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"टीचर्स की जानकारी\"\n        }\n      ]\n    },\n    {\n      \"decisionKey\": \"deadline\",\n      \"subject\": \"deadline\",\n      \"value\": \"कब तक\",\n      \"unit\": null,\n      \"owner\": null,\n      \"modality\": \"required\",\n      \"polarity\": \"include\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"कब तक बन जाएगी\"\n        }\n      ]\n    },\n    {\n      \"decisionKey\": \"budget\",\n      \"subject\": \"budget\",\n      \"value\": \"कितना खर्च\",\n      \"unit\": null,\n      \"owner\": null,\n      \"modality\": \"required\",\n      \"polarity\": \"include\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"कितना खर्च आएगा\"\n        }\n      ]\n    }\n  ]\n}"
+  },
+  {
+   "purpose": "verify",
+   "ok": false,
+   "ms": 10001,
+   "model": "gemini-3.1-flash-lite",
+   "user": "ID: r3\nCLAIM: The client requires: एडमिशन फॉर्म. This is about the current project.\nQUOTE: \"एडमिशन फॉर्म\"\n<context>नमस्ते, मुझे अपने स्कूल के लिए वेबसाइट बनवानी है। एडमिशन फॉर्म, फोटो गैलरी और टीचर्स की जानकारी डालनी है। कब तक बन जाएगी और कितना खर्च आएगा?</context>\n\nID: r4\nCLAIM: The client requires: फोटो गैलरी. This is about the current project.\nQUOTE: \"फोटो गैलरी\"\n<context>नमस्ते, मुझे अपने स्कूल के लिए वेबसाइट बनवानी है। एडमिशन फॉर्म, फोटो गैलरी और टीचर्स की जानकारी डालनी है। कब तक बन जाएगी और कितना खर्च आएगा?</context>\n\nID: r5\nCLAIM: The client requires: टीचर्स की जानकारी. This is about the current project.\nQUOTE: \"टीचर्स की जानकारी\"\n<context>नमस्ते, मुझे अपने स्कूल के लिए वेबसाइट बनवानी है। एडमिशन फॉर्म, फोटो गैलरी और टीचर्स की जानकारी डालनी है। कब तक बन जाएगी और कितना खर्च आएगा?</context>\n\nID: r6\nCLAIM: The client requires: Timing: कब तक. This is about the current project.\nQUOTE: \"कब तक बन जाएगी\"\n<context>एडमिशन फॉर्म, फोटो गैलरी और टीचर्स की जानकारी डालनी है। कब तक बन जाएगी और कितना खर्च आएगा?</context>\n\nID: r7\nCLAIM: The client requires: Budget: कितना खर्च. This is about the current project.\nQUOTE: \"कितना खर्च आएगा\"\n<context>एडमिशन फॉर्म, फोटो गैलरी और टीचर्स की जानकारी डालनी है। कब तक बन जाएगी और कितना खर्च आएगा?</context>",
+   "error": "This operation was aborted"
+  }
+ ],
+ "live": {
+  "mode": "ai",
+  "complete": true,
+  "totalMs": 13414,
+  "calls": 2,
+  "rejections": []
+ },
+ "attempts": [
+  {
+   "at": "2026-12-14T07:58:08.242Z",
+   "complete": true
+  }
+ ]
+}

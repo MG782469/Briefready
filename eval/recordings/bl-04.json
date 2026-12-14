@@ -1,0 +1,40 @@
+{
+ "id": "bl-04",
+ "recordedAt": "2026-12-14T07:57:33.714Z",
+ "provider": "gemini",
+ "calls": [
+  {
+   "purpose": "extract",
+   "ok": true,
+   "ms": 2561,
+   "model": "gemini-3.1-flash-lite",
+   "tokensIn": 819,
+   "tokensOut": 885,
+   "user": "HINTS (found by rules; make sure each is represented if it is a requirement, exclusion or past context):\n- money in m1: \"8k\"\n- page_count in m1: \"1 page\"\n\n<message id=\"m1\">\nGood morning, looking for a simple 1 page website for our CA firm. Just about us, services we offer and contact details. Previous guy quoted 8k so looking around that range.\n</message>",
+   "response": "{\n  \"requirements\": [\n    {\n      \"decisionKey\": \"project.type\",\n      \"subject\": \"website\",\n      \"value\": \"website\",\n      \"unit\": null,\n      \"owner\": null,\n      \"modality\": \"required\",\n      \"polarity\": \"include\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"looking for a simple 1 page website\"\n        }\n      ]\n    },\n    {\n      \"decisionKey\": \"business\",\n      \"subject\": \"CA firm\",\n      \"value\": \"CA firm\",\n      \"unit\": null,\n      \"owner\": null,\n      \"modality\": \"required\",\n      \"polarity\": \"include\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"for our CA firm\"\n        }\n      ]\n    },\n    {\n      \"decisionKey\": \"pages.count\",\n      \"subject\": \"1 page\",\n      \"value\": \"1\",\n      \"unit\": \"page\",\n      \"owner\": null,\n      \"modality\": \"required\",\n      \"polarity\": \"include\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"1 page website\"\n        }\n      ]\n    },\n    {\n      \"decisionKey\": \"pages.list\",\n      \"subject\": \"About Us\",\n      \"value\": \"about us\",\n      \"unit\": null,\n      \"owner\": null,\n      \"modality\": \"required\",\n      \"polarity\": \"include\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"Just about us\"\n        }\n      ]\n    },\n    {\n      \"decisionKey\": \"pages.list\",\n      \"subject\": \"Services\",\n      \"value\": \"services\",\n      \"unit\": null,\n      \"owner\": null,\n      \"modality\": \"required\",\n      \"polarity\": \"include\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"services we offer\"\n        }\n      ]\n    },\n    {\n      \"decisionKey\": \"pages.list\",\n      \"subject\": \"Contact\",\n      \"value\": \"contact details\",\n      \"unit\": null,\n      \"owner\": null,\n      \"modality\": \"required\",\n      \"polarity\": \"include\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"contact details\"\n        }\n      ]\n    },\n    {\n      \"decisionKey\": \"budget\",\n      \"subject\": \"budget\",\n      \"value\": \"8k\",\n      \"unit\": null,\n      \"owner\": null,\n      \"modality\": \"preferred\",\n      \"polarity\": \"include\",\n      \"context\": \"past\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"Previous guy quoted 8k so looking around that range\"\n        }\n      ]\n    }\n  ]\n}"
+  },
+  {
+   "purpose": "verify",
+   "ok": true,
+   "ms": 2429,
+   "model": "gemini-3.1-flash-lite",
+   "tokensIn": 370,
+   "tokensOut": 282,
+   "user": "ID: r4\nCLAIM: The client requires: About us page. This is about the current project.\nQUOTE: \"Just about us\"\n<context>Good morning, looking for a simple 1 page website for our CA firm. Just about us, services we offer and contact details. Previous guy quoted 8k so looking around that range.</context>\n\nID: r5\nCLAIM: The client requires: Services page. This is about the current project.\nQUOTE: \"services we offer\"\n<context>Good morning, looking for a simple 1 page website for our CA firm. Just about us, services we offer and contact details. Previous guy quoted 8k so looking around that range.</context>\n\nID: r6\nCLAIM: The client requires: Contact details page. This is about the current project.\nQUOTE: \"contact details\"\n<context>Good morning, looking for a simple 1 page website for our CA firm. Just about us, services we offer and contact details. Previous guy quoted 8k so looking around that range.</context>",
+   "response": "{\n  \"results\": [\n    {\n      \"id\": \"r4\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The client explicitly lists 'About us' as a component of the requested 1-page website.\"\n    },\n    {\n      \"id\": \"r5\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The client explicitly lists 'services we offer' as a component of the requested 1-page website.\"\n    },\n    {\n      \"id\": \"r6\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The client explicitly lists 'contact details' as a component of the requested 1-page website.\"\n    }\n  ]\n}"
+  }
+ ],
+ "live": {
+  "mode": "ai",
+  "complete": true,
+  "totalMs": 4994,
+  "calls": 2,
+  "rejections": []
+ },
+ "attempts": [
+  {
+   "at": "2026-12-14T07:57:33.714Z",
+   "complete": true
+  }
+ ]
+}

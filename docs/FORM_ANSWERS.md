@@ -71,9 +71,9 @@ Also: a rules-only fallback in the browser when the server fails; Unicode-safe q
 ## Testing details
 
 ```text
-Automated (GitHub Actions on every push): type-check, lint, 215 Vitest tests (unit, property-based, metamorphic, fault injection, lifecycle, dataset replays), the benchmark replay, the build, and 15 Playwright flows on desktop and Pixel 7 (25 runs pass, 5 are desktop-only).
+Automated (GitHub Actions on every push): type-check, lint, 223 Vitest tests (unit, property-based, metamorphic, fault injection, lifecycle, dataset replays), the benchmark replay, the build, and 15 Playwright flows on desktop and Pixel 7 (25 runs pass, 5 are desktop-only).
 
-Benchmark: 60 labelled requests (194 claims) with recorded live AI output: precision 98.5%, recall 92.3%, Missing recall 100%, 0 unsupported. Held-out 18: precision 94.0%, below the 97% floor, reported as it is.
+Benchmark: 60 labelled requests (194 claims) with recorded live AI output: precision 98.5%, recall 92.3%, Missing recall 100%, 0 unsupported. Held-out 18: precision 94.0%, below the 97% floor. Blind test on 10 real client messages (labels written before the run): first run 83.3% precision, 73.9% recall; its 5 bugs are fixed with tests (100% after, no longer blind).
 
 Round 3 sets with the live AI: 20 reply threads (precision 100%, recall 92.9%, 0 silent overwrites) and 30 Hindi, Marathi and Tamil cases (94.6%, 92.1%). 30 of the 50 labels were checked by hand; the 20 Marathi and Tamil cases wait for a native speaker.
 
@@ -87,7 +87,7 @@ Usability: 5 people in two rounds on the live site. Round 1: 3 freelancers, 10 t
 ## Product roadmap and future development plan
 
 ```text
-Next 2 weeks: native-speaker review of Marathi and Tamil; fix the wrong-decision errors the Round 3 recordings found, measured on new cases; test with 5 more freelancers on their own client chats; make each open area in the verdict jump to its card, and show what is already covered next to the questions.
+Next 2 weeks: a second blind set of 30 real client messages to re-measure; native-speaker review of Marathi and Tamil; fix the wrong-decision errors the Round 3 recordings found, measured on new cases; test with 5 more freelancers on their own client chats; make each open area in the verdict jump to its card, and show what is already covered next to the questions.
 
 1 to 2 months: more project types (mobile app, logo and branding, social media) as new decision schemas; Telugu, Bengali, Gujarati and Kannada.
 

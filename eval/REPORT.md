@@ -1,6 +1,6 @@
 # BriefReady benchmark report
 
-Generated 2026-12-13 21:36 UTC · website-1.0 · extract-v2 · gate-2.1-r3
+Generated 2026-12-14 08:06 UTC · website-1.0 · extract-v2 · gate-2.1-r3
 
 Dataset: 60 briefs, 194 gold-eligible claims, 18 held out. Recorded live: 60 briefs (2026-12-06T05:18 to 2026-12-06T05:31 UTC). Models answering: gemini-3.1-flash-lite (112 calls).
 
@@ -141,5 +141,28 @@ Honesty notes: requests and labels were drafted with an AI coding assistant; the
 | ta-08 | C | withheld | domain_hosting | "டொமைன் மற்றும் ஹோஸ்டிங்கை நீங்களே வாங்குங்கள்" |
 | ta-09 | C | missed | transactions\|features | "முன்பதிவு வசதி வேண்டாம்" |
 | ta-09 | C | wrong_confirmed | booking.calendar | "முன்பதிவு வசதி வேண்டாம்" |
+
+## Blind set: 10 real client messages
+
+Dataset: 10 messages the team leader supplied from real client chats, anonymised by them (eval/blind.ts); 23 gold-eligible claims. Recorded live: 10 of 10. Labels reviewed by a human: 0 of 10.
+
+The labels were committed before the system was ever run on these messages (see the git history).
+
+First run, before any fix (the blind number): precision 83.3%, recall 73.9%, unsupported 0, Missing recall 100% (30 confirmed lines, commit 7cd8450).
+That run found 5 bugs, fixed in the next commit: "about 6-7 pages": "about" was taken as the About page; "6-7" (pages) was taken as a deadline; "next month" was taken as a firm deadline with no date; "maybe 12-15k" was taken as a firm budget; "table booking rehne do" was not read as dropping the booking, so it stayed confirmed. The numbers below are after those fixes, so they are no longer blind.
+
+| Slice | Briefs | Gold claims | Confirmed output | Precision | Recall | Abstention | Missing recall | Unsupported |
+|---|---|---|---|---|---|---|---|---|
+| C · full system (after the fixes) | 10 | 23 | 25 | 100% | 73.9% | 17.4% | 100% | 0 |
+| R · rules-only | 10 | 23 | 5 | 100% | 4.3% | 95.7% | 0% | 0 |
+
+| Case | System | Kind | Decision | Quote |
+|---|---|---|---|---|
+| bl-01 | C | missed | features | "appointment inquiry" |
+| bl-05 | C | withheld | features\|goal | "whatsapp pe lead aani chahiye" |
+| bl-06 | C | withheld | features | "एडमिशन फॉर्म" |
+| bl-06 | C | withheld | pages.list\|features | "फोटो गैलरी" |
+| bl-06 | C | withheld | pages.list\|features | "टीचर्स की जानकारी" |
+| bl-08 | C | missed | content.logo.owner | "logo abhi ban raha hai designer se" |
 
 Scope: 60 briefs are a workable test, not proof of general reliability (plan 14.2).

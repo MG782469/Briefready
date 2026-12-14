@@ -1,0 +1,40 @@
+{
+ "id": "bl-03",
+ "recordedAt": "2026-12-14T07:57:20.701Z",
+ "provider": "gemini",
+ "calls": [
+  {
+   "purpose": "extract",
+   "ok": true,
+   "ms": 2651,
+   "model": "gemini-3.1-flash-lite",
+   "tokensIn": 811,
+   "tokensOut": 878,
+   "user": "HINTS (found by rules; make sure each is represented if it is a requirement, exclusion or past context):\n- transaction in m1: \"online store\"\n- transaction in m1: \"order\"\n\n<message id=\"m1\">\nbhai ek kapdo ka online store banana hai, customer direct pay karke order kar sake. photos sab mere paas hain. jaldi chahiye next month exhibition hai\n</message>",
+   "response": "{\n  \"requirements\": [\n    {\n      \"decisionKey\": \"project.type\",\n      \"subject\": \"project type\",\n      \"value\": \"online store\",\n      \"unit\": null,\n      \"owner\": null,\n      \"modality\": \"required\",\n      \"polarity\": \"include\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"online store\"\n        }\n      ]\n    },\n    {\n      \"decisionKey\": \"business\",\n      \"subject\": \"business type\",\n      \"value\": \"kapdo ka\",\n      \"unit\": null,\n      \"owner\": null,\n      \"modality\": \"required\",\n      \"polarity\": \"include\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"kapdo ka\"\n        }\n      ]\n    },\n    {\n      \"decisionKey\": \"transactions\",\n      \"subject\": \"payment capability\",\n      \"value\": \"payment\",\n      \"unit\": null,\n      \"owner\": null,\n      \"modality\": \"required\",\n      \"polarity\": \"include\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"customer direct pay karke\"\n        }\n      ]\n    },\n    {\n      \"decisionKey\": \"transactions\",\n      \"subject\": \"ordering capability\",\n      \"value\": \"ordering\",\n      \"unit\": null,\n      \"owner\": null,\n      \"modality\": \"required\",\n      \"polarity\": \"include\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"order kar sake\"\n        }\n      ]\n    },\n    {\n      \"decisionKey\": \"content.images.owner\",\n      \"subject\": \"images\",\n      \"value\": \"client\",\n      \"unit\": null,\n      \"owner\": \"client\",\n      \"modality\": \"required\",\n      \"polarity\": \"include\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"photos sab mere paas hain\"\n        }\n      ]\n    },\n    {\n      \"decisionKey\": \"deadline\",\n      \"subject\": \"deadline\",\n      \"value\": \"jaldi\",\n      \"unit\": null,\n      \"owner\": null,\n      \"modality\": \"required\",\n      \"polarity\": \"include\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"jaldi chahiye\"\n        }\n      ]\n    },\n    {\n      \"decisionKey\": \"deadline\",\n      \"subject\": \"deadline\",\n      \"value\": \"next month exhibition hai\",\n      \"unit\": null,\n      \"owner\": null,\n      \"modality\": \"required\",\n      \"polarity\": \"include\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"next month exhibition hai\"\n        }\n      ]\n    }\n  ]\n}"
+  },
+  {
+   "purpose": "verify",
+   "ok": true,
+   "ms": 2441,
+   "model": "gemini-3.1-flash-lite",
+   "tokensIn": 404,
+   "tokensOut": 299,
+   "user": "ID: r3\nCLAIM: The client requires: Online payments. This is about the current project.\nQUOTE: \"customer direct pay karke\"\n<context>bhai ek kapdo ka online store banana hai, customer direct pay karke order kar sake. photos sab mere paas hain.</context>\n\nID: r4\nCLAIM: The client requires: Online ordering. This is about the current project.\nQUOTE: \"order kar sake\"\n<context>bhai ek kapdo ka online store banana hai, customer direct pay karke order kar sake. photos sab mere paas hain.</context>\n\nID: r5\nCLAIM: The client requires: Client provides the images. This is about the current project.\nQUOTE: \"photos sab mere paas hain\"\n<context>bhai ek kapdo ka online store banana hai, customer direct pay karke order kar sake. photos sab mere paas hain. jaldi chahiye next month exhibition hai</context>\n\nID: r7\nCLAIM: The client requires: Timing: next month exhibition hai. This is about the current project.\nQUOTE: \"next month exhibition hai\"\n<context>photos sab mere paas hain. jaldi chahiye next month exhibition hai</context>",
+   "response": "{\n  \"results\": [\n    {\n      \"id\": \"r3\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The client explicitly states that the customer should be able to pay directly.\"\n    },\n    {\n      \"id\": \"r4\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The client explicitly states that the customer should be able to place an order.\"\n    },\n    {\n      \"id\": \"r5\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The client explicitly states that they have the photos.\"\n    },\n    {\n      \"id\": \"r7\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The client explicitly mentions the deadline is next month due to an exhibition.\"\n    }\n  ]\n}"
+  }
+ ],
+ "live": {
+  "mode": "ai",
+  "complete": true,
+  "totalMs": 5097,
+  "calls": 2,
+  "rejections": []
+ },
+ "attempts": [
+  {
+   "at": "2026-12-14T07:57:20.701Z",
+   "complete": true
+  }
+ ]
+}

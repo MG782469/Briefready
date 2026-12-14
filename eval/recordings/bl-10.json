@@ -1,0 +1,40 @@
+{
+ "id": "bl-10",
+ "recordedAt": "2026-12-14T07:59:01.822Z",
+ "provider": "gemini",
+ "calls": [
+  {
+   "purpose": "extract",
+   "ok": true,
+   "ms": 4248,
+   "model": "gemini-3.1-flash-lite",
+   "tokensIn": 803,
+   "tokensOut": 895,
+   "user": "HINTS (found by rules; make sure each is represented if it is a requirement, exclusion or past context):\n- transaction in m1: \"razorpay\"\n\n<message id=\"m1\">\nbhai urgent hai thoda, ek NGO ke liye site chahiye donation button ke saath. razorpay account bana hua hai. budget ka issue nhi hai bas kaam clean hona chahiye\n</message>",
+   "response": "{\n  \"requirements\": [\n    {\n      \"decisionKey\": \"project.type\",\n      \"subject\": \"project type\",\n      \"value\": \"site\",\n      \"unit\": null,\n      \"owner\": null,\n      \"modality\": \"required\",\n      \"polarity\": \"include\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"ek NGO ke liye site chahiye\"\n        }\n      ]\n    },\n    {\n      \"decisionKey\": \"business\",\n      \"subject\": \"business type\",\n      \"value\": \"NGO\",\n      \"unit\": null,\n      \"owner\": null,\n      \"modality\": \"required\",\n      \"polarity\": \"include\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"ek NGO ke liye\"\n        }\n      ]\n    },\n    {\n      \"decisionKey\": \"features\",\n      \"subject\": \"donation button\",\n      \"value\": \"donation button\",\n      \"unit\": null,\n      \"owner\": null,\n      \"modality\": \"required\",\n      \"polarity\": \"include\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"donation button ke saath\"\n        }\n      ]\n    },\n    {\n      \"decisionKey\": \"payment.provider\",\n      \"subject\": \"payment provider\",\n      \"value\": \"razorpay\",\n      \"unit\": null,\n      \"owner\": null,\n      \"modality\": \"required\",\n      \"polarity\": \"include\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"razorpay account bana hua hai\"\n        }\n      ]\n    },\n    {\n      \"decisionKey\": \"deadline\",\n      \"subject\": \"deadline\",\n      \"value\": \"urgent\",\n      \"unit\": null,\n      \"owner\": null,\n      \"modality\": \"required\",\n      \"polarity\": \"include\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"urgent hai thoda\"\n        }\n      ]\n    },\n    {\n      \"decisionKey\": \"budget\",\n      \"subject\": \"budget\",\n      \"value\": \"budget ka issue nhi hai\",\n      \"unit\": null,\n      \"owner\": null,\n      \"modality\": \"required\",\n      \"polarity\": \"include\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"budget ka issue nhi hai\"\n        }\n      ]\n    },\n    {\n      \"decisionKey\": \"design.style\",\n      \"subject\": \"design style\",\n      \"value\": \"clean\",\n      \"unit\": null,\n      \"owner\": null,\n      \"modality\": \"required\",\n      \"polarity\": \"include\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"kaam clean hona chahiye\"\n        }\n      ]\n    }\n  ]\n}"
+  },
+  {
+   "purpose": "verify",
+   "ok": true,
+   "ms": 1572,
+   "model": "gemini-3.1-flash-lite",
+   "tokensIn": 286,
+   "tokensOut": 205,
+   "user": "ID: r3\nCLAIM: The client requires: Donation button. This is about the current project.\nQUOTE: \"donation button ke saath\"\n<context>bhai urgent hai thoda, ek NGO ke liye site chahiye donation button ke saath. razorpay account bana hua hai.</context>\n\nID: r4\nCLAIM: The client requires: Payment provider account: razorpay. This is about the current project.\nQUOTE: \"razorpay account bana hua hai\"\n<context>bhai urgent hai thoda, ek NGO ke liye site chahiye donation button ke saath. razorpay account bana hua hai. budget ka issue nhi hai bas kaam clean hona chahiye</context>",
+   "response": "{\n  \"results\": [\n    {\n      \"id\": \"r3\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The client explicitly requests a site for an NGO with a donation button.\"\n    },\n    {\n      \"id\": \"r4\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The client confirms that a Razorpay account is already set up for the project.\"\n    }\n  ]\n}"
+  }
+ ],
+ "live": {
+  "mode": "ai",
+  "complete": true,
+  "totalMs": 6255,
+  "calls": 2,
+  "rejections": []
+ },
+ "attempts": [
+  {
+   "at": "2026-12-14T07:59:01.822Z",
+   "complete": true
+  }
+ ]
+}

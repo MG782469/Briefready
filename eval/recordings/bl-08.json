@@ -1,0 +1,40 @@
+{
+ "id": "bl-08",
+ "recordedAt": "2026-12-14T07:58:34.371Z",
+ "provider": "gemini",
+ "calls": [
+  {
+   "purpose": "extract",
+   "ok": true,
+   "ms": 2361,
+   "model": "gemini-3.1-flash-lite",
+   "tokensIn": 894,
+   "tokensOut": 885,
+   "user": "HINTS (found by rules; make sure each is represented if it is a requirement, exclusion or past context):\n- page in m1: \"menu\"\n- page in m1: \"booking\"\n- owner in m1: \"content main de dunga\"\n- transaction in m1: \"booking\"\n- page in m2: \"booking\"\n- page in m2: \"menu\"\n- transaction in m2: \"booking\"\n\n<message id=\"m1\">\nbro ek restaurant website chahiye menu dikhane ke liye, table booking bhi ho jaye toh badhiya. logo abhi ban raha hai designer se, content main de dunga\n</message>\n<message id=\"m2\">\ntable booking rehne do abhi, bas menu aur zomato link daal dena\n</message>",
+   "response": "{\n  \"requirements\": [\n    {\n      \"decisionKey\": \"project.type\",\n      \"subject\": \"website\",\n      \"value\": \"restaurant website\",\n      \"unit\": null,\n      \"owner\": null,\n      \"modality\": \"required\",\n      \"polarity\": \"include\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"restaurant website chahiye\"\n        }\n      ]\n    },\n    {\n      \"decisionKey\": \"pages.list\",\n      \"subject\": \"page\",\n      \"value\": \"menu\",\n      \"unit\": null,\n      \"owner\": null,\n      \"modality\": \"required\",\n      \"polarity\": \"include\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"menu\"\n        }\n      ]\n    },\n    {\n      \"decisionKey\": \"transactions\",\n      \"subject\": \"table booking\",\n      \"value\": \"booking\",\n      \"unit\": null,\n      \"owner\": null,\n      \"modality\": \"preferred\",\n      \"polarity\": \"include\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"table booking bhi ho jaye toh badhiya\"\n        }\n      ]\n    },\n    {\n      \"decisionKey\": \"content.text.owner\",\n      \"subject\": \"content\",\n      \"value\": \"client\",\n      \"unit\": null,\n      \"owner\": \"client\",\n      \"modality\": \"required\",\n      \"polarity\": \"include\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"content main de dunga\"\n        }\n      ]\n    },\n    {\n      \"decisionKey\": \"transactions\",\n      \"subject\": \"table booking\",\n      \"value\": \"booking\",\n      \"unit\": null,\n      \"owner\": null,\n      \"modality\": \"required\",\n      \"polarity\": \"exclude\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m2\",\n          \"quote\": \"table booking rehne do abhi\"\n        }\n      ]\n    },\n    {\n      \"decisionKey\": \"pages.list\",\n      \"subject\": \"page\",\n      \"value\": \"menu\",\n      \"unit\": null,\n      \"owner\": null,\n      \"modality\": \"required\",\n      \"polarity\": \"include\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m2\",\n          \"quote\": \"menu\"\n        }\n      ]\n    },\n    {\n      \"decisionKey\": \"features\",\n      \"subject\": \"zomato link\",\n      \"value\": \"zomato link\",\n      \"unit\": null,\n      \"owner\": null,\n      \"modality\": \"required\",\n      \"polarity\": \"include\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m2\",\n          \"quote\": \"zomato link daal dena\"\n        }\n      ]\n    }\n  ]\n}"
+  },
+  {
+   "purpose": "verify",
+   "ok": true,
+   "ms": 2846,
+   "model": "gemini-3.1-flash-lite",
+   "tokensIn": 436,
+   "tokensOut": 346,
+   "user": "ID: r3\nCLAIM: The client would prefer (not a firm requirement): Online bookings (preferred). This is about the current project.\nQUOTE: \"table booking bhi ho jaye toh badhiya\"\n<context>bro ek restaurant website chahiye menu dikhane ke liye, table booking bhi ho jaye toh badhiya. logo abhi ban raha hai designer se, content main de dunga</context>\n\nID: r4\nCLAIM: The client requires: Client provides the text. This is about the current project.\nQUOTE: \"content main de dunga\"\n<context>bro ek restaurant website chahiye menu dikhane ke liye, table booking bhi ho jaye toh badhiya. logo abhi ban raha hai designer se, content main de dunga</context>\n\nID: r5\nCLAIM: The client requires: No online bookings (this is an EXCLUSION: the client does NOT want it). This is about the current project.\nQUOTE: \"table booking rehne do abhi\"\n<context>table booking rehne do abhi, bas menu aur zomato link daal dena</context>\n\nID: r7\nCLAIM: The client requires: Zomato link. This is about the current project.\nQUOTE: \"zomato link daal dena\"\n<context>table booking rehne do abhi, bas menu aur zomato link daal dena</context>",
+   "response": "{\n  \"results\": [\n    {\n      \"id\": \"r3\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The phrase 'bhi ho jaye toh badhiya' indicates a preference for the feature.\"\n    },\n    {\n      \"id\": \"r4\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The client explicitly states 'content main de dunga' (I will provide the content).\"\n    },\n    {\n      \"id\": \"r5\",\n      \"verdict\": \"not_supported\",\n      \"reason\": \"The claim states the client requires NO online bookings, but the context provided for this specific ID is from a different message where the client explicitly excludes it, contradicting the claim's premise of a general requirement.\"\n    },\n    {\n      \"id\": \"r7\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The client explicitly requests 'zomato link daal dena' (add the Zomato link).\"\n    }\n  ]\n}"
+  }
+ ],
+ "live": {
+  "mode": "ai",
+  "complete": true,
+  "totalMs": 5273,
+  "calls": 2,
+  "rejections": []
+ },
+ "attempts": [
+  {
+   "at": "2026-12-14T07:58:34.371Z",
+   "complete": true
+  }
+ ]
+}

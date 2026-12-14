@@ -1,0 +1,50 @@
+{
+ "id": "bl-02",
+ "recordedAt": "2026-12-14T07:57:07.586Z",
+ "provider": "gemini",
+ "calls": [
+  {
+   "purpose": "extract",
+   "ok": true,
+   "ms": 3022,
+   "model": "gemini-3.1-flash-lite",
+   "tokensIn": 931,
+   "tokensOut": 885,
+   "user": "HINTS (found by rules; make sure each is represented if it is a requirement, exclusion or past context):\n- date in m1: \"6-7\"\n- money in m1: \"30k\"\n- page_count in m1: \"7 pages\"\n- page in m1: \"about\"\n- page in m1: \"service\"\n- page in m1: \"gallery\"\n- page in m1: \"contact\"\n- page_count in m2: \"5 pages\"\n- page in m2: \"gallery\"\n\n<message id=\"m1\">\nHey, we want to revamp our logistics company site. Right now its very outdated. Need about 6-7 pages, service details, fleet gallery and contact form. Budget is around 30k, let me know timeline.\n</message>\n<message id=\"m2\">\nactually forget the fleet gallery for now, just keep it 5 pages.\n</message>",
+   "response": "{\n  \"requirements\": [\n    {\n      \"decisionKey\": \"project.type\",\n      \"subject\": \"website\",\n      \"value\": \"revamp\",\n      \"unit\": null,\n      \"owner\": null,\n      \"modality\": \"required\",\n      \"polarity\": \"include\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"revamp our logistics company site\"\n        }\n      ]\n    },\n    {\n      \"decisionKey\": \"business\",\n      \"subject\": \"logistics company\",\n      \"value\": \"logistics company\",\n      \"unit\": null,\n      \"owner\": null,\n      \"modality\": \"required\",\n      \"polarity\": \"include\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"logistics company site\"\n        }\n      ]\n    },\n    {\n      \"decisionKey\": \"pages.count\",\n      \"subject\": \"pages\",\n      \"value\": \"5\",\n      \"unit\": \"pages\",\n      \"owner\": null,\n      \"modality\": \"required\",\n      \"polarity\": \"include\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m2\",\n          \"quote\": \"just keep it 5 pages\"\n        }\n      ]\n    },\n    {\n      \"decisionKey\": \"pages.list\",\n      \"subject\": \"page\",\n      \"value\": \"service\",\n      \"unit\": null,\n      \"owner\": null,\n      \"modality\": \"required\",\n      \"polarity\": \"include\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"service details\"\n        }\n      ]\n    },\n    {\n      \"decisionKey\": \"pages.list\",\n      \"subject\": \"page\",\n      \"value\": \"contact\",\n      \"unit\": null,\n      \"owner\": null,\n      \"modality\": \"required\",\n      \"polarity\": \"include\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"contact form\"\n        }\n      ]\n    },\n    {\n      \"decisionKey\": \"features\",\n      \"subject\": \"fleet gallery\",\n      \"value\": \"fleet gallery\",\n      \"unit\": null,\n      \"owner\": null,\n      \"modality\": \"required\",\n      \"polarity\": \"exclude\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m2\",\n          \"quote\": \"forget the fleet gallery for now\"\n        }\n      ]\n    },\n    {\n      \"decisionKey\": \"budget\",\n      \"subject\": \"budget\",\n      \"value\": \"30k\",\n      \"unit\": null,\n      \"owner\": null,\n      \"modality\": \"required\",\n      \"polarity\": \"include\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"Budget is around 30k\"\n        }\n      ]\n    }\n  ]\n}"
+  },
+  {
+   "purpose": "recover",
+   "ok": true,
+   "ms": 2693,
+   "model": "gemini-3.1-flash-lite",
+   "tokensIn": 899,
+   "tokensOut": 775,
+   "user": "Your previous extraction did not cover these snippets. Extract records ONLY for what these snippets state (or mark them past/example/exclusion as appropriate). If a snippet states no requirement, return nothing for it.\nSNIPPETS:\n- date in m1: \"6-7\"\n- page_count in m1: \"7 pages\"\n- page in m1: \"about\"\n- page in m1: \"gallery\"\n\n<message id=\"m1\">\nHey, we want to revamp our logistics company site. Right now its very outdated. Need about 6-7 pages, service details, fleet gallery and contact form. Budget is around 30k, let me know timeline.\n</message>\n<message id=\"m2\">\nactually forget the fleet gallery for now, just keep it 5 pages.\n</message>",
+   "response": "{\n  \"requirements\": [\n    {\n      \"decisionKey\": \"deadline\",\n      \"subject\": \"deadline\",\n      \"value\": \"6-7\",\n      \"unit\": null,\n      \"owner\": null,\n      \"modality\": \"required\",\n      \"polarity\": \"include\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"6-7\"\n        }\n      ]\n    },\n    {\n      \"decisionKey\": \"pages.count\",\n      \"subject\": \"pages.count\",\n      \"value\": \"7\",\n      \"unit\": \"pages\",\n      \"owner\": null,\n      \"modality\": \"required\",\n      \"polarity\": \"include\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"7 pages\"\n        }\n      ]\n    },\n    {\n      \"decisionKey\": \"pages.list\",\n      \"subject\": \"pages.list\",\n      \"value\": \"about\",\n      \"unit\": null,\n      \"owner\": null,\n      \"modality\": \"required\",\n      \"polarity\": \"include\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"about\"\n        }\n      ]\n    },\n    {\n      \"decisionKey\": \"pages.list\",\n      \"subject\": \"pages.list\",\n      \"value\": \"gallery\",\n      \"unit\": null,\n      \"owner\": null,\n      \"modality\": \"required\",\n      \"polarity\": \"include\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m1\",\n          \"quote\": \"fleet gallery\"\n        }\n      ]\n    },\n    {\n      \"decisionKey\": \"pages.list\",\n      \"subject\": \"pages.list\",\n      \"value\": \"gallery\",\n      \"unit\": null,\n      \"owner\": null,\n      \"modality\": \"required\",\n      \"polarity\": \"exclude\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m2\",\n          \"quote\": \"forget the fleet gallery for now\"\n        }\n      ]\n    },\n    {\n      \"decisionKey\": \"pages.count\",\n      \"subject\": \"pages.count\",\n      \"value\": \"5\",\n      \"unit\": \"pages\",\n      \"owner\": null,\n      \"modality\": \"required\",\n      \"polarity\": \"include\",\n      \"context\": \"current\",\n      \"evidence\": [\n        {\n          \"messageId\": \"m2\",\n          \"quote\": \"just keep it 5 pages\"\n        }\n      ]\n    }\n  ]\n}"
+  },
+  {
+   "purpose": "verify",
+   "ok": true,
+   "ms": 1577,
+   "model": "gemini-3.1-flash-lite",
+   "tokensIn": 435,
+   "tokensOut": 321,
+   "user": "ID: r5\nCLAIM: The client requires: Contact form. This is about the current project.\nQUOTE: \"contact form\"\n<context>Right now its very outdated. Need about 6-7 pages, service details, fleet gallery and contact form. Budget is around 30k, let me know timeline.</context>\n\nID: r6\nCLAIM: The client requires: No fleet gallery (this is an EXCLUSION: the client does NOT want it). This is about the current project.\nQUOTE: \"forget the fleet gallery for now\"\n<context>actually forget the fleet gallery for now, just keep it 5 pages.</context>\n\nID: r7\nCLAIM: The client requires: Budget: 30,000 (currency not stated). This is about the current project.\nQUOTE: \"Budget is around 30k\"\n<context>Need about 6-7 pages, service details, fleet gallery and contact form. Budget is around 30k, let me know timeline.</context>\n\nID: r12\nCLAIM: The client requires: No gallery page (this is an EXCLUSION: the client does NOT want it). This is about the current project.\nQUOTE: \"forget the fleet gallery for now\"\n<context>actually forget the fleet gallery for now, just keep it 5 pages.</context>",
+   "response": "{\n  \"results\": [\n    {\n      \"id\": \"r5\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The text explicitly lists 'contact form' as a requirement for the current project.\"\n    },\n    {\n      \"id\": \"r6\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The text explicitly states to 'forget the fleet gallery for now', indicating an exclusion.\"\n    },\n    {\n      \"id\": \"r7\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The text explicitly states 'Budget is around 30k' for the current project.\"\n    },\n    {\n      \"id\": \"r12\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The text explicitly states to 'forget the fleet gallery for now', which confirms the exclusion of the gallery page.\"\n    }\n  ]\n}"
+  }
+ ],
+ "live": {
+  "mode": "ai",
+  "complete": true,
+  "totalMs": 7902,
+  "calls": 3,
+  "rejections": []
+ },
+ "attempts": [
+  {
+   "at": "2026-12-14T07:57:07.586Z",
+   "complete": true
+  }
+ ]
+}
