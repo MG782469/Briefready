@@ -199,3 +199,162 @@ export const BLIND_FIRST_RUN: { commit: string; precision: number | null; recall
 export const BLIND_REVIEWED: string[] = [];
 
 export const BLIND: GoldCase[] = DRAFTS.map((d) => ({ ...d, split: "heldout" as const, reviewed: BLIND_REVIEWED.includes(d.id) }));
+
+/**
+ * Blind set 2 (re-measure after the fixes): 10 NEW messages the team leader supplied from real client chats on
+ * 14 Dec, after the fixes from set 1 were merged. Same rules: labels committed before the first run, and the
+ * first run is published as measured, with no fix in between.
+ */
+const DRAFTS2: Draft[] = [
+  {
+    id: "b2-01",
+    category: "negation",
+    lang: "hinglish",
+    messages: ["hi [name], my friend [name] shared ur contact. we run a small boutique hotel in [city] and need a clean website where guests can check room photos and call/whatsapp directly. online booking engine abhi nhi chahiye commission bhot lagta hai."],
+    confirmed: [
+      c("transactions|features", "online booking engine abhi nhi chahiye", { value: "booking", polarity: "exclude" }),
+      c("features", "call/whatsapp directly"),
+      c("pages.list|features", "room photos"),
+    ],
+    allowed: [c("goal", "we run a small boutique hotel"), c("transactions|goal", "guests can check room photos and call/whatsapp directly")],
+    missing: ["deadline", "budget", ...OWNERS, "definition_of_done", "revisions", "domain_hosting", "platform", "languages", "maintenance"],
+    note: "\"Clean\" is vague style. Booking is excluded for now (\"abhi nhi chahiye\").",
+  },
+  {
+    id: "b2-02",
+    category: "negation",
+    lang: "hinglish",
+    messages: ["bro ek gym supplement store ka site bnana h. catalog dikhega bas, order whatsapp pe hi lenge abhi payment gateway ka jhanjhat nhi chahiye. 3-4 pages max. kitna time lgega?"],
+    confirmed: [
+      c("transactions|features", "payment gateway ka jhanjhat nhi chahiye", { value: "payment", polarity: "exclude" }),
+      c("pages.list|features|ordering.catalogue|goal", "catalog dikhega bas"),
+    ],
+    allowed: [c("transactions|features", "order whatsapp pe hi lenge"), c("goal", "gym supplement store ka site")],
+    missing: ["budget", ...OWNERS, "design.style", "definition_of_done", "revisions", "domain_hosting", "platform", "languages", "maintenance"],
+    note: "\"3-4 pages max\" is a range, and the client asks how long it takes: page count and deadline stay open.",
+  },
+  {
+    id: "b2-03",
+    category: "optional",
+    lang: "en",
+    messages: [
+      "Hello, we need a corporate website for our solar installation company. Pages: Home, About, Residential Solar, Commercial, Projects and Contact. Hosting we already have on Hostinger. Budget is around 22k.",
+      "also add a free quote calculator form on the home page if possible.",
+    ],
+    confirmed: [
+      ...["Home", "About", "Residential Solar", "Commercial", "Projects", "Contact"].map((v) => c("pages.list", "Pages: Home, About, Residential Solar, Commercial, Projects and Contact", { value: v })),
+      c("domain_hosting", "Hosting we already have on Hostinger", { polarity: "any" }),
+      c("features", "free quote calculator form", { messageId: "m2", modality: "optional" }),
+    ],
+    allowed: [
+      c("budget", "Budget is around 22k", { value: "22000" }),
+      c("features", "free quote calculator form", { messageId: "m2", modality: "conditional" }),
+      c("goal", "corporate website for our solar installation company"),
+    ],
+    missing: ["deadline", ...OWNERS, "transactions", "definition_of_done", "revisions", "languages", "maintenance"],
+    note: "The calculator is asked \"if possible\": an option, not a must-have.",
+  },
+  {
+    id: "b2-04",
+    category: "hinglish",
+    lang: "hinglish",
+    messages: ["bhai sunn ek real estate property listing site chahiye, builder projects dalne hain usme. photos aur brochures main google drive pe share kr dunga. diwali tak live ho jaye toh best"],
+    confirmed: [
+      c("features|pages.list|goal", "property listing site"),
+      c("content.images.owner", "photos aur brochures main google drive pe share kr dunga"),
+      c("deadline", "diwali tak live ho jaye toh best", { modality: "preferred" }),
+    ],
+    allowed: [
+      c("goal", "real estate property listing site"),
+      c("pages.list|features", "builder projects dalne hain usme"),
+      c("content.text.owner", "photos aur brochures main google drive pe share kr dunga"),
+    ],
+    missing: ["budget", "content.logo.owner", "transactions", "design.style", "definition_of_done", "revisions", "domain_hosting", "platform", "languages", "maintenance"],
+    note: "Same as golden hi-01: \"before Diwali would be best\" is a confirmed preference.",
+  },
+  {
+    id: "b2-05",
+    category: "vague",
+    lang: "en",
+    messages: ["Hi! Looking to get a simple 1-page event website made for our college fest next month. Schedule, speakers, sponsors and registration link. Budget is limited since its student funded, around 6-7k."],
+    confirmed: [
+      c("pages.count", "a simple 1-page event website", { value: "1" }),
+      ...["schedule", "speakers", "sponsors", "registration"].map((v) => c("pages.list|features", "Schedule, speakers, sponsors and registration link", { value: v })),
+    ],
+    allowed: [c("budget", "around 6-7k"), c("goal", "event website made for our college fest")],
+    missing: [...OWNERS, "definition_of_done", "revisions", "domain_hosting", "platform", "languages", "maintenance"],
+    note: "\"Next month\" gives no date. The budget is a hedged range.",
+  },
+  {
+    id: "b2-06",
+    category: "explicit",
+    lang: "hi",
+    messages: ["नमस्ते भैया, हमारी पैकर्स एंड मूवर्स की कंपनी है। एक सिंपल वेबसाइट बनवानी है जिसमें लोग शहर चुनकर रेट पूछ सकें और सीधा कॉल कर सकें। खर्च कितना आएगा?"],
+    confirmed: [c("features", "शहर चुनकर रेट पूछ सकें"), c("features", "सीधा कॉल कर सकें")],
+    allowed: [c("transactions|goal", "रेट पूछ सकें", { value: "info_only" }), c("goal", "पैकर्स एंड मूवर्स की कंपनी")],
+    missing: ["deadline", "pages.list", ...OWNERS, "definition_of_done", "revisions", "domain_hosting", "platform", "languages", "maintenance"],
+    note: "The client asks the cost: budget is open but touched. \"Simple\" is vague style.",
+  },
+  {
+    id: "b2-07",
+    category: "conflict",
+    lang: "hinglish",
+    messages: [
+      "hey [name], need a website for my cloud kitchen. menu pdf hai mere paas wahi upload krni hai, aur swiggy zomato ke links lagane hain. no direct ordering on site. logo bhi bnana pdega kya?",
+      "logo mil gaya purana wala hi use kr lenge",
+    ],
+    confirmed: [
+      c("pages.list|features", "menu pdf hai mere paas wahi upload krni hai"),
+      c("features", "swiggy zomato ke links lagane hain"),
+      c("transactions|features", "no direct ordering on site", { value: "ordering", polarity: "exclude" }),
+      c("content.logo.owner", "logo mil gaya purana wala hi use kr lenge", { messageId: "m2" }),
+    ],
+    allowed: [c("content.text.owner", "menu pdf hai mere paas wahi upload krni hai"), c("goal", "website for my cloud kitchen")],
+    missing: ["deadline", "budget", "content.images.owner", "design.style", "definition_of_done", "revisions", "domain_hosting", "platform", "languages", "maintenance"],
+    note: "The first message only asks about the logo; the reply answers it (the client's old logo).",
+  },
+  {
+    id: "b2-08",
+    category: "explicit",
+    lang: "en",
+    messages: ["Good evening, we are a law firm based in [city]. Need a formal, minimal website—firm profile, practice areas, team and contact. No flashy animations. Let me know your availability for a quick call."],
+    confirmed: [
+      c("pages.list|features", "firm profile, practice areas, team and contact"),
+      ...["practice areas", "team", "contact"].map((v) => c("pages.list|features", "firm profile, practice areas, team and contact", { value: v })),
+    ],
+    allowed: [c("design.style|features", "No flashy animations", { polarity: "any" }), c("goal", "we are a law firm")],
+    missing: ["deadline", "budget", ...OWNERS, "transactions", "definition_of_done", "revisions", "domain_hosting", "platform", "languages", "maintenance"],
+    note: "\"Formal, minimal\" is a style word, still open. The call request is not a requirement.",
+  },
+  {
+    id: "b2-09",
+    category: "hinglish",
+    lang: "hinglish",
+    messages: ["bhai mere papa ka hardware aur sanitaryware ka showroom hai, uske liye ek catalog type website chahiye dealers ko dikhane ke liye. rate list login ke baad dikhe aisa ho sakta hai kya? budget 25-30k tak dekh lenge"],
+    confirmed: [c("pages.list|features|ordering.catalogue|goal", "catalog type website chahiye dealers ko dikhane ke liye")],
+    allowed: [c("budget", "budget 25-30k tak dekh lenge"), c("features", "rate list login ke baad dikhe"), c("goal", "hardware aur sanitaryware ka showroom")],
+    missing: ["deadline", ...OWNERS, "design.style", "definition_of_done", "revisions", "domain_hosting", "platform", "languages", "maintenance"],
+    note: "The login is asked as a question (\"ho sakta hai kya?\"): allowed, not required.",
+  },
+  {
+    id: "b2-10",
+    category: "explicit",
+    lang: "en",
+    messages: ["hi, last developer left our wordpress site half done. we basically need 5 pages—home, services, case studies, blog, contact. content is already written in a word doc. need it finished within 10 days."],
+    confirmed: [
+      c("platform", "our wordpress site", { value: "WordPress" }),
+      c("pages.count", "we basically need 5 pages", { value: "5" }),
+      ...["Home", "Services", "Case studies", "Contact"].map((v) => c("pages.list", "home, services, case studies, blog, contact", { value: v })),
+      c("pages.list|features", "home, services, case studies, blog, contact", { value: "blog" }),
+      c("content.text.owner", "content is already written in a word doc"),
+    ],
+    allowed: [c("deadline", "need it finished within 10 days")],
+    missing: ["budget", "content.images.owner", "content.logo.owner", "transactions", "design.style", "definition_of_done", "revisions", "languages", "maintenance"],
+    note: "\"Within 10 days\" is a duration with no date: allowed either way.",
+  },
+];
+
+/** Ids of set 2 the team leader has re-checked by hand. */
+export const BLIND2_REVIEWED: string[] = [];
+
+export const BLIND2: GoldCase[] = DRAFTS2.map((d) => ({ ...d, split: "heldout" as const, reviewed: BLIND2_REVIEWED.includes(d.id) }));
