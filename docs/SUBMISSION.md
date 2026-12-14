@@ -60,6 +60,7 @@ The Round 2 write-up is kept unchanged in [`SUBMISSION_ROUND2.md`](SUBMISSION_RO
     - The client opens the link on a phone with no account, ticks **Yes** or **Change** (with a note) on each line, and sends the answer on WhatsApp. The answer ends with a short **reply code**, for example `BR-k3x9q2-YYC`.
     - Paste the reply (or just the code). The app checks it belongs to this exact version of the brief, shows each answer, and **locks the agreed lines**. Lines marked Change become change requests, with the client's note.
     - From then on, every new client message is labelled **in scope**, **out of scope (change request)** or **unclear**, quoting both the locked line and the new request. One click copies a polite change-request message.
+    - **Optional PIN:** lock the link with a PIN that you send separately. The brief in the link is then encrypted in the browser; the client's page asks for the PIN and shows nothing if it is wrong. The reply code works the same.
 
 ### Reliability, privacy and the judges' view
 
@@ -163,8 +164,9 @@ The two Devanagari reply threads went from 0% to 100% rules-only recall.
   - New sections: run steps with the Node version, Known limitations, Roadmap, and disclosures for the Round 3 work.
 - **Fixes from the live check and the usability test:** English page names for pages the live model read in Indic scripts; no sideways scroll on the landing page; the freelancer's notes on the client's sign-off page and PDF; a "tap" hint on touch screens. See section 5.
 - **Second round of fixes from the usability test:** a client reply that closes the page list now settles it; **Agreed with the client elsewhere?** settles an open critical decision from its Review card in one step, counted apart in the verdict; the start screen marks the paste box *Start here* and the example *Read-only*. See section 5.
+- **Scope Lock PIN (from the known limitations):** a sign-off link can now be locked with a PIN, so the brief is no longer readable by anyone who only has the link. See section 9.
 - **Found by recording the Round 3 sets with the live model:** a client's change could skip the update card when the model settled it by itself. Fixed in the Gate (see Improvement 1).
-- **Commit history:** Round 3 is in small commits, one per feature or fix, on branches merged into `main` by pull requests (#1 to #6), each after CI passed.
+- **Commit history:** Round 3 is in small commits, one per feature or fix, on branches merged into `main` by pull requests (#1 to #8), each after CI passed.
 
 ## 4. Technical architecture and implementation
 
@@ -208,8 +210,8 @@ The LLM only proposes; code decides what may be Confirmed.
 
 | Suite | Count | What it proves |
 |---|---:|---|
-| Vitest | 212 passing | Includes the full-system checks on the 20 recorded threads and 30 recorded multilingual cases |
-| Playwright E2E | 14 flows × desktop and Pixel 7 (24 runs pass, 4 are desktop-only) | Full journeys, below |
+| Vitest | 215 passing | Includes the full-system checks on the 20 recorded threads and 30 recorded multilingual cases |
+| Playwright E2E | 15 flows × desktop and Pixel 7 (25 runs pass, 5 are desktop-only) | Full journeys, below |
 
 Round 3 suites:
 - `ledger` / `threads`:
@@ -234,6 +236,7 @@ Round 3 suites:
   - XSS rendered as text
 - `lifecycle`: the browser fallback is not discarded after a timeout.
 - `ledger` (page list): the client's "that's the full list" reply settles *Pages* in English, Hinglish and Hindi; a question, "not the full list", "that's all for now" or a closing sentence sent before the pages does not.
+- `scope` (PIN): the right PIN gives the same brief and reply code; a wrong or empty PIN, a cut or changed link and a PIN under 6 characters are refused; the PIN is never in the link or the WhatsApp message.
 - `attest`: *Agreed elsewhere* closes the decision and drops its question; Undo restores both; an empty note is refused; it survives a client reply; it never raises Clarity.
 
 The Round 2 golden-set floors are unchanged and still pass: precision ≥ 97%, recall ≥ 88%, Missing recall ≥ 98%, unsupported 0.
@@ -244,6 +247,7 @@ E2E journeys:
 3. A *Change* line stays out of the lock, with the client's note.
 4. Broken sign-off links.
 5. **Agreed elsewhere:** close *Pages* from its Review card; the verdict shows it as yours; Undo.
+6. **Scope Lock with a PIN:** a wrong PIN shows nothing, the right PIN opens the scope, and the sign-off locks as usual.
 5. **A Hindi request:** questions in Hindi, switching to English and Tamil, a Tamil edit not touching English, and the language kept after a reload.
 6. No connection / server error → rules-only result in the browser.
 7. `/diagnostics` shows the reply-thread and multilingual sections.
@@ -264,7 +268,7 @@ E2E journeys:
 | Phones 320 / 360 / 390 / 412 px | No horizontal scroll on any tab, Scope Lock panel or client page; the landing page was 4 px too wide until the live-check fix below |
 | Browser console during all of the above | No errors |
 
-**Live check on production (14 Dec 2026, real AI).** A script drove the deployed site in Chromium, desktop and phone. All 18 checks passed, with no console errors:
+**Live check on production (14 Dec 2026, real AI).** A script drove the deployed site in Chromium, desktop and phone. All 21 checks passed, with no console errors:
 
 | Checked on the live site | Result |
 |---|---|
@@ -275,6 +279,7 @@ E2E journeys:
 | The client changes the deadline ("Scratch that…") and drops a feature ("On second thought, drop the online payments") | Update card with both quotes each time; the brief changed only after *Apply* |
 | The freelancer's note under *To be confirmed*; the hint on a phone | Note on the client's page and in its PDF; phones say "Tap a brief item" |
 | Refresh | Everything restored |
+| The start screen; a typed request, then *"Yes, that's the full list."*; *Agreed with the client elsewhere?* on the Pages card | *Start here* and *Read-only* shown; Pages settled by the client, with that sentence as the receipt; Pages marked *(you)* in the verdict, and Undo works |
 | Hindi, Marathi and Tamil requests through the live model | Brief in English with the client's words as receipts; questions in the client's language |
 | Broken `/scope` link; `/diagnostics` | Clear message; Round 3 sections and review counts shown |
 
@@ -336,7 +341,7 @@ The first run found two problems, fixed the same night and re-checked on product
   - Rules-only mode keeps text off every AI service.
 - **Scope Lock:**
   - The brief is only in the `#` part of the link, never sent to a server.
-  - Anyone with the link can read that brief.
+  - Without a PIN, anyone with the link can read that brief. With a PIN, it is encrypted in the link (AES-GCM; key from the PIN by PBKDF2-SHA-256, 150,000 rounds; random salt and IV), and the PIN is never in the link or the WhatsApp message. An 8-digit PIN can be guessed by someone who has the link and tries every PIN, so a longer phrase is safer for sensitive work.
   - The reply code proves which brief was answered, not who answered it.
   - The sign-off page is `noindex`, `no-referrer`, and renders everything as text.
 - **Security:**
@@ -358,13 +363,13 @@ See the README's *Known limitations* section. In short:
 - Rules-only mode confirms only tested patterns.
 - Change detection needs a cue word.
 - Marathi and Tamil have not been reviewed by a native speaker.
-- Scope Lock links are long and readable by anyone who holds them.
+- Scope Lock links are long; without a PIN they are readable by anyone who holds them, and a short PIN can be guessed by someone who has the link.
 - The usability test had 3 people and one moderator.
 - Only websites are modelled.
 
 ## 11. Team contributions and disclosures
 
 - **Manas Girdhar** (team leader, solo): the product idea and the Round 1 plan; scope and priorities; reviewing and merging every Round 3 pull request; deployment on Vercel; final testing on real devices; running the 3-user usability test; checking 30 of the 50 Round 3 test labels by hand.
-- **AI coding assistant:** Claude Code (Anthropic) wrote most of the Round 3 code, tests, datasets and documentation on a branch, in the event window, merged into `main` by pull request after CI passed. Those commits carry a `Co-Authored-By: Claude` trailer.
+- **AI coding assistant:** an AI coding assistant wrote most of the Round 3 code, tests, datasets and documentation on branches, in the event window, merged into `main` by pull request after CI passed. Those commits carry a co-author line.
 - **AI-drafted content:** the 20 reply threads, the 30 multilingual cases and their labels, and the Hinglish, Hindi, Marathi and Tamil question translations were drafted with AI help. Human review is shown per case at `/diagnostics`: 30 of 50 for the Round 3 sets. All 20 reply threads and the 10 Hindi cases were checked by hand against the client's text, with no label changed (review sheets in `docs/review/`). The 20 Marathi and Tamil cases wait for a native speaker.
 - **Full disclosures** (libraries, licences, research sources, runtime model): README → *Disclosures*.
