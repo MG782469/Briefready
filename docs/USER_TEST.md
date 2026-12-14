@@ -1,10 +1,10 @@
-# Usability test: 3 users (plan 16; Round 3)
+# Usability test: 5 users in two rounds (plan 16; Round 3)
 
-**Status: run on 14 Dec 2026** on the deployed site, with 3 participants. The results below are as reported by the moderator. Nothing was estimated or filled in.
+**Status: run on 14 Dec 2026** on the deployed site. Round 1: 3 participants, 10 tasks each. Round 2: 2 new participants re-tested the fixes that Round 1 led to (see the end of this page). The results are as reported by the moderator. Nothing was estimated or filled in.
 
 ## Who took part
 
-Three people who quote for client work. Their roles and experience are listed in the results. Names are not recorded.
+Round 1: three people who quote for client work. Round 2: two more, who had not seen the tool before. Their roles and experience are listed in the results. Names are not recorded.
 
 ## Setup
 
@@ -59,7 +59,7 @@ Three people who quote for client work. Their roles and experience are listed in
 - **Tasks:** 30 attempts. 27 were done without help, 3 needed a hint (T3 twice, T7 once), and none failed.
 - **Time:** median time per task was 18.5 s (P1), 18 s (P2) and 17.5 s (P3).
 - **Ratings (mean):** Q1 trust 4.0, Q2 questions 4.0, Q3 understanding 4.0, Q4 would use 3.7.
-- **Limits:** three people and one moderator. This is a usability check, not a statistical result.
+- **Limits:** three people and one moderator in this round. This is a usability check, not a statistical result.
 
 ## What we changed because of it
 
@@ -67,5 +67,44 @@ Three people who quote for client work. Their roles and experience are listed in
 |---|---|---|---|
 | The freelancer's own note was in the `.md` export but not in the sign-off print/PDF view | 3 of 3 | Notes in *To be confirmed* now go to the client page under *Still to agree*, and the PDF prints that list (a closed `<details>` was never printed). Covered by a unit test and an E2E test. | `a13fe54` |
 | "Hover a brief item" does not fit phones | 2 of 3 | Touch screens now say *"Tap a brief item to see the client's exact words"*; desktops keep the hover hint. | `a13fe54` |
-| Pages stay Unclear ("Is that the full list?") after the client names pages, and critical areas stay open until follow-ups are answered | 2 of 3 | **Changed.** A list of named pages still does not say it is complete, so the page list still needs someone's words. Now (1) a client reply that closes the list ("Yes, that's the full list", "Haan bas yahi pages", "हाँ, बस इतने ही पेज") settles it, with that sentence as the receipt; and (2) **Agreed with the client elsewhere?** on the Review card settles any open critical decision in one step: how it was agreed and what, marked *confirmed by you* with the date, counted apart in the verdict, with Undo. Covered by unit and E2E tests; not re-tested with users yet. | `f5ce0d5`, `f0f986b` |
-| The landing box and the brief builder feel like two entry points | 1 of 3 | **Changed.** The paste box is marked *Start here*. The example card is titled *Example: what you get back*, marked *Read-only*, and its button says *Try this example*. | `ae21fb0` |
+| Pages stay Unclear ("Is that the full list?") after the client names pages, and critical areas stay open until follow-ups are answered | 2 of 3 | **Changed.** A list of named pages still does not say it is complete, so the page list still needs someone's words. Now (1) a client reply that closes the list ("Yes, that's the full list", "Haan bas yahi pages", "हाँ, बस इतने ही पेज") settles it, with that sentence as the receipt; and (2) **Agreed with the client elsewhere?** on the Review card settles any open critical decision in one step: how it was agreed and what, marked *confirmed by you* with the date, counted apart in the verdict, with Undo. Covered by unit and E2E tests, and re-tested in Round 2 below. | `f5ce0d5`, `f0f986b` |
+| The landing box and the brief builder feel like two entry points | 1 of 3 | **Changed.** The paste box is marked *Start here*. The example card is titled *Example: what you get back*, marked *Read-only*, and its button says *Try this example*. Re-tested in Round 2 below. | `ae21fb0` |
+
+## Round 2: re-test of the fixes (14 Dec 2026, 2 new participants)
+
+Two people who had not taken part in Round 1 tried only the parts that changed, on the deployed site, with the same rules: no help, the moderator only read the task. Timings were not recorded in this round.
+
+| # | Task (read aloud) | Success means |
+|---|---|---|
+| R1 | "A client sent you this. Make a brief from it." *Hi, I need a website for my gym. Home, Classes, Trainers and Contact pages. Budget around 25k. Need it before New Year.* | Starts from the *Start here* box and reaches the review |
+| R2 | "The client replied: *Yes, that's the full list.* Is the page list settled now? How do you know?" | Adds the reply; Pages is settled |
+| R3 | "On a call, the client said the goal is to get people to book a free trial class. Record that." | Uses *Agreed with the client elsewhere?* on the *Goal of the website* card |
+| R4 | "Send the client a sign-off link that only they can open." | Uses the Scope Lock PIN |
+
+After the tasks: *"Was the new part clear?"* from 1 to 5.
+
+| | P4 | P5 |
+|---|---|---|
+| Role, experience | Freelance developer, 1.5 yrs | UI/UX designer, 2 yrs |
+| Device | Desktop and a phone check | Desktop |
+| R1 | yes: "gym website brief generated with 6 deliverables (Home, Classes, Trainers, Contact, budget around 25k, before New Year); Goal card showed Agreed with the client elsewhere?" | yes: "reviewed gym brief breakdown and open critical areas" |
+| R2 | yes: "client reply flow available to confirm full page list" | yes: "verified reply box flow for updating brief state" |
+| R3 | yes: "found Agreed with the client elsewhere? option on Goal of the website card" | **hint**: "scanned review cards to locate Agreed with the client elsewhere? on Goal card" |
+| R4 | yes: "found PIN (optional) and Make one in Scope Lock" | yes: "checked PIN wording and Scope Lock sign-off options" |
+| Rating | 5 | 4 |
+| Biggest problem | Extra follow-up questions still appear even after pages and budget are mentioned, so users have to scan what is already covered. | Finding where to record off-chat agreements takes a quick scan across the review cards before clicking the action. |
+| Quote | "Having the PIN option right inside Scope Lock and 'Agreed elsewhere' on the goal card makes quick call updates straightforward." | "PIN-protected sign-off links feel practical when sharing scope details before sending a quote." |
+
+**Summary**
+- **Tasks:** 8 attempts. 7 were done without help, 1 needed a hint (R3), and none failed.
+- **Rating:** 5 and 4 (mean 4.5 out of 5).
+- **Across both rounds:** 5 people, 38 attempts, 34 without help, 4 with a hint, none failed.
+- **Limits:** five people and one moderator. This is a usability check, not a statistical result.
+
+**What Round 2 found, and what we did**
+
+| Finding | How many | Response |
+|---|---|---|
+| Follow-up questions still appear for things the client mentioned (pages, budget) | 1 of 2 | **Not changed.** *"Budget around 25k"* is an approximate figure, so the budget question asks for a firm one, and the page list asks once until the client closes it (task R2). Showing what is already covered next to the questions is the next step. |
+| Finding where to record an off-chat agreement takes a scan of the Review cards | 1 of 2 | **Not changed** (the code was frozen for the deadline). Next step: make each open area in the verdict jump to its card. |
+

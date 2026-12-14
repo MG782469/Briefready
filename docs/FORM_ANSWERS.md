@@ -65,7 +65,7 @@ All three improvements promised in Round 2 are delivered and live:
 
 3. Scope Lock: a sign-off link and PDF, optionally locked with a PIN; the client answers Yes or Change on a phone with no account; a reply code locks the agreed lines; later messages are labelled in scope, out of scope or unclear. No database: the brief lives in the link after #.
 
-Also: a rules-only fallback in the browser when the server fails; Unicode-safe quote matching; mobile and accessibility fixes; a silent-overwrite bug found by the live recordings and fixed; fixes from the live check and the 3-user test (notes reach the client's PDF, a "tap" hint on phones, the page list settles from "that's the full list", "Agreed with the client elsewhere?", a clearer start screen). All work was merged by pull requests after CI passed.
+Also: a rules-only fallback in the browser when the server fails; Unicode-safe quote matching; mobile and accessibility fixes; a silent-overwrite bug found by the live recordings and fixed; fixes from the live check and the usability test (notes reach the client's PDF, a "tap" hint on phones, the page list settles from "that's the full list", "Agreed with the client elsewhere?", a clearer start screen). All work was merged by pull requests after CI passed.
 ```
 
 ## Testing details
@@ -81,13 +81,13 @@ Robustness: empty and too-long input, refresh, double clicks, broken links, netw
 
 Live check on production with the real AI: 21 of 21 checks passed, 0 console errors.
 
-Usability: 3 freelancers did 10 tasks each on the live site: 27 of 30 done without help, 3 with a hint, 0 failed; mean ratings 4.0, 4.0, 4.0 and 3.7 out of 5. Their 4 findings led to 5 fixes, covered by tests but not yet re-tested with users.
+Usability: 5 people in two rounds on the live site. Round 1: 3 freelancers, 10 tasks each: 27 of 30 done without help, 3 with a hint, 0 failed; mean ratings 4.0, 4.0, 4.0 and 3.7 out of 5. Their 4 findings led to 5 fixes. Round 2: 2 new testers re-tested those fixes: 7 of 8 done without help, 1 with a hint, rated 5 and 4.
 ```
 
 ## Product roadmap and future development plan
 
 ```text
-Next 2 weeks: native-speaker review of Marathi and Tamil; fix the wrong-decision errors the Round 3 recordings found, measured on new cases; test with 5 more freelancers on their own client chats.
+Next 2 weeks: native-speaker review of Marathi and Tamil; fix the wrong-decision errors the Round 3 recordings found, measured on new cases; test with 5 more freelancers on their own client chats; make each open area in the verdict jump to its card, and show what is already covered next to the questions.
 
 1 to 2 months: more project types (mobile app, logo and branding, social media) as new decision schemas; Telugu, Bengali, Gujarati and Kannada.
 
@@ -99,7 +99,7 @@ Later: WhatsApp Business inbox import (with the client's consent) and a team mod
 ## Team-member contributions
 
 ```text
-Manas Girdhar (team leader, solo): the product idea and the Round 1 plan; scope and priorities; reviewing and merging every Round 3 pull request; deployment on Vercel; testing on real devices; running the 3-user usability test; checking 30 of the 50 new test labels by hand.
+Manas Girdhar (team leader, solo): the product idea and the Round 1 plan; scope and priorities; reviewing and merging every Round 3 pull request; deployment on Vercel; testing on real devices; running the usability tests (5 people, two rounds); checking 30 of the 50 new test labels by hand.
 
 AI coding assistant: an AI coding assistant wrote most of the Round 3 code, tests, datasets and documentation on branches inside the event window, merged by pull request after CI passed. This is disclosed in the README.
 ```
