@@ -365,3 +365,45 @@ describe("bugs found by the blind test on real client messages", () => {
     expect(a.updates.some((u) => u.member === "booking" && !u.applied)).toBe(true);
   });
 });
+
+describe("errors a live re-run of a blind message showed", () => {
+  const t = "Hey, we want to revamp our logistics company site. Need about 6-7 pages, service details, fleet gallery and contact form. Budget is around 30k, let me know timeline.";
+  it("the rules backup does not add an About page from 'about 6-7 pages' (whole-sentence quote)", () => {
+    const r = gate(t, { decisionKey: "pages.list", value: "about", modality: "required", evidence: [{ messageId: "m1", quote: "Need about 6-7 pages, service details, fleet gallery and contact form." }] });
+    expect("rejectReason" in r).toBe(true);
+    // "about us" next to a count still counts
+    expect("rejectReason" in gate("Need about 5 pages: Home, about us, Contact.", { decisionKey: "pages.list", value: "About", modality: "required", evidence: [{ messageId: "m1", quote: "Need about 5 pages: Home, about us, Contact." }] })).toBe(false);
+  });
+  it("one end of '6-7 pages' is not the page count", () => {
+    for (const [value, quote] of [["6", "6-7 pages"], ["7", "7 pages"], ["6", "Need about 6-7 pages"]]) {
+      const r = ok(gate(t, { decisionKey: "pages.count", value, modality: "required", evidence: [{ messageId: "m1", quote }] }));
+      expect(r.status, quote).toBe("unclear");
+      expect(r.reason, quote).toBe("vague_size");
+    }
+    expect(ok(gate("I need a website with 5 pages.", { decisionKey: "pages.count", value: "5", modality: "required", evidence: [{ messageId: "m1", quote: "a website with 5 pages" }] })).status).toBe("confirmed");
+  });
+  it("a deadline or budget the client asks about is not an answer", () => {
+    const d = ok(gate(t, { decisionKey: "deadline", value: "let me know", modality: "required", evidence: [{ messageId: "m1", quote: "let me know timeline" }] }));
+    expect(d.status).toBe("unclear");
+    expect(d.reason).toBe("vague_time");
+    const b = ok(gate("कब तक बन जाएगी और कितना खर्च आएगा?", { decisionKey: "budget", value: "कितना खर्च", modality: "required", evidence: [{ messageId: "m1", quote: "कितना खर्च आएगा" }] }));
+    expect(b.status).toBe("unclear");
+    // a stated budget next to a question still confirms
+    expect(ok(gate("Budget is Rs 20,000. Can you start Monday?", { decisionKey: "budget", value: "20000", modality: "required", evidence: [{ messageId: "m1", quote: "Budget is Rs 20,000" }] })).status).toBe("confirmed");
+  });
+});
+
+describe("rules backup on 'about 6-7 pages'", () => {
+  it("adds no About page and no '6-7' deadline, even as Unclear hints", async () => {
+    const a = await analyze({ messages: [{ text: "Need about 6-7 pages, service details and contact form." }], provider: null, mode: "rules" });
+    expect(a.requirements.some((r) => r.decisionKey === "pages.list" && /about/i.test(r.value ?? ""))).toBe(false);
+    expect(a.requirements.some((r) => r.decisionKey === "deadline")).toBe(false);
+  });
+});
+
+describe("the count guard leaves real dates alone", () => {
+  it("'10 January.' before 'Pages: …' is still a deadline", () => {
+    const r = ok(gate("Deadline is 10 January. Pages: Home, Rooms, Contact.", { decisionKey: "deadline", value: "10 January.", modality: "required", evidence: [{ messageId: "m1", quote: "Deadline is 10 January. Pages: Home, Rooms, Contact." }] }));
+    expect(r.value).toMatch(/10 January/);
+  });
+});

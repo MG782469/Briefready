@@ -1,6 +1,6 @@
 # BriefReady benchmark report
 
-Generated 2026-12-14 08:06 UTC · website-1.0 · extract-v2 · gate-2.1-r3
+Generated 2026-12-14 08:20 UTC · website-1.0 · extract-v2 · gate-2.1-r3
 
 Dataset: 60 briefs, 194 gold-eligible claims, 18 held out. Recorded live: 60 briefs (2026-12-06T05:18 to 2026-12-06T05:31 UTC). Models answering: gemini-3.1-flash-lite (112 calls).
 
@@ -153,7 +153,7 @@ That run found 5 bugs, fixed in the next commit: "about 6-7 pages": "about" was 
 
 | Slice | Briefs | Gold claims | Confirmed output | Precision | Recall | Abstention | Missing recall | Unsupported |
 |---|---|---|---|---|---|---|---|---|
-| C · full system (after the fixes) | 10 | 23 | 25 | 100% | 73.9% | 17.4% | 100% | 0 |
+| C · full system (after the fixes) | 10 | 23 | 26 | 100% | 73.9% | 17.4% | 100% | 0 |
 | R · rules-only | 10 | 23 | 5 | 100% | 4.3% | 95.7% | 0% | 0 |
 
 | Case | System | Kind | Decision | Quote |
