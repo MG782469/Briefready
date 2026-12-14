@@ -32,14 +32,14 @@ BriefReady turns a vague client request into a quote-ready brief; every line has
 3. Readiness verdict: Ready / Not ready to quote, with the critical areas still open.
 4. Evidence Inspector: tap a brief line to see the client's words and every check it passed.
 5. Editable brief (Deliverables / Decide with client / Out of scope); copy or download as Markdown.
-6. Up to 7 ranked, editable questions with answer options, copied for WhatsApp or email.
+6. Up to 7 ranked, editable questions with options, for WhatsApp or email.
 7. Client Reply Loop 2.0: a changed answer becomes an update card with both quotes; one-click Apply or Undo; versions with diffs.
 8. Questions in the client's own language and script; the brief stays in English.
-9. Scope Lock: the client signs off each line on a phone and replies with a short code; the agreed lines are locked; later requests are labelled in scope, out of scope or unclear.
+9. Scope Lock: the client signs off each line on a phone (optionally behind a PIN) and replies with a short code; agreed lines are locked; later requests are labelled in scope, out of scope or unclear.
 10. "Agreed with the client elsewhere?": settle an open decision agreed on a call or in a meeting, marked "confirmed by you".
 11. Rules-only mode, and an in-browser fallback when the AI or server is down.
 12. Privacy: no account, no database; phone, email and UPI masked before any AI call.
-13. Opt-in history, a phone layout, and /diagnostics with measured precision and recall.
+13. Opt-in history, a phone layout, and /diagnostics with measured results.
 ```
 
 ## Technical architecture and implementation summary
@@ -63,15 +63,15 @@ All three improvements promised in Round 2 are delivered and live:
 
 2. Hindi (Devanagari), Marathi and Tamil: rules for negation, vague words, numbers, money and dates; letter-exact quotes; questions in the client's language and script. On 30 new cases with the live AI: precision 94.6%, recall 92.1%, 0 unsupported claims. This is below our 97% English floor and is reported as measured.
 
-3. Scope Lock: a sign-off link and PDF; the client answers Yes or Change on a phone with no account; a reply code locks the agreed lines; later messages are labelled in scope, out of scope or unclear. No database: the brief lives in the link after #.
+3. Scope Lock: a sign-off link and PDF, optionally locked with a PIN; the client answers Yes or Change on a phone with no account; a reply code locks the agreed lines; later messages are labelled in scope, out of scope or unclear. No database: the brief lives in the link after #.
 
-Also: a rules-only fallback in the browser when the server fails; Unicode-safe quote matching; mobile and accessibility fixes; a silent-overwrite bug found by the live recordings and fixed; fixes from the live check and the 3-user test (notes reach the client's PDF, a "tap" hint on phones, the page list settles from "that's the full list", "Agreed with the client elsewhere?", a clearer start screen). All work was merged by pull requests #1 to #6 after CI passed.
+Also: a rules-only fallback in the browser when the server fails; Unicode-safe quote matching; mobile and accessibility fixes; a silent-overwrite bug found by the live recordings and fixed; fixes from the live check and the 3-user test (notes reach the client's PDF, a "tap" hint on phones, the page list settles from "that's the full list", "Agreed with the client elsewhere?", a clearer start screen). All work was merged by pull requests after CI passed.
 ```
 
 ## Testing details
 
 ```text
-Automated (GitHub Actions on every push): type-check, lint, 212 Vitest tests (unit, property-based, metamorphic, fault injection, lifecycle, dataset replays), the benchmark replay, the build, and 14 Playwright flows on desktop and Pixel 7 (24 runs pass, 4 are desktop-only).
+Automated (GitHub Actions on every push): type-check, lint, 215 Vitest tests (unit, property-based, metamorphic, fault injection, lifecycle, dataset replays), the benchmark replay, the build, and 15 Playwright flows on desktop and Pixel 7 (25 runs pass, 5 are desktop-only).
 
 Benchmark: 60 labelled requests (194 claims) with recorded live AI output: precision 98.5%, recall 92.3%, Missing recall 100%, 0 unsupported. Held-out 18: precision 94.0%, below the 97% floor, reported as it is.
 
@@ -79,7 +79,7 @@ Round 3 sets with the live AI: 20 reply threads (precision 100%, recall 92.9%, 0
 
 Robustness: empty and too-long input, refresh, double clicks, broken links, network off, server error 500, hanging requests, phones 320 to 412 px wide.
 
-Live check on production with the real AI: 18 of 18 checks passed, 0 console errors.
+Live check on production with the real AI: 21 of 21 checks passed, 0 console errors.
 
 Usability: 3 freelancers did 10 tasks each on the live site: 27 of 30 done without help, 3 with a hint, 0 failed; mean ratings 4.0, 4.0, 4.0 and 3.7 out of 5. Their 4 findings led to 5 fixes, covered by tests but not yet re-tested with users.
 ```
