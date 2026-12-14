@@ -7,7 +7,7 @@
 [![CI](https://github.com/MG782469/Briefready/actions/workflows/ci.yml/badge.svg)](https://github.com/MG782469/Briefready/actions/workflows/ci.yml)
 ![Next.js 15](https://img.shields.io/badge/Next.js-15-black?logo=nextdotjs)
 ![TypeScript](https://img.shields.io/badge/TypeScript-strict-3178c6?logo=typescript&logoColor=white)
-![Tests](https://img.shields.io/badge/tests-198%20unit%20%C2%B7%2013%20E2E%20flows-16a34a)
+![Tests](https://img.shields.io/badge/tests-212%20unit%20%C2%B7%2014%20E2E%20flows-16a34a)
 ![Gemini](https://img.shields.io/badge/AI-Gemini%203.1%20Flash--Lite-4285f4?logo=googlegemini&logoColor=white)
 
 **[Live demo](https://briefready-theta-rosy.vercel.app)** · **[Benchmark (/diagnostics)](https://briefready-theta-rosy.vercel.app/diagnostics)** · **[Round 3 submission](docs/SUBMISSION.md)** · **[Demo script](docs/DEMO.md)**
@@ -44,7 +44,7 @@ You then get a **readiness verdict**, an **editable brief** and **at most 7 rank
 
 | # | Improvement (as promised in Round 2) | What you can do now | Where |
 |---|---|---|---|
-| 1 | **Client Reply Loop 2.0** | Paste the client's reply. A changed answer ("Actually make it 3 pages", "uski jagah", "माफ़ कीजिए…") shows as an update card with the old and new quote side by side. **Apply** in one click, or ask the client. Every applied change makes a new brief version (v1 → v2 → v3) with a diff and the message that caused it. Your own edits survive every re-check. | *Review* tab → update cards · *Versions* tab |
+| 1 | **Client Reply Loop 2.0** | Paste the client's reply. A changed answer ("Actually make it 3 pages", "uski jagah", "माफ़ कीजिए…") shows as an update card with the old and new quote side by side. **Apply** in one click, or ask the client. Every applied change makes a new brief version (v1 → v2 → v3) with a diff and the message that caused it. Your own edits survive every re-check. A reply like "Yes, that's the full list" settles the page list. | *Review* tab → update cards · *Versions* tab |
 | 2 | **Hindi (Devanagari), Marathi, Tamil** | Paste a request written in any of these scripts. Negation (नहीं / नको / வேண்டாம்), vague words, must/optional, old-site references, Indic digits, हज़ार / लाख / ஆயிரம் and month names are read by the rules. Questions to the client start in the client's own language and script (Hinglish in, Hinglish out); the brief stays in English with the client's original words as the receipt. | *Questions* tab → **Send in** |
 | 3 | **Scope Lock** | Create a read-only link (and PDF) of the brief. The client opens it on a phone, with no account, marks each line **Yes** or **Change**, and sends the answer back on WhatsApp as a short reply code. Paste the code to lock the agreed lines. Every later message is labelled **in scope**, **out of scope (change request)** or **unclear**, quoting the locked line and the new request, with a ready-to-send change-request message. | *Brief* tab → **Scope Lock** · `/scope#…` |
 
@@ -195,10 +195,10 @@ No key? It still works: the four samples replay recorded output and any other te
 
 | Command | What it does |
 |---|---|
-| `npm test` | 198 tests: unit, property-based, metamorphic, fault injection, lifecycle, golden-set, reply-thread and multilingual replay |
+| `npm test` | 212 tests: unit, property-based, metamorphic, fault injection, lifecycle, golden-set, reply-thread and multilingual replay |
 | `npm run eval` | Benchmark + ablation → `eval/REPORT.md` and `/diagnostics` |
 | `npm run eval:record` | Re-record live model output (needs a key and the dev server) |
-| `npm run test:e2e` | Playwright, desktop and Pixel 7: paste → review → edit → reply → apply update → export; Scope Lock sign-off on a phone; a Hindi request end to end |
+| `npm run test:e2e` | Playwright, desktop and Pixel 7: paste → review → edit → reply → apply update → export; Scope Lock sign-off on a phone; a Hindi request end to end; *Agreed elsewhere* on a Review card |
 | `npm run typecheck` · `npm run lint` · `npm run build` | The rest of the CI gate |
 
 ## Testing and quality
@@ -215,8 +215,8 @@ Every push runs type-check, lint, all tests, the benchmark replay, the productio
 | **Reply threads** | Zero silent overwrites and clean traps, rules-only and on the 20 recorded live threads; rules-only update precision 100%; the AI settling a change by itself still gives an update card |
 | **Multilingual** | Quotes are exact slices on whole-letter boundaries in any Unicode form; rules-only precision 100% in Hindi, Marathi and Tamil; full system 0 unsupported claims on the 30 recorded cases; every question has all four translations |
 | **Scope Lock** | Link round trip, broken or edited links, reply codes for a different brief, lock, and in / out of scope labels; client text is always rendered as text |
-| **E2E** (Playwright) | The full scored workflow, the update card and versions, Scope Lock with the client on a phone (including the freelancer's notes on the client page and its PDF), a Hindi request with questions in Hindi, and the `.md` export |
-| **Live check** (production, real AI) | On the deployed site: reply → update → versions, Scope Lock sign-off on a phone and lock, the out-of-scope label, refresh, Hindi, Marathi and Tamil requests through the live model, a broken `/scope` link, `/diagnostics`, and no sideways scroll on phones. 15 of 15 checks passed on 14 Dec 2026, with no console errors. |
+| **E2E** (Playwright) | The full scored workflow, the update card and versions, Scope Lock with the client on a phone (including the freelancer's notes on the client page and its PDF), a Hindi request with questions in Hindi, *Agreed with the client elsewhere?* closing a decision from its Review card, and the `.md` export |
+| **Live check** (production, real AI) | On the deployed site: reply → update → versions, Scope Lock sign-off on a phone and lock, the out-of-scope label, refresh, Hindi, Marathi and Tamil requests through the live model, a client's change of deadline and a dropped feature through the live model, the freelancer's note on the client page and its PDF, the phone "tap" hint, a broken `/scope` link, `/diagnostics`, and no sideways scroll on phones. 18 of 18 checks passed on 14 Dec 2026, with no console errors. |
 | **Usability** (3 users) | 3 people who quote for client work did 10 tasks on the live site: 27 of 30 done without help, 3 with a hint, none failed; mean ratings 4.0 / 4.0 / 4.0 / 3.7 out of 5. What they found and what changed: [`docs/USER_TEST.md`](docs/USER_TEST.md). |
 
 Benchmarks and manual Hinglish tests found ten real bugs before submission, each now covered by a regression test, and recording the Round 3 reply threads found one more (below): a prompt injection that confirmed a fake budget, duplicate records from the recovery pass, "No blog" filed under the wrong key, *"a pricing table"* confirmed as a Pricing **page**, and a UPI ID *"for advance"* (how the client pays the freelancer) confirmed as the website's payment provider, a budget range *"8-10k"* read as ₹8 (now bound as ₹8,000–10,000), *"11th 12th maths coaching"* bound as the number 11, *"zyada mahine mat khinchna"* confirmed as an excluded deadline, a *WhatsApp enquiry form* filed under online ordering, and *"logo cousin bana raha hai shayad"* confirmed as settled ownership. The Round 3 recording run found that the live model sometimes settles a client's change by itself, so the change skipped the update card; see *Round 3 sets* above.
@@ -231,14 +231,14 @@ Benchmarks and manual Hinglish tests found ten real bugs before submission, each
 - **Change detection needs a cue word** ("actually", "make it", "की जगह", "ऐवजी", "பதிலாக"…). A second answer with no cue stays a conflict to ask about, by design.
 - **Marathi and Tamil** lexicons and question translations have not been reviewed by a native speaker. Language detection picks Marathi over Hindi by common words, so a very short Devanagari message can be labelled Hindi; the picker lets you change it.
 - **Scope Lock** links are long (the whole brief is in the link) and readable by anyone who has them. A brief over 120 lines is refused. The reply code proves which brief was answered, not who answered it.
-- **Usability evidence is small:** 3 people and one moderator ([`docs/USER_TEST.md`](docs/USER_TEST.md)). A named page list stays Unclear until the client says it is complete, which 2 of 3 found slow for small projects.
+- **Usability evidence is small:** 3 people and one moderator ([`docs/USER_TEST.md`](docs/USER_TEST.md)). 2 of 3 found an open page list slow for small projects. It now settles from the client's "that's the full list" reply, or in one step with *Agreed with the client elsewhere?* (marked as yours), but these fixes have not been re-tested with users.
 - **One project type** (websites) is modelled. Names and street addresses are not masked before the AI call; phone numbers, emails and UPI IDs are.
 
 ## Roadmap
 
 | When | What | Why |
 |---|---|---|
-| Next 2 weeks | Native-speaker review of Marathi and Tamil; fix the wrong-decision errors the Round 3 recordings found, measured on new cases; a one-click "page list is complete" for small projects; test with 5 more freelancers on their own client chats | Every number on `/diagnostics` is now a full-system number; the next step is a human review of every label and a blind test set; the usability test found pages staying Unclear felt slow for small jobs |
+| Next 2 weeks | Native-speaker review of Marathi and Tamil; fix the wrong-decision errors the Round 3 recordings found, measured on new cases; test with 5 more freelancers on their own client chats, including the new page-list and *Agreed elsewhere* fixes | Every number on `/diagnostics` is now a full-system number; next, every label reviewed by a person and a blind test set; 3 testers is a small sample, and the fixes they led to are not re-tested with users yet |
 | 1–2 months | More project types (mobile app, logo / branding, social media management) as new decision schemas; Telugu, Bengali, Gujarati, Kannada | Same Gate, new `schema.ts` entries and lexicons; most freelance work in India is not only websites |
 | 3 months | Quote builder: price ranges per confirmed line, with the locked scope as the contract annex; change requests priced as add-ons | The locked scope already says what is in and out; pricing is the next question every freelancer asks |
 | Later | WhatsApp Business inbox import (with consent), and a team mode for small agencies with shared history, still with no server-side storage of client text by default | Fewer copy-paste steps without giving up the privacy promise |

@@ -54,9 +54,9 @@ function HeroPreview({ onTry }: { onTry: () => void }) {
       <div className="card overflow-hidden shadow-lift">
         <div className="flex items-center justify-between border-b border-line bg-slate-50/70 px-4 py-2.5">
           <span className="flex items-center gap-2 text-xs font-semibold text-muted">
-            <Message size={14} /> Client on WhatsApp
+            <Message size={14} /> Example: what you get back
           </span>
-          <span className="rounded-full bg-white px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-muted ring-1 ring-line">Example</span>
+          <span className="rounded-full bg-white px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-muted ring-1 ring-line">Read-only</span>
         </div>
         <div className="grid-dots bg-[#f3f1ec] px-4 py-4">
           <div className="chat-bubble rise max-w-[94%] bg-white px-3.5 py-2.5 text-[13.5px] leading-6 text-ink shadow-card" style={d(100)}>
@@ -100,7 +100,7 @@ function HeroPreview({ onTry }: { onTry: () => void }) {
               <b className="font-semibold text-white">Then:</b> a readiness score and the questions to send.
             </p>
             <button onClick={onTry} className="flex shrink-0 items-center gap-1 whitespace-nowrap rounded-lg bg-white/10 px-2.5 py-1.5 text-xs font-semibold hover:bg-white/20">
-              Run it <ArrowRight size={13} />
+              Try this example <ArrowRight size={13} />
             </button>
           </div>
         </div>
@@ -181,11 +181,12 @@ export function Landing({
               }}
             >
               <div className="rounded-[11px] bg-white">
-                <div className="flex items-center justify-between px-4 pt-3">
+                <div className="flex items-center justify-between px-4 pb-1 pt-3">
                   <label htmlFor="req" className="text-sm font-semibold text-ink">
+                    <span className="mr-1.5 rounded-md bg-brand px-1.5 py-0.5 text-[11px] font-bold uppercase tracking-wider text-white">Start here</span>
                     Paste the client&apos;s message
                   </label>
-                  <span className="hidden text-xs text-muted sm:inline">WhatsApp · email · DM · English or Hinglish</span>
+                  <span className="hidden text-xs text-muted sm:inline">English · Hinglish · हिन्दी · मराठी · தமிழ்</span>
                 </div>
                 <textarea
                   id="req"

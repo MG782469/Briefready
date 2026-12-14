@@ -545,6 +545,41 @@ export const ADD_CUE = build([
   "சேர்த்து",
 ]);
 
+/**
+ * A later reply that closes the page list, answering "Is that the full list?": "Yes, that's the full list",
+ * "bas yahi pages", "बस इतने ही पेज". Read together with a page word unless the phrase names the list itself.
+ * Marathi and Tamil entries were drafted with AI help and have not been checked by a native speaker.
+ */
+export const LIST_CLOSED = build([
+  "that'?s the full list",
+  "that is the full list",
+  "that'?s the complete list",
+  "that is the complete list",
+  "full list",
+  "complete list",
+  "no other pages?",
+  "no more pages?",
+  "all the pages",
+  "these pages only",
+  "only these pages",
+  "just these pages",
+  "yahi pages?",
+  "yehi pages?",
+  "itne hi pages?",
+  "aur koi page nahi",
+  "aur page nahi",
+  "यही पेज",
+  "इतने ही पेज",
+  "और कोई पेज नहीं",
+  "एवढीच पाने",
+  "आणखी पान नको",
+  "இந்த பக்கங்கள் மட்டும்",
+  "வேறு பக்கம் வேண்டாம்",
+]);
+/** "bas itna hi", "that's all": closes the page list only when the same sentence talks about pages. */
+export const LIST_DONE = build(["that'?s all", "that is all", "that'?s it", "bas itna hi", "bas itne hi", "bas yahi", "itna hi", "itne hi", "बस इतना ही", "बस इतने ही", "बस यही", "बस एवढेच", "इतकेच", "அவ்வளவுதான்", "இவ்வளவுதான்"]);
+export const PAGE_WORD = build(["pages?", "पेज", "पेजेस", "पृष्ठ", "पान", "पाने", "பக்கம்", "பக்கங்கள்"]);
+
 /** "only / just / bas / sirf" marks a list as complete. */
 export const COMPLETE_LIST = build(["only", "just", "bas", "sirf", "that'?s all", "itna hi", "itne hi", "keval", "सिर्फ़", "केवल", "बस", "फक्त", "केवळ", "மட்டும்"]);
 

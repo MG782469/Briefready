@@ -300,3 +300,36 @@ describe("the extractor settles a change by itself", () => {
     expect(confirmedOf(a, "budget").map((r) => r.value)).toEqual(["25000"]);
   });
 });
+
+/** Usability test (14 Dec 2026): "Is that the full list?" was asked again even after the client said yes. */
+describe("the client closes the page list in a reply", () => {
+  const pages = async (texts: string[]) => {
+    const a = await analyze({ messages: texts.map((text) => ({ text })), provider: null, mode: "rules" });
+    return a.decisions.find((d) => d.key === "pages.list")!;
+  };
+  it.each([
+    [["We need Home, Menu and Contact pages.", "Yes, that's the full list."]],
+    [["Home, Menu aur Contact page chahiye.", "Haan bas yahi pages."]],
+    [["होम, मेनू और संपर्क पेज चाहिए।", "हाँ, बस इतने ही पेज।"]],
+    [["We need Home and Menu pages.", "Also add a gallery page, that's all the pages."]],
+  ])("settles the list in the client's words: %j", async (texts) => {
+    const d = await pages(texts);
+    expect(d.settled).toBe(true);
+    expect(d.status).toBe("confirmed");
+    // the receipt is the client's own closing sentence, quoted exactly from the reply
+    expect(d.closedBy?.messageId).toBe("m2");
+    expect(texts[1]).toContain(d.closedBy!.text);
+  });
+  it.each([
+    [["We need Home, Menu and Contact pages."]],
+    [["We need Home, Menu and Contact pages.", "Is that the full list?"]],
+    [["We need Home, Menu and Contact pages.", "That's not the full list, I will send more."]],
+    [["We need Home, Menu and Contact pages.", "That's all for now, budget is 20k."]],
+    [["Yes, that's the full list.", "We need Home, Menu and Contact pages."]],
+  ])("keeps asking when the reply does not close it: %j", async (texts) => {
+    const d = await pages(texts);
+    expect(d.settled).toBe(false);
+    expect(d.closedBy).toBeUndefined();
+    expect(d.note).toMatch(/full list/);
+  });
+});
